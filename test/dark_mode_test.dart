@@ -32,6 +32,7 @@ import 'package:vodic_kroz_valjevo/pages/sights/sight_details_page.dart';
 import 'package:vodic_kroz_valjevo/pages/sights/sights.dart';
 import 'package:vodic_kroz_valjevo/pages/sport_and_recreation.dart';
 import 'package:vodic_kroz_valjevo/pages/sports/sport_details.dart';
+import 'package:vodic_kroz_valjevo/policies/terms_of_use.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/tour_fixtures.dart';
@@ -141,6 +142,42 @@ void main() {
       }
     });
   }
+
+  testWidgets('terms of use email link uses the dark link color',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: appTheme(Brightness.dark),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showTermsOfUse(context),
+              child: const Text('Open terms'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open terms'));
+    await tester.pumpAndSettle();
+
+    const email = 'andjelkadzida@gmail.com';
+    final link = tester.widget<RichText>(find.byWidgetPredicate((widget) =>
+        widget is RichText && widget.text.toPlainText().endsWith(email)));
+    Color? color;
+    link.text.visitChildren((span) {
+      if (span is TextSpan && span.text == email) color = span.style?.color;
+      return true;
+    });
+    expect(color, accessibleLinkColorDark);
+  });
 
   testWidgets('startup splash follows the system dark setting', (tester) async {
     final semantics = tester.ensureSemantics();

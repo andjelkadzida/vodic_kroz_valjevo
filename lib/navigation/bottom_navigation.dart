@@ -104,8 +104,12 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
           builder: (context, constraints) {
             if (_compactMenuOpen ||
                 constraints.maxWidth < navItems.length * 48) {
-              return SizedBox(
-                height: kBottomNavigationBarHeight,
+               return Container(
+                 height: kBottomNavigationBarHeight +
+                     MediaQuery.viewPaddingOf(context).bottom,
+                 padding: EdgeInsets.only(
+                   bottom: MediaQuery.viewPaddingOf(context).bottom,
+                 ),
                 child: Center(
                   child: PopupMenuButton<int>(
                     tooltip: MaterialLocalizations.of(context).showMenuTooltip,

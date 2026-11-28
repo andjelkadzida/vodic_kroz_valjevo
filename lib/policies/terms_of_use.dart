@@ -53,11 +53,11 @@ void showTermsOfUse(BuildContext context) {
             child: Text.rich(
               TextSpan(
                 text: messages.contactUsContent,
-                children: const [
+                children: [
                   TextSpan(
                     text: 'andjelkadzida@gmail.com',
                     style: TextStyle(
-                      color: accessibleLinkColor,
+                      color: linkColor(context),
                       decoration: TextDecoration.underline,
                     ),
                   ),

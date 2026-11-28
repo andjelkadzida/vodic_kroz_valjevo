@@ -107,7 +107,7 @@ Future<void> showLanguageMenuIfNeeded(BuildContext context) async {
 void showLanguageMenu(BuildContext context, {bool calledFromNavBar = false}) {
   showModalBottomSheet(
     context: context,
-    backgroundColor: surfaceColor(context),
+    backgroundColor: null,
     isScrollControlled: true,
     useSafeArea: true,
     builder: (BuildContext context) {

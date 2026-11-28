@@ -98,7 +98,7 @@ class _AppearanceSettingsState extends State<AppearanceSettings> {
                   builder: (context) => RadioListTile<ThemeMode>(
                     title: Text(option.value),
                     value: option.key,
-                    enabled: !_saving,
+                    enabled: true,
                     contentPadding:
                         const EdgeInsetsDirectional.fromSTEB(8, 0, 16, 0),
                     horizontalTitleGap: 8,

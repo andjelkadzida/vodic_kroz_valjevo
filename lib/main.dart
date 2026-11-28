@@ -71,7 +71,13 @@ class _ApplicationBootstrapState extends State<ApplicationBootstrap> {
     final initialization = widget.initialize();
     await Future.wait<void>([
       initialization.then((_) {}),
-      _themeController.load(),
+      _themeController.load().catchError((Object error, StackTrace stackTrace) {
+         FlutterError.reportError(FlutterErrorDetails(
+           exception: error,
+           stack: stackTrace,
+           library: 'Loading appearance',
+         ));
+       }),
     ], eagerError: true);
     return initialization;
   }

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../helper/accessibility_theme.dart';
 import '../localization/supported_languages.dart';
 
 void showLegalDialog(
@@ -27,7 +28,8 @@ void showLegalDialog(
           label: localization(context).closeDialog,
           child: TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: const Color.fromRGBO(11, 20, 32, 1),
+              foregroundColor: adaptiveAccentColor(
+                  context, const Color.fromRGBO(11, 20, 32, 1)),
             ),
             onPressed: () => Navigator.of(context).pop(),
             child: Text(localization(context).close),

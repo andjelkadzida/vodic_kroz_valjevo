@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 
 import '../helper/bug_report_device_info.dart';
+import '../helper/accessibility_theme.dart';
 import '../helper/connection_problem_view.dart';
 import '../helper/internet_connectivity.dart';
 import '../localization/supported_languages.dart';
@@ -45,6 +46,9 @@ class BugReportPage extends StatefulWidget {
 
 class BugReportPageState extends State<BugReportPage> {
   static const _accentColor = Color(0xFF0B1420);
+
+  Color get _adaptiveAccent => adaptiveAccentColor(context, _accentColor);
+
   final _formKey = GlobalKey<FormState>();
   final _titleFocus = FocusNode();
   final _descriptionFocus = FocusNode();
@@ -252,24 +256,25 @@ class BugReportPageState extends State<BugReportPage> {
   }
 
   InputDecoration _inputDecoration({String? hintText, bool readOnly = false}) {
+    final dark = isDarkInterface(context);
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
       borderSide: const BorderSide(color: Color(0xFF637084)),
     );
     return InputDecoration(
       filled: true,
-      fillColor: readOnly ? const Color(0xFFF2F4F7) : Colors.white,
+      fillColor: readOnly
+          ? (dark ? const Color(0xFF2A2F36) : const Color(0xFFF2F4F7))
+          : surfaceColor(context),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: border,
       enabledBorder: border,
       focusedBorder: border.copyWith(
-        borderSide: const BorderSide(color: _accentColor, width: 2),
+        borderSide: BorderSide(color: _adaptiveAccent, width: 2),
       ),
       hintText: hintText,
-      hintStyle: Theme.of(context)
-          .textTheme
-          .bodyLarge
-          ?.copyWith(color: const Color(0xFF344054)),
+      hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
+          color: dark ? const Color(0xFFB3BDC7) : const Color(0xFF344054)),
     );
   }
 
@@ -321,11 +326,15 @@ class BugReportPageState extends State<BugReportPage> {
   }) {
     return Card(
       margin: EdgeInsets.zero,
-      color: Colors.white,
+      color: surfaceColor(context),
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFD4DCE4)),
+        side: BorderSide(
+          color: isDarkInterface(context)
+              ? const Color(0xFF4A5663)
+              : const Color(0xFFD4DCE4),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -335,7 +344,7 @@ class BugReportPageState extends State<BugReportPage> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ExcludeSemantics(child: Icon(icon, color: _accentColor)),
+                ExcludeSemantics(child: Icon(icon, color: _adaptiveAccent)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Semantics(
@@ -343,7 +352,7 @@ class BugReportPageState extends State<BugReportPage> {
                     child: Text(
                       title,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: _accentColor,
+                            color: _adaptiveAccent,
                             fontWeight: FontWeight.w600,
                           ),
                     ),
@@ -466,7 +475,7 @@ class BugReportPageState extends State<BugReportPage> {
             OutlinedButton(
               onPressed: _pickFile,
               style: OutlinedButton.styleFrom(
-                foregroundColor: _accentColor,
+                foregroundColor: _adaptiveAccent,
                 minimumSize: const Size(48, 48),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -499,7 +508,7 @@ class BugReportPageState extends State<BugReportPage> {
               TextButton(
                 onPressed: () => setState(() => _file = null),
                 style: TextButton.styleFrom(
-                  foregroundColor: _accentColor,
+                  foregroundColor: _adaptiveAccent,
                   minimumSize: const Size(48, 48),
                 ),
                 child: Wrap(
@@ -520,8 +529,8 @@ class BugReportPageState extends State<BugReportPage> {
         ElevatedButton(
           onPressed: _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: _accentColor,
-            foregroundColor: Colors.white,
+            backgroundColor: _adaptiveAccent,
+            foregroundColor: onAccentColor(context),
             minimumSize: const Size(48, 52),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             shape: RoundedRectangleBorder(
@@ -553,7 +562,9 @@ class BugReportPageState extends State<BugReportPage> {
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: _accentColor,
       ),
-      backgroundColor: const Color(0xFFF4F6F8),
+      backgroundColor: isDarkInterface(context)
+          ? darkScaffoldColor
+          : const Color(0xFFF4F6F8),
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [

@@ -2,72 +2,45 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../helper/appearance_settings.dart';
 import '../helper/responsive_layout.dart';
+import '../helper/theme_controller.dart';
 import '../localization/supported_languages.dart';
 import '../policies/privacy_policy.dart';
 import '../policies/terms_of_use.dart';
 
 AppBar customAppBar(BuildContext context, String title, Color color,
     {VoidCallback? onRefresh}) {
-  final screenSize = MediaQuery.of(context).size;
-  final titleStyle =
-      (Theme.of(context).textTheme.titleLarge ?? const TextStyle()).copyWith(
-    color: Colors.white,
-    fontSize: 20,
-  );
-  final leadingWidth = Navigator.canPop(context) ? 56.0 : 0.0;
-  final actionWidth = onRefresh == null ? 48.0 : 96.0;
-  final titleWidth = max(
-    1.0,
-    screenSize.width -
-        MediaQuery.of(context).padding.horizontal -
-        leadingWidth -
-        actionWidth -
-        32,
-  );
-  final requiredHeight = max(kToolbarHeight,
-      measureTextHeight(context, title, titleStyle, titleWidth) + 16);
-  final maximumHeight =
-      max(kToolbarHeight, min(160.0, screenSize.height * 0.35));
-  final toolbarHeight = min(requiredHeight, maximumHeight);
-  final titleContent = DefaultTextStyle(
-    style: titleStyle,
-    textAlign: TextAlign.center,
-    overflow: TextOverflow.visible,
-    child: Text(title),
-  );
-
-  return AppBar(
-    toolbarHeight: toolbarHeight,
-    title: requiredHeight > maximumHeight
-        ? SingleChildScrollView(primary: false, child: titleContent)
-        : titleContent,
-    actions: <Widget>[
+  final messages = localization(context);
+  const actionSize = 48.0;
+  final buttons = <Widget>[
       if (onRefresh != null)
         IconButton(
           tooltip:
               MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
-          icon: Icon(
-            Icons.refresh,
-            semanticLabel:
-                MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
-          ),
+          icon: const Icon(Icons.refresh),
           onPressed: onRefresh,
+        ),
+      if (ThemeScope.maybeOf(context) != null)
+        IconButton(
+          tooltip: messages.settings,
+          onPressed: () => showSettingsDialog(context),
+          icon: const Icon(Icons.settings_outlined),
         ),
       Semantics(
         button: true,
         enabled: true,
-        onTapHint: localization(context).openAboutDialog,
+        onTapHint: messages.openAboutDialog,
         child: IconButton(
-          tooltip: localization(context).aboutApp,
-          icon: Icon(
-            Icons.info_outline,
-            semanticLabel: localization(context).aboutApp,
-          ),
+          tooltip: messages.aboutApp,
+          icon: const Icon(Icons.info_outline),
           onPressed: () {
             showDialog<void>(
               barrierDismissible: false,
               context: context,
+              animationStyle: MediaQuery.disableAnimationsOf(context)
+                  ? AnimationStyle.noAnimation
+                  : null,
               builder: (dialogContext) {
                 final messages = localization(dialogContext);
                 final theme = Theme.of(dialogContext);
@@ -193,13 +166,71 @@ AppBar customAppBar(BuildContext context, String title, Color color,
           },
         ),
       ),
-    ],
+  ];
+  final actions = [
+    for (final button in buttons)
+      SizedBox.square(dimension: actionSize, child: button),
+  ];
+
+  final media = MediaQuery.of(context);
+  final screenSize = media.size;
+  final availableWidth = screenSize.width - media.padding.horizontal;
+  final hasLeading = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+  const leadingWidth = 56.0;
+  const titleSpacing = NavigationToolbar.kMiddleSpacing;
+  final titleSpace =
+      availableWidth - (hasLeading ? leadingWidth : 0) - 2 * titleSpacing;
+  final inlineTitleWidth = titleSpace - actions.length * actionSize;
+  // Keep the title and full-size buttons from competing for a narrow pane.
+  final actionsBelowTitle = inlineTitleWidth < 2 * actionSize;
+  final titleWidth = max(1.0, actionsBelowTitle ? titleSpace : inlineTitleWidth);
+  final titleStyle =
+      (Theme.of(context).textTheme.titleLarge ?? const TextStyle()).copyWith(
+    color: Colors.white,
+    fontSize: 20,
+  );
+  final requiredHeight = max(kToolbarHeight,
+      measureTextHeight(context, title, titleStyle, titleWidth) + 16);
+  final maximumHeight =
+      max(kToolbarHeight, min(160.0, screenSize.height * 0.35));
+  final toolbarHeight = min(requiredHeight, maximumHeight);
+  final titleContent = Text(
+    title,
+    style: titleStyle,
+    textScaler: media.textScaler,
+    textAlign: TextAlign.center,
+    softWrap: true,
+    overflow: TextOverflow.visible,
+  );
+  final actionsPerRow = max(1, (availableWidth / actionSize).floor());
+  final actionRows = (actions.length + actionsPerRow - 1) ~/ actionsPerRow;
+  const iconTheme = IconThemeData(color: Colors.white);
+
+  return AppBar(
+    toolbarHeight: toolbarHeight,
+    leadingWidth: leadingWidth,
+    titleSpacing: titleSpacing,
+    title: requiredHeight > maximumHeight
+        ? ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: toolbarHeight),
+            child: SingleChildScrollView(primary: false, child: titleContent),
+          )
+        : titleContent,
+    actionsPadding: EdgeInsets.zero,
+    actions: actionsBelowTitle ? null : actions,
+    bottom: actionsBelowTitle
+        ? PreferredSize(
+            preferredSize: Size.fromHeight(actionRows * actionSize),
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: IconTheme(data: iconTheme, child: Wrap(children: actions)),
+            ),
+          )
+        : null,
     excludeHeaderSemantics: false,
     centerTitle: true,
     backgroundColor: color,
-    iconTheme: const IconThemeData(
-      color: Colors.white,
-    ),
+    iconTheme: iconTheme,
     elevation: (screenSize.width / 150).clamp(0.0, 6.0),
   );
 }

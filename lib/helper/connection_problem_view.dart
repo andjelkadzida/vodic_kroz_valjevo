@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/supported_languages.dart';
+import 'accessibility_theme.dart';
 import 'internet_connectivity.dart';
 
 String networkSettingsGuidance(BuildContext context) {
@@ -97,7 +98,8 @@ Future<void> showConnectionProblemDialog(
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
-                  foregroundColor: const Color.fromRGBO(11, 20, 32, 1),
+                  foregroundColor: adaptiveAccentColor(
+                      dialogContext, const Color.fromRGBO(11, 20, 32, 1)),
                 ),
                 child: Text(messages.close, textAlign: TextAlign.center),
               ),
@@ -128,7 +130,8 @@ class ConnectionProblemView extends StatelessWidget {
         ? messages.noInternetConnection
         : messages.connectionProblem;
     final hint = networkSettingsGuidance(context);
-    const color = Color.fromRGBO(11, 20, 32, 1);
+    final color =
+        adaptiveAccentColor(context, const Color.fromRGBO(11, 20, 32, 1));
     return Center(
       child: SingleChildScrollView(
         primary: false,
@@ -136,7 +139,7 @@ class ConnectionProblemView extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: Material(
-            color: Colors.white,
+            color: surfaceColor(context),
             borderRadius: BorderRadius.circular(12),
             child: Padding(
               padding: EdgeInsets.all(compact ? 8 : 16),
@@ -173,7 +176,7 @@ class ConnectionProblemView extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(48, 48),
                           backgroundColor: color,
-                          foregroundColor: Colors.white,
+                          foregroundColor: onAccentColor(context),
                         ),
                         child: Text(
                           messages.openSettings,

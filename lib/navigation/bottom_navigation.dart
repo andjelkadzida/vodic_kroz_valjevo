@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../helper/accessibility_theme.dart';
 import '../localization/language.dart';
 import '../localization/supported_languages.dart';
 import '../maps_navigation/map_builder.dart';
@@ -93,8 +94,9 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
           (context) => localization(context).bugReport),
     ];
 
+    final navColor = adaptiveAccentColor(context, unselectedColor);
     return ColoredBox(
-      color: Colors.white,
+      color: surfaceColor(context),
       child: SafeArea(
         top: false,
         bottom: false,
@@ -107,8 +109,8 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
                 child: Center(
                   child: PopupMenuButton<int>(
                     tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-                    color: Colors.white,
-                    icon: Icon(Icons.more_horiz, color: unselectedColor),
+                    color: surfaceColor(context),
+                    icon: Icon(Icons.more_horiz, color: navColor),
                     onOpened: () => setState(() => _compactMenuOpen = true),
                     onCanceled: () => setState(() => _compactMenuOpen = false),
                     onSelected: (index) {
@@ -127,7 +129,7 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
               );
             }
             return BottomNavigationBar(
-              backgroundColor: Colors.white,
+              backgroundColor: surfaceColor(context),
               items: navItems.map((NavItem navItem) {
                 return BottomNavigationBarItem(
                   icon: SizedBox(
@@ -146,8 +148,8 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
                 );
               }).toList(),
               currentIndex: _selectedIndex == -1 ? 0 : _selectedIndex,
-              selectedItemColor: unselectedColor,
-              unselectedItemColor: unselectedColor,
+              selectedItemColor: navColor,
+              unselectedItemColor: navColor,
               showUnselectedLabels: false,
               showSelectedLabels: false,
               onTap: _onNavItemTapped,

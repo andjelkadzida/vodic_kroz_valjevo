@@ -1,8 +1,11 @@
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
+import 'package:vodic_kroz_valjevo/helper/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/navigation/custom_app_bar.dart';
@@ -210,6 +213,99 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     expect(tester.takeException(), isNull);
     semantics.dispose();
+  });
+
+  testWidgets('toolbar and Settings work with a keyboard on a short foldable pane',
+      (tester) async {
+    const scenario = _Scenario('short foldable pane', Size(460, 360), Locale('de'),
+        textScale: 3,
+        features: [
+          DisplayFeature(
+            bounds: Rect.fromLTRB(220, 0, 240, 360),
+            type: DisplayFeatureType.hinge,
+            state: DisplayFeatureState.unknown,
+          ),
+        ]);
+    _setViewport(tester, scenario);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    SharedPreferences.setMockInitialValues({});
+    final controller = ThemeController();
+    addTearDown(controller.dispose);
+    var refreshes = 0;
+    await tester.pumpWidget(ThemeScope(
+      controller: controller,
+      child: _app(scenario, const Scaffold()),
+    ));
+    Navigator.of(tester.element(find.byType(Scaffold))).push<void>(
+      MaterialPageRoute(
+        builder: (context) => Scaffold(
+          appBar: customAppBar(
+            context,
+            AppLocalizations.of(context)!.restaurantsAndHotels,
+            const Color(0xFF0B1420),
+            onRefresh: () => refreshes++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(AppBar));
+    final messages = AppLocalizations.of(context)!;
+    final refresh = find.byTooltip(
+      MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+    );
+    final gear = find.byTooltip(messages.settings);
+    final info = find.byTooltip(messages.aboutApp);
+    for (final button in [find.byType(BackButton), refresh, gear, info]) {
+      expect(button.hitTestable(), findsOneWidget);
+      expect(tester.getSize(button).shortestSide, greaterThanOrEqualTo(48));
+    }
+    expect(tester.getRect(gear).right, tester.getRect(info).left);
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await tester.tap(refresh);
+    expect(refreshes, 1);
+    final gearFocus =
+        Focus.of(tester.element(find.byIcon(Icons.settings_outlined)));
+    gearFocus.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+
+    final dialog = find.byType(AlertDialog);
+    expect(ModalRoute.of(tester.element(dialog))!.animation!.isCompleted, isTrue);
+    final system = find.text(messages.themeSystem);
+    await Scrollable.ensureVisible(tester.element(system), alignment: 0.5);
+    Focus.of(tester.element(system)).requestFocus();
+    await tester.pump();
+    for (final entry in {
+      ThemeMode.light: messages.themeLight,
+      ThemeMode.dark: messages.themeDark,
+    }.entries) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(controller.mode, entry.key);
+      final option = find.text(entry.value);
+      expect(Focus.of(tester.element(option)).hasPrimaryFocus, isTrue);
+      expect(option.hitTestable(), findsOneWidget);
+      expect(tester.getSemantics(option),
+          isSemantics(label: entry.value, isChecked: true));
+    }
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(gearFocus.hasPrimaryFocus, isTrue);
+
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.displayFeatures = const [];
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(gear).dy,
+        tester.getCenter(find.byType(BackButton)).dy);
+    expect(gear.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('about logo decoding follows the device pixel ratio',

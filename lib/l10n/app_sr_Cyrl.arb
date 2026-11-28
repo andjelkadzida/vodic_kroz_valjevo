@@ -1,4 +1,9 @@
 {
+    "appearance": "Тема",
+    "themeSystem": "Користи системско подешавање",
+    "themeLight": "Светло",
+    "themeDark": "Тамно",
+    "appearanceSaveFailed": "Није могуће сачувати тему. Покушајте поново.",
     "appTitle": "Водич кроз Ваљево",
     "homePage": "Почетна",
     "aboutCity": "О граду",

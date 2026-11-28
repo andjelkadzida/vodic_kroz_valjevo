@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 
+import '../helper/accessibility_theme.dart';
 import '../localization/supported_languages.dart';
 import '../navigation/bottom_navigation.dart';
 import '../navigation/custom_app_bar.dart';
@@ -26,11 +27,12 @@ class HotelsAndRestaurants extends StatelessWidget {
           const CustomBottomNavigationBar(unselectedColor: color),
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage(
+            image: const AssetImage(
                 'images/backgroundAndCoverImages/hotelsBackground.jpg'),
             fit: BoxFit.cover,
+            colorFilter: photoBackgroundFilter(context),
           ),
         ),
         child: SafeArea(
@@ -85,6 +87,8 @@ class HotelsAndRestaurants extends StatelessWidget {
     required IconData icon,
     required VoidCallback onTap,
   }) {
+    final accent =
+        adaptiveAccentColor(context, const Color.fromRGBO(11, 20, 32, 1));
     return Semantics(
       label: localization(context).buttonFor(label),
       button: true,
@@ -113,7 +117,7 @@ class HotelsAndRestaurants extends StatelessWidget {
                   ),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: surfaceColor(context),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Padding(
@@ -121,9 +125,7 @@ class HotelsAndRestaurants extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(icon,
-                              size: 28,
-                              color: const Color.fromRGBO(11, 20, 32, 1)),
+                          Icon(icon, size: 28, color: accent),
                           const SizedBox(width: 8),
                           Flexible(
                             child: Text(
@@ -133,7 +135,7 @@ class HotelsAndRestaurants extends StatelessWidget {
                                   .textTheme
                                   .titleMedium
                                   ?.copyWith(
-                                    color: const Color.fromRGBO(11, 20, 32, 1),
+                                    color: accent,
                                     fontWeight: FontWeight.w400,
                                   ),
                             ),

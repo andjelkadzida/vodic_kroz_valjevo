@@ -22,7 +22,10 @@ available when it is paused.
 ## Launch splash
 
 The Android and iOS launch screens and the Flutter loading screen use the app
-icon on a white background. Native resources are generated from
+icon on a white or dark background following the device appearance. The Flutter
+loading screen restores the app's saved appearance; the native launch screen
+appears before Flutter can read that preference and follows the device setting.
+Native resources are generated from
 [flutter_native_splash.yaml](./flutter_native_splash.yaml) with:
 
 ```powershell
@@ -119,6 +122,40 @@ flutter test
 ```
 
 ## Accessibility
+
+Open **Settings** (the gear next to the info button) and choose **Theme**:
+**Use system setting**, **Light**, or **Dark**. The choice is saved on the device
+and updates the current screen and open dialogs without resetting navigation.
+System is the default on Android and iOS.
+
+On narrow screens the toolbar buttons can move below the title. Long titles can
+scroll without shrinking the text. In Settings, the choices scroll at large text
+sizes, and the Close button stays visible.
+
+### Accessibility Nutrition Labels
+
+Apple requires all common tasks to work with a feature before declaring support.
+The current implementation and automated checks provide evidence, not device
+certification:
+
+| Feature | Current evidence / remaining verification |
+| --- | --- |
+| VoiceOver | Labeled controls and semantic actions; manually verify reading order, images, forms, announcements and every common task on iPhone and iPad. Android equivalent: TalkBack. |
+| Voice Control | Buttons replace map/gallery gestures; manually verify Show names/numbers, voice activation, scrolling, dictation and editing. Some existing semantic labels differ from visible text. |
+| Differentiate Without Color Alone | Selection checkmarks, radio shapes, icons and status/error text supplement colors; verify common tasks in grayscale. |
+| Larger Text | Responsive tests exercise 200% and 300% text, including localized theme choices; verify native Dynamic Type and Android font scaling. |
+| Dark Interface | System and saved Light/Dark overrides, adaptive surfaces, photo scrims and dark native splashes; verify startup, dialogs and online content on devices. |
+| Sufficient Contrast | Palette checks and widget contrast guidelines pass in light/dark samples; verify all control states, real content, Bold Text, Increase Contrast and Reduce Transparency. |
+| Reduced Motion | Decorative Lottie animations stop; carousel paging, page navigation, and the Settings and App Info dialogs avoid animation with Reduce Motion enabled. Verify photo zoom and remaining framework transitions on devices. |
+| Captions | Narrated guide content is also available as readable text. Apple permits transcripts for audio-only content; assess that equivalence before claiming this label. There is no video-caption player. |
+| Audio Descriptions | Not applicable to the current content: there is no informational video or described-video track. Reading guide text aloud is not this label. |
+
+Evaluate browsing guide lists/details, reading city facts/history/legends,
+maps and external navigation, photos, speech controls, first launch/language
+selection, theme, and submitting a bug report (including the file picker,
+validation and network errors) on each supported device. Do not mark unverified
+features as supported solely because the automated tests pass. See
+[Apple's criteria](https://developer.apple.com/help/app-store-connect/manage-app-accessibility/overview-of-accessibility-nutrition-labels).
 
 The app targets WCAG 2.2 AA and Android/iOS accessibility guidance. It offers
 labeled controls, an accessible list alternative for hotel and restaurant maps,

@@ -258,7 +258,7 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
                                 .titleMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w300,
-                                  color: Colors.black,
+                                  color: onSurfaceColor(context),
                                 ),
                             textAlign: TextAlign.center,
                           ),
@@ -277,7 +277,7 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
         ),
         Center(
           child: Material(
-            color: Colors.white,
+            color: surfaceColor(context),
             borderRadius: BorderRadius.circular(24),
             child: Semantics(
               container: true,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'accessibility_theme.dart';
 import 'connection_problem_view.dart';
 import 'internet_connectivity.dart';
 import '../localization/supported_languages.dart';
@@ -154,7 +155,7 @@ class _RemoteDataBuilderState<T> extends State<RemoteDataBuilder<T>> {
           } else {
             content = Center(
               child: Material(
-                color: Colors.white,
+                color: surfaceColor(context),
                 shape: const CircleBorder(),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -179,7 +180,7 @@ class _RemoteDataBuilderState<T> extends State<RemoteDataBuilder<T>> {
             (snapshot.data is List && (snapshot.data as List).isEmpty)) {
           content = Center(
             child: Material(
-              color: Colors.white,
+              color: surfaceColor(context),
               borderRadius: BorderRadius.circular(12),
               child: Padding(
                 padding: const EdgeInsets.all(12),

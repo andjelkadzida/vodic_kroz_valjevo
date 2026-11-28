@@ -82,6 +82,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
+  String get appearance => 'Thema';
+
+  @override
+  String get themeSystem => 'Systemeinstellung verwenden';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
+  String get appearanceSaveFailed =>
+      'Das Thema konnte nicht gespeichert werden. Bitte erneut versuchen.';
+
+  @override
   String get openSettings => 'Einstellungen öffnen';
 
   @override

@@ -80,6 +80,22 @@ class AppLocalizationsSr extends AppLocalizations {
   String get settings => 'Podešavanja';
 
   @override
+  String get appearance => 'Тема';
+
+  @override
+  String get themeSystem => 'Користи системско подешавање';
+
+  @override
+  String get themeLight => 'Светло';
+
+  @override
+  String get themeDark => 'Тамно';
+
+  @override
+  String get appearanceSaveFailed =>
+      'Није могуће сачувати тему. Покушајте поново.';
+
+  @override
   String get openSettings => 'Otvorite podešavanja';
 
   @override
@@ -774,6 +790,22 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get settings => 'Подешавања';
 
   @override
+  String get appearance => 'Тема';
+
+  @override
+  String get themeSystem => 'Користи системско подешавање';
+
+  @override
+  String get themeLight => 'Светло';
+
+  @override
+  String get themeDark => 'Тамно';
+
+  @override
+  String get appearanceSaveFailed =>
+      'Није могуће сачувати тему. Покушајте поново.';
+
+  @override
   String get openSettings => 'Отворите подешавања';
 
   @override
@@ -1465,6 +1497,22 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get settings => 'Podešavanja';
+
+  @override
+  String get appearance => 'Tema';
+
+  @override
+  String get themeSystem => 'Koristi sistemsko podešavanje';
+
+  @override
+  String get themeLight => 'Svetlo';
+
+  @override
+  String get themeDark => 'Tamno';
+
+  @override
+  String get appearanceSaveFailed =>
+      'Nije moguće sačuvati temu. Pokušajte ponovo.';
 
   @override
   String get openSettings => 'Otvorite podešavanja';

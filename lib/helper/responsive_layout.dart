@@ -25,7 +25,7 @@ class FoldableLayout extends StatelessWidget {
     final gestures = media.systemGestureInsets;
 
     return ColoredBox(
-      color: Colors.white,
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: Padding(
         padding: EdgeInsets.fromLTRB(screen.left, screen.top, right, bottom),
         child: MediaQuery(

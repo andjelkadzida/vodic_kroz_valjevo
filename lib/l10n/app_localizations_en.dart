@@ -78,6 +78,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get appearance => 'Theme';
+
+  @override
+  String get themeSystem => 'Use system setting';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get appearanceSaveFailed => 'Could not save theme. Please try again.';
+
+  @override
   String get openSettings => 'Open Settings';
 
   @override

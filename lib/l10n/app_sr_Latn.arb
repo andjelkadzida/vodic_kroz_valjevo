@@ -1,4 +1,9 @@
 {
+    "appearance": "Tema",
+    "themeSystem": "Koristi sistemsko podešavanje",
+    "themeLight": "Svetlo",
+    "themeDark": "Tamno",
+    "appearanceSaveFailed": "Nije moguće sačuvati temu. Pokušajte ponovo.",
     "appTitle": "Vodič kroz Valjevo",
     "homePage": "Početna",
     "aboutCity": "O gradu",

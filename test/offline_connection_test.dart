@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart'
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
 import 'package:vodic_kroz_valjevo/helper/connection_problem_view.dart';
 import 'package:vodic_kroz_valjevo/helper/images_loader_helper.dart';
@@ -22,6 +23,7 @@ void main() {
   final settingsCalls = <MethodCall>[];
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     settingsCalls.clear();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

@@ -159,16 +159,18 @@ class _ViewToggle extends StatelessWidget {
   final bool selected;
   final VoidCallback onPressed;
 
+  @override
   Widget build(BuildContext context) {
-    const color = Color.fromRGBO(11, 20, 32, 1);
+    const baseColor = Color.fromRGBO(11, 20, 32, 1);
+    final color = adaptiveAccentColor(context, baseColor);
     return Semantics(
       selected: selected,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
-          foregroundColor: selected ? Colors.white : color,
-          backgroundColor: selected ? color : Colors.white,
+          foregroundColor: selected ? onAccentColor(context) : color,
+          backgroundColor: selected ? color : surfaceColor(context),
         ),
         child: Wrap(
           alignment: WrapAlignment.center,
@@ -537,7 +539,7 @@ class _MapControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final messages = localization(context);
     return Material(
-      color: Colors.white,
+      color: surfaceColor(context),
       child: Wrap(
         alignment: WrapAlignment.center,
         children: [
@@ -596,7 +598,7 @@ class _MapCredits extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: max(0, min(400, width))),
       child: Material(
-        color: Colors.white,
+        color: surfaceColor(context),
         child: InkWell(
           onTap: () =>
               launchUrlString('https://www.openstreetmap.org/copyright'),
@@ -611,7 +613,7 @@ class _MapCredits extends StatelessWidget {
                   child: Text(
                     _mapAttribution,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: accessibleLinkColor,
+                          color: linkColor(context),
                           decoration: TextDecoration.underline,
                         ),
                   ),

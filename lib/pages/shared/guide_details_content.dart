@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../helper/accessibility_theme.dart';
 import '../../localization/supported_languages.dart';
 import '../../text_to_speech/speech_controls.dart';
 import 'tour_photo_gallery.dart';
@@ -81,7 +82,7 @@ class GuideDetailsContent extends StatelessWidget {
                                   .textTheme
                                   .titleLarge
                                   ?.copyWith(
-                                    color: Colors.black,
+                                    color: onSurfaceColor(context),
                                     fontWeight: FontWeight.w600,
                                   ),
                             ),
@@ -93,14 +94,17 @@ class GuideDetailsContent extends StatelessWidget {
                         ],
                       ),
                       children: [
-                        Divider(color: accentColor, thickness: 3),
+                        Divider(
+                          color: adaptiveAccentColor(context, accentColor),
+                          thickness: 3,
+                        ),
                         Text(
                           description,
                           textAlign: TextAlign.left,
                           style: Theme.of(context)
                               .textTheme
                               .bodyLarge
-                              ?.copyWith(color: Colors.black),
+                              ?.copyWith(color: onSurfaceColor(context)),
                         ),
                       ],
                     ),

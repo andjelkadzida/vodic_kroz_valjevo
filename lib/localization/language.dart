@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helper/accessibility_theme.dart';
 import '../pages/menu/menu_page.dart';
 import '../navigation/navigation_helper.dart';
 import 'locale_controller.dart';
@@ -79,7 +80,7 @@ class LanguageButton extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
                             fontWeight: FontWeight.w300,
-                            color: Colors.black,
+                            color: onSurfaceColor(context),
                           ),
                     ),
                   ),
@@ -106,7 +107,7 @@ Future<void> showLanguageMenuIfNeeded(BuildContext context) async {
 void showLanguageMenu(BuildContext context, {bool calledFromNavBar = false}) {
   showModalBottomSheet(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: surfaceColor(context),
     isScrollControlled: true,
     useSafeArea: true,
     builder: (BuildContext context) {

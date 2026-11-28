@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../database_config/tour_data_service.dart';
+import '../../helper/accessibility_theme.dart';
 import '../../helper/images_loader_helper.dart';
 import '../../helper/remote_data_builder.dart';
 import '../../helper/responsive_layout.dart';
@@ -34,10 +35,12 @@ class Sights extends StatelessWidget {
         unselectedColor: Color.fromRGBO(87, 19, 20, 1),
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('images/backgroundAndCoverImages/background.jpg'),
+            image: const AssetImage(
+                'images/backgroundAndCoverImages/background.jpg'),
             fit: BoxFit.cover,
+            colorFilter: photoBackgroundFilter(context),
           ),
         ),
         child: SafeArea(

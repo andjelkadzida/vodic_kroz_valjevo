@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../helper/accessibility_theme.dart';
 import '../../localization/supported_languages.dart';
 
 class MenuItem extends StatelessWidget {
@@ -19,6 +20,8 @@ class MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent =
+        adaptiveAccentColor(context, const Color.fromRGBO(11, 20, 32, 1));
     return Semantics(
       label: localization(context).menuItem(label),
       button: true,
@@ -53,7 +56,7 @@ class MenuItem extends StatelessWidget {
                         Icon(
                           icon,
                           size: 44,
-                          color: const Color.fromRGBO(11, 20, 32, 1),
+                          color: accent,
                         ),
                       ],
                     ),
@@ -62,7 +65,7 @@ class MenuItem extends StatelessWidget {
                   Text(
                     label,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: const Color.fromRGBO(11, 20, 32, 1),
+                          color: accent,
                           fontWeight: FontWeight.w400,
                         ),
                     textAlign: TextAlign.center,

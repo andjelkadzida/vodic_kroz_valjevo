@@ -1,4 +1,9 @@
 {
+    "appearance": "Thema",
+    "themeSystem": "Systemeinstellung verwenden",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "appearanceSaveFailed": "Das Thema konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "appTitle": "Valjevo Reiseleiter",
     "homePage": "Startseite",
     "aboutCity": "Über Stadt",

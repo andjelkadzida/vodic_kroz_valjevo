@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../helper/accessibility_theme.dart';
 import '../../localization/supported_languages.dart';
 import '../../navigation/bottom_navigation.dart';
 import '../../navigation/custom_app_bar.dart';
@@ -26,10 +27,12 @@ class MenuPage extends StatelessWidget {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('images/backgroundAndCoverImages/background.jpg'),
+            image: const AssetImage(
+                'images/backgroundAndCoverImages/background.jpg'),
             fit: BoxFit.cover,
+            colorFilter: photoBackgroundFilter(context),
           ),
         ),
         child: SafeArea(

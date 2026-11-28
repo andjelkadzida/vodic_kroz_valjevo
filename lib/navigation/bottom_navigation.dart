@@ -30,6 +30,7 @@ class CustomBottomNavigationBar extends StatefulWidget {
 class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
   late final Color unselectedColor;
   int _selectedIndex = -1;
+  bool _compactMenuOpen = false;
 
   @override
   void initState() {
@@ -97,32 +98,62 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
       child: SafeArea(
         top: false,
         bottom: false,
-        child: BottomNavigationBar(
-          backgroundColor: Colors.white,
-          items: navItems.map((NavItem navItem) {
-            return BottomNavigationBarItem(
-              icon: SizedBox(
-                width: 48,
-                height: 48,
-                child: Icon(
-                  _selectedIndex == -1 ||
-                          _selectedIndex != navItems.indexOf(navItem)
-                      ? navItem.icon
-                      : navItem.selectedIcon,
-                  size: 28,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (_compactMenuOpen ||
+                constraints.maxWidth < navItems.length * 48) {
+              return SizedBox(
+                height: kBottomNavigationBarHeight,
+                child: Center(
+                  child: PopupMenuButton<int>(
+                    tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                    color: Colors.white,
+                    icon: Icon(Icons.more_horiz, color: unselectedColor),
+                    onOpened: () => setState(() => _compactMenuOpen = true),
+                    onCanceled: () => setState(() => _compactMenuOpen = false),
+                    onSelected: (index) {
+                      setState(() => _compactMenuOpen = false);
+                      _onNavItemTapped(index);
+                    },
+                    itemBuilder: (context) => [
+                      for (var index = 0; index < navItems.length; index++)
+                        PopupMenuItem<int>(
+                          value: index,
+                          child: Text(navItems[index].title(context)),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              label: navItem.title(context),
-              tooltip: navItem.tooltip(context),
+              );
+            }
+            return BottomNavigationBar(
+              backgroundColor: Colors.white,
+              items: navItems.map((NavItem navItem) {
+                return BottomNavigationBarItem(
+                  icon: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(
+                      _selectedIndex == -1 ||
+                              _selectedIndex != navItems.indexOf(navItem)
+                          ? navItem.icon
+                          : navItem.selectedIcon,
+                      size: 28,
+                    ),
+                  ),
+                  label: navItem.title(context),
+                  tooltip: navItem.tooltip(context),
+                );
+              }).toList(),
+              currentIndex: _selectedIndex == -1 ? 0 : _selectedIndex,
+              selectedItemColor: unselectedColor,
+              unselectedItemColor: unselectedColor,
+              showUnselectedLabels: false,
+              showSelectedLabels: false,
+              onTap: _onNavItemTapped,
+              type: BottomNavigationBarType.fixed,
             );
-          }).toList(),
-          currentIndex: _selectedIndex == -1 ? 0 : _selectedIndex,
-          selectedItemColor: unselectedColor,
-          unselectedItemColor: unselectedColor,
-          showUnselectedLabels: false,
-          showSelectedLabels: false,
-          onTap: _onNavItemTapped,
-          type: BottomNavigationBarType.fixed,
+          },
         ),
       ),
     );

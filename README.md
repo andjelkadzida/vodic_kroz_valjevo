@@ -106,8 +106,13 @@ Guide image fields are strings containing HTTPS URLs, not Parse File objects.
 The app uses each Parse `objectId` for detail navigation; `sourceId` is not
 required for new records.
 
-The interface supports phones and tablets in portrait and landscape, including
-large system text. To run the responsive, cache, and regression tests:
+The interface supports phones, foldables, and tablets in portrait and landscape,
+including resizable windows and large system text. When a hinge or a
+half-open fold divides the display, the app uses the largest unobstructed
+pane; it uses the full window when the display is flat and unobstructed.
+On very narrow panes, navigation moves into a labeled menu so its touch targets
+remain at least 48 logical pixels.
+To run the responsive, cache, and regression tests:
 
 ```powershell
 flutter test
@@ -134,6 +139,9 @@ release, manually check on Android and iOS:
   focus, forms, dialogs, maps, and galleries without dragging or pinching.
 - Check portrait and landscape with large system text and magnification; verify
   that content reflows and controls remain visible and reachable.
+- On a foldable device or emulator, open and close the device, change its
+  posture and window size, and check navigation, dialogs, maps, and forms with
+  the keyboard visible.
 - Check reduced-motion settings and contrast, including text on photos and
   focused, selected, and disabled controls.
 - Test network loss, photo retry, and speech without internet when a suitable

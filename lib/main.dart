@@ -6,6 +6,7 @@ import 'database_config/back4app_config_loader.dart';
 import 'helper/accessibility_theme.dart';
 import 'helper/connection_problem_view.dart';
 import 'helper/internet_connectivity.dart';
+import 'helper/responsive_layout.dart';
 import 'localization/locale_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/home_page.dart';
@@ -84,6 +85,7 @@ class _ApplicationBootstrapState extends State<ApplicationBootstrap> {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: appLocalizationsDelegates,
           debugShowCheckedModeBanner: false,
+          builder: (context, child) => FoldableLayout(child: child!),
           home: Builder(
             builder: (context) {
               final messages = AppLocalizations.of(context)!;
@@ -203,6 +205,7 @@ class _VodicKrozValjevo extends State<VodicKrozValjevo> {
           localizationsDelegates: appLocalizationsDelegates,
           locale: _localeController.locale,
           debugShowCheckedModeBanner: false,
+          builder: (context, child) => FoldableLayout(child: child!),
           theme: ThemeData(
             fontFamily: 'Roboto',
             primarySwatch: Colors.blue,

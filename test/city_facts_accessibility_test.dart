@@ -288,6 +288,14 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        // Text partly covered by the app bar is sampled together with the bar,
+        // so lay out the whole page before measuring contrast.
+        tester.view.physicalSize = const Size(390, 2400);
+        await tester.pump();
+        final scroll = tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position;
+        expect(scroll.maxScrollExtent, 0);
         await expectLater(tester, meetsGuideline(textContrastGuideline));
       } finally {
         semantics.dispose();

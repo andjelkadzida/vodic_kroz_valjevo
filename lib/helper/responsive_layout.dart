@@ -1,4 +1,56 @@
+import 'dart:math' as math;
+import 'dart:ui' show DisplayFeature;
+
 import 'package:material_ui/material_ui.dart';
+
+class FoldableLayout extends StatelessWidget {
+  const FoldableLayout({Key? key, required this.child}) : super(key: key);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final screens = DisplayFeatureSubScreen.subScreensInBounds(
+      Offset.zero & media.size,
+      DisplayFeatureSubScreen.avoidBounds(media),
+    );
+    final screen = screens.reduce((largest, candidate) =>
+        candidate.width * candidate.height > largest.width * largest.height
+            ? candidate
+            : largest);
+    final right = media.size.width - screen.right;
+    final bottom = media.size.height - screen.bottom;
+    final screenMedia = media.removeDisplayFeatures(screen);
+    final gestures = media.systemGestureInsets;
+
+    return ColoredBox(
+      color: Colors.white,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(screen.left, screen.top, right, bottom),
+        child: MediaQuery(
+          data: screenMedia.copyWith(
+            size: screen.size,
+            systemGestureInsets: EdgeInsets.fromLTRB(
+              math.max(0, gestures.left - screen.left),
+              math.max(0, gestures.top - screen.top),
+              math.max(0, gestures.right - right),
+              math.max(0, gestures.bottom - bottom),
+            ),
+            displayFeatures: screenMedia.displayFeatures
+                .map((feature) => DisplayFeature(
+                      bounds: feature.bounds.shift(-screen.topLeft),
+                      type: feature.type,
+                      state: feature.state,
+                    ))
+                .toList(),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
 
 double measureTextHeight(
   BuildContext context,

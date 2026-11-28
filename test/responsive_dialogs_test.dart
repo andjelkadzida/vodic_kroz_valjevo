@@ -1,6 +1,10 @@
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
+import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/navigation/custom_app_bar.dart';
 import 'package:vodic_kroz_valjevo/policies/privacy_policy.dart';
 import 'package:vodic_kroz_valjevo/policies/terms_of_use.dart';
@@ -41,8 +45,6 @@ void main() {
       await tester.pumpAndSettle();
 
       final expected = '© ${DateTime.now().year} ${entry.value}';
-      final dialog = tester.widget<AboutDialog>(find.byType(AboutDialog));
-      expect(dialog.applicationLegalese, expected);
       expect(find.text(expected), findsOneWidget);
     });
   }
@@ -52,6 +54,24 @@ void main() {
     _Scenario('small landscape', Size(640, 360),
         Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl')),
     _Scenario('tablet landscape', Size(1280, 800), Locale('en')),
+    _Scenario('foldable narrow pane', Size(460, 800), Locale('en'),
+        textScale: 3,
+        features: [
+          DisplayFeature(
+            bounds: Rect.fromLTRB(220, 0, 240, 800),
+            type: DisplayFeatureType.hinge,
+            state: DisplayFeatureState.unknown,
+          ),
+        ]),
+    _Scenario('foldable tabletop', Size(840, 800), Locale('en'),
+        textScale: 3,
+        features: [
+          DisplayFeature(
+            bounds: Rect.fromLTRB(0, 400, 840, 400),
+            type: DisplayFeatureType.fold,
+            state: DisplayFeatureState.postureHalfOpened,
+          ),
+        ]),
   ];
 
   for (final scenario in scenarios) {
@@ -105,15 +125,92 @@ void main() {
       await tester.tap(find.byTooltip(AppLocalizations.of(context)!.aboutApp));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.byType(AboutDialog), findsOneWidget);
+      final dialog = find.byType(Dialog);
+      expect(dialog, findsOneWidget);
       final logo = tester.widget<Image>(find.descendant(
-        of: find.byType(AboutDialog),
+        of: dialog,
         matching: find.byType(Image),
       ));
       expect(logo.image, isA<ResizeImage>());
       expect((logo.image as ResizeImage).width, 48);
+      final close =
+          find.text(MaterialLocalizations.of(context).closeButtonLabel);
+      await tester.ensureVisible(close);
+      await tester.pump();
+      expect(close.hitTestable(), findsOneWidget);
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(dialog, findsNothing);
     });
   }
+
+  testWidgets('about actions remain reachable in a narrow foldable pane',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    const scenario = _Scenario(
+      'narrow pane',
+      Size(460, 800),
+      Locale('en'),
+      textScale: 3,
+      features: [
+        DisplayFeature(
+          bounds: Rect.fromLTRB(220, 0, 240, 800),
+          type: DisplayFeatureType.hinge,
+          state: DisplayFeatureState.unknown,
+        ),
+      ],
+    );
+    _setViewport(tester, scenario);
+    await tester.pumpWidget(_app(
+      scenario,
+      Builder(builder: (context) {
+        return Scaffold(appBar: customAppBar(context, 'Menu', Colors.blue));
+      }),
+    ));
+    final context = tester.element(find.byType(Scaffold));
+    final messages = AppLocalizations.of(context)!;
+    final material = MaterialLocalizations.of(context);
+    await tester.tap(find.byTooltip(messages.aboutApp));
+    await tester.pumpAndSettle();
+    expect(
+      find.byWidgetPredicate((widget) =>
+          widget is Semantics &&
+          widget.properties.namesRoute == true &&
+          widget.properties.label == messages.aboutApp),
+      findsOneWidget,
+    );
+
+    final privacy = find.text(messages.privacyPolicy);
+    await tester.ensureVisible(privacy);
+    await tester.pump();
+    expect(privacy.hitTestable(), findsOneWidget);
+    await tester.tap(privacy);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    final closePolicy = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text(messages.close),
+    );
+    await tester.ensureVisible(closePolicy);
+    await tester.tap(closePolicy);
+    await tester.pumpAndSettle();
+
+    final licenses = find.text(material.viewLicensesButtonLabel);
+    await tester.ensureVisible(licenses);
+    await tester.pump();
+    expect(licenses.hitTestable(), findsOneWidget);
+    await tester.tap(licenses);
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsOneWidget);
+    Navigator.of(tester.element(find.byType(LicensePage))).pop();
+    await tester.pumpAndSettle();
+    final close = find.text(material.closeButtonLabel);
+    await tester.ensureVisible(close);
+    await tester.pump();
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
 
   testWidgets('about logo decoding follows the device pixel ratio',
       (tester) async {
@@ -134,7 +231,7 @@ void main() {
     await tester.tap(find.byTooltip(AppLocalizations.of(context)!.aboutApp));
     await tester.pumpAndSettle();
     final logo = tester.widget<Image>(find.descendant(
-      of: find.byType(AboutDialog),
+      of: find.byType(Dialog),
       matching: find.byType(Image),
     ));
     expect(logo.image, isA<ResizeImage>());
@@ -145,28 +242,33 @@ void main() {
 void _setViewport(WidgetTester tester, _Scenario scenario) {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = scenario.size;
+  tester.view.displayFeatures = scenario.features;
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDisplayFeatures);
 }
 
 Widget _app(_Scenario scenario, Widget home) {
   return MaterialApp(
     locale: scenario.locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context)
-          .copyWith(textScaler: const TextScaler.linear(2)),
-      child: child!,
+          .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
+      child: FoldableLayout(child: child!),
     ),
     home: home,
   );
 }
 
 class _Scenario {
-  const _Scenario(this.name, this.size, this.locale);
+  const _Scenario(this.name, this.size, this.locale,
+      {this.textScale = 2, this.features = const []});
 
   final String name;
   final Size size;
   final Locale locale;
+  final double textScale;
+  final List<DisplayFeature> features;
 }

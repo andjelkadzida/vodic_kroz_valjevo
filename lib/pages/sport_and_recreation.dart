@@ -137,25 +137,14 @@ class _RecreationCarousel extends StatelessWidget {
             .fold<double>(0, max);
         final imageHeight = (pageWidth * 0.55).clamp(150.0, 260.0);
         const paddingHeight = 16.0;
-        final controlSpacingHeight =
-            max(16.0, MediaQuery.of(context).size.height * 0.04);
-        const controlHeight = 48.0;
-        final totalHeight = imageHeight +
-            titleHeight +
-            paddingHeight +
-            controlSpacingHeight +
-            controlHeight;
-
-        return SizedBox(
-          height: totalHeight,
-          child: _PagedRecreationCards(
-            key: ValueKey(fraction),
-            data: data,
-            isPark: isPark,
-            fraction: fraction,
-            cacheWidth: max(
-                1, (pageWidth * MediaQuery.devicePixelRatioOf(context)).ceil()),
-          ),
+        return _PagedRecreationCards(
+          key: ValueKey(fraction),
+          data: data,
+          isPark: isPark,
+          fraction: fraction,
+          cardHeight: imageHeight + titleHeight + paddingHeight,
+          cacheWidth: max(
+              1, (pageWidth * MediaQuery.devicePixelRatioOf(context)).ceil()),
         );
       },
     );
@@ -168,12 +157,14 @@ class _PagedRecreationCards extends StatefulWidget {
     required this.data,
     required this.isPark,
     required this.fraction,
+    required this.cardHeight,
     required this.cacheWidth,
   }) : super(key: key);
 
   final List<Map<String, dynamic>> data;
   final bool isPark;
   final double fraction;
+  final double cardHeight;
   final int cacheWidth;
 
   @override
@@ -214,8 +205,10 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
     }
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
+        SizedBox(
+          height: widget.cardHeight,
           child: PageView.builder(
             controller: _controller,
             padEnds: false,

@@ -65,72 +65,130 @@ AppBar customAppBar(BuildContext context, String title, Color color,
             semanticLabel: localization(context).aboutApp,
           ),
           onPressed: () {
-            showAboutDialog(
+            showDialog<void>(
               barrierDismissible: false,
               context: context,
-              applicationIcon: Semantics(
-                label: localization(context).appLogo,
-                child: Image.asset(
-                  'images/appLogo.png',
-                  width: 48,
-                  cacheWidth:
-                      (48 * MediaQuery.of(context).devicePixelRatio).ceil(),
-                  fit: BoxFit.cover,
-                ),
-              ),
-              applicationName: localization(context).appTitle,
-              applicationVersion: '2.0.0',
-              applicationLegalese:
-                  localization(context).appAuthor(DateTime.now().year),
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    localization(context).aboutAppDescription,
-                    style: Theme.of(context).textTheme.bodyLarge,
+              builder: (dialogContext) {
+                final messages = localization(dialogContext);
+                final theme = Theme.of(dialogContext);
+                final material = MaterialLocalizations.of(dialogContext);
+                final legalese = messages.appAuthor(DateTime.now().year);
+                final icon = Semantics(
+                  label: messages.appLogo,
+                  child: Image.asset(
+                    'images/appLogo.png',
+                    width: 48,
+                    cacheWidth:
+                        (48 * MediaQuery.of(dialogContext).devicePixelRatio)
+                            .ceil(),
+                    fit: BoxFit.cover,
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    localization(context).aboutAppLocalization,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    localization(context).aboutAppAccessibility,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    TextButton(
-                      onPressed: () => showPrivacyPolicy(context),
-                      child: Text(
-                        localization(context).privacyPolicy,
-                        style: const TextStyle(
-                          decoration: TextDecoration.underline,
+                );
+                return Dialog(
+                  insetPadding: const EdgeInsets.all(16),
+                  child: Semantics(
+                    scopesRoute: true,
+                    namesRoute: true,
+                    explicitChildNodes: true,
+                    label: messages.aboutApp,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                icon,
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Semantics(
+                                        header: true,
+                                        child: Text(messages.appTitle,
+                                            style:
+                                                theme.textTheme.headlineSmall),
+                                      ),
+                                      Text('2.0.0',
+                                          style: theme.textTheme.bodyMedium),
+                                      const SizedBox(height: 8),
+                                      Text(legalese,
+                                          style: theme.textTheme.bodySmall),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            for (final text in [
+                              messages.aboutAppDescription,
+                              messages.aboutAppLocalization,
+                              messages.aboutAppAccessibility,
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(text,
+                                    style: theme.textTheme.bodyLarge),
+                              ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                TextButton(
+                                  onPressed: () =>
+                                      showPrivacyPolicy(dialogContext),
+                                  child: Text(
+                                    messages.privacyPolicy,
+                                    style: const TextStyle(
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () =>
+                                      showTermsOfUse(dialogContext),
+                                  child: Text(
+                                    messages.termsOfUse,
+                                    style: const TextStyle(
+                                      decoration: TextDecoration.underline,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Wrap(
+                              alignment: WrapAlignment.end,
+                              children: [
+                                TextButton(
+                                  onPressed: () => showLicensePage(
+                                    context: dialogContext,
+                                    applicationName: messages.appTitle,
+                                    applicationVersion: '2.0.0',
+                                    applicationIcon: icon,
+                                    applicationLegalese: legalese,
+                                  ),
+                                  child: Text(material.viewLicensesButtonLabel),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                  child: Text(material.closeButtonLabel),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => showTermsOfUse(context),
-                      child: Text(
-                        localization(context).termsOfUse,
-                        style: const TextStyle(
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                );
+              },
             );
           },
         ),

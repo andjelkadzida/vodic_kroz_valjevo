@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -7,10 +6,18 @@ import 'database_config/back4app_config_loader.dart';
 import 'helper/accessibility_theme.dart';
 import 'helper/connection_problem_view.dart';
 import 'helper/internet_connectivity.dart';
+import 'helper/responsive_layout.dart';
+import 'helper/theme_controller.dart';
 import 'localization/locale_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/home_page.dart';
 import 'text_to_speech/text_to_speech_config.dart';
+
+const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates =
+    <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  ...GlobalMaterialLocalizations.delegates,
+];
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -52,69 +59,105 @@ class ApplicationBootstrap extends StatefulWidget {
 
 class _ApplicationBootstrapState extends State<ApplicationBootstrap> {
   late Future<bool> _initialization;
+  final ThemeController _themeController = ThemeController();
 
   @override
   void initState() {
     super.initState();
-    _initialization = widget.initialize();
+    _initialization = _initialize();
+  }
+
+  Future<bool> _initialize() async {
+    final initialization = widget.initialize();
+    await Future.wait<void>([
+      initialization.then((_) {}),
+      _themeController.load().catchError((Object error, StackTrace stackTrace) {
+         FlutterError.reportError(FlutterErrorDetails(
+           exception: error,
+           stack: stackTrace,
+           library: 'Loading appearance',
+         ));
+       }),
+    ], eagerError: true);
+    return initialization;
+  }
+
+  @override
+  void dispose() {
+    _themeController.dispose();
+    super.dispose();
   }
 
   void _retry() {
     setState(() {
-      _initialization = widget.initialize();
+      _initialization = _initialize();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<bool>(
-      future: _initialization,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.done &&
-            snapshot.hasData) {
-          return VodicKrozValjevo(isFirstRun: snapshot.data!);
-        }
+    return AnimatedBuilder(
+      animation: _themeController,
+      builder: (context, _) => FutureBuilder<bool>(
+        future: _initialization,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.done &&
+              snapshot.hasData) {
+            return VodicKrozValjevo(
+              isFirstRun: snapshot.data!,
+              themeController: _themeController,
+            );
+          }
 
-        return MaterialApp(
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          debugShowCheckedModeBanner: false,
-          home: Builder(
-            builder: (context) {
-              final messages = AppLocalizations.of(context)!;
-              final hasError =
-                  snapshot.connectionState == ConnectionState.done &&
-                      snapshot.hasError;
-              return Scaffold(
-                backgroundColor: hasError ? null : Colors.white,
-                body: !hasError
-                    ? const _LaunchSplash()
-                    : Center(
-                        child: isPossibleConnectionFailure(snapshot.error!)
-                            ? ConnectionAwareFailure(onRetry: _retry)
-                            : Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(messages.errorLoadingData),
-                                  IconButton(
-                                    onPressed: _retry,
-                                    tooltip: MaterialLocalizations.of(context)
-                                        .refreshIndicatorSemanticLabel,
-                                    icon: Icon(
-                                      Icons.refresh,
-                                      semanticLabel:
-                                          MaterialLocalizations.of(context)
-                                              .refreshIndicatorSemanticLabel,
+          return MaterialApp(
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: appLocalizationsDelegates,
+            debugShowCheckedModeBanner: false,
+            theme: appTheme(Brightness.light),
+            darkTheme: appTheme(Brightness.dark),
+            themeMode: _themeController.mode,
+            builder: (context, child) => FoldableLayout(child: child!),
+            home: Builder(
+              builder: (context) {
+                final messages = AppLocalizations.of(context)!;
+                final hasError =
+                    snapshot.connectionState == ConnectionState.done &&
+                        snapshot.hasError;
+                return Scaffold(
+                  backgroundColor: hasError
+                      ? null
+                      : isDarkInterface(context)
+                          ? darkScaffoldColor
+                          : Colors.white,
+                  body: !hasError
+                      ? const _LaunchSplash()
+                      : Center(
+                          child: isPossibleConnectionFailure(snapshot.error!)
+                              ? ConnectionAwareFailure(onRetry: _retry)
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(messages.errorLoadingData),
+                                    IconButton(
+                                      onPressed: _retry,
+                                      tooltip: MaterialLocalizations.of(context)
+                                          .refreshIndicatorSemanticLabel,
+                                      icon: Icon(
+                                        Icons.refresh,
+                                        semanticLabel:
+                                            MaterialLocalizations.of(context)
+                                                .refreshIndicatorSemanticLabel,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                      ),
-              );
-            },
-          ),
-        );
-      },
+                                  ],
+                                ),
+                        ),
+                );
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -149,7 +192,8 @@ class _LaunchSplash extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   CircularProgressIndicator(
-                    color: const Color(0xFF5A1218),
+                    color:
+                        adaptiveAccentColor(context, const Color(0xFF5A1218)),
                     semanticsLabel: messages.loading,
                   ),
                 ],
@@ -164,9 +208,13 @@ class _LaunchSplash extends StatelessWidget {
 
 class VodicKrozValjevo extends StatefulWidget {
   final bool isFirstRun;
+  final ThemeController? themeController;
 
-  const VodicKrozValjevo({Key? key, required this.isFirstRun})
-      : super(key: key);
+  const VodicKrozValjevo({
+    Key? key,
+    required this.isFirstRun,
+    this.themeController,
+  }) : super(key: key);
 
   @override
   State<VodicKrozValjevo> createState() => _VodicKrozValjevo();
@@ -174,45 +222,50 @@ class VodicKrozValjevo extends StatefulWidget {
 
 class _VodicKrozValjevo extends State<VodicKrozValjevo> {
   late final LocaleController _localeController;
+  late final ThemeController _themeController;
 
   @override
   void initState() {
     super.initState();
     _localeController = LocaleController()..load();
+    _themeController = widget.themeController ?? ThemeController();
+    if (widget.themeController == null) {
+      _themeController.load().catchError((Object error, StackTrace stackTrace) {
+        FlutterError.reportError(FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'Loading appearance',
+        ));
+      });
+    }
   }
 
   @override
   void dispose() {
     _localeController.dispose();
+    if (widget.themeController == null) _themeController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return LocaleScope(
-      controller: _localeController,
-      child: AnimatedBuilder(
-        animation: _localeController,
-        builder: (context, _) => MaterialApp(
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          locale: _localeController.locale,
-          debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            fontFamily: 'Roboto',
-            primarySwatch: Colors.blue,
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(foregroundColor: accessibleLinkColor),
-            ),
-            visualDensity: VisualDensity.adaptivePlatformDensity,
-            canvasColor: Colors.transparent,
+    return ThemeScope(
+      controller: _themeController,
+      child: LocaleScope(
+        controller: _localeController,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_localeController, _themeController]),
+          builder: (context, _) => MaterialApp(
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: appLocalizationsDelegates,
+            locale: _localeController.locale,
+            debugShowCheckedModeBanner: false,
+            builder: (context, child) => FoldableLayout(child: child!),
+            theme: appTheme(Brightness.light),
+            darkTheme: appTheme(Brightness.dark),
+            themeMode: _themeController.mode,
+            home: const HomePage(),
           ),
-          home: const HomePage(),
         ),
       ),
     );

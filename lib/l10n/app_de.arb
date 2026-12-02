@@ -1,4 +1,9 @@
 {
+    "appearance": "Thema",
+    "themeSystem": "Systemeinstellung verwenden",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "appearanceSaveFailed": "Das Thema konnte nicht gespeichert werden. Bitte erneut versuchen.",
     "appTitle": "Valjevo Reiseleiter",
     "homePage": "Startseite",
     "aboutCity": "Über Stadt",
@@ -76,6 +81,8 @@
     "moveMapRight": "Karte nach rechts bewegen",
     "resetMap": "Karte zurücksetzen",
     "stopReading": "Vorlesen stoppen",
+    "pauseReading": "Vorlesen pausieren",
+    "resumeReading": "Vorlesen fortsetzen",
     "speechUnavailable": "Sprachausgabe nicht verfügbar. Überprüfen Sie die Einstellungen der Sprachausgabe auf Ihrem Gerät.",
     "retryImage": "Bild erneut laden",
     "positionInList": "{current} von {total}",

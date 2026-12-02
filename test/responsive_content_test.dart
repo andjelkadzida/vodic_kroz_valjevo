@@ -1,14 +1,17 @@
 import 'dart:io';
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/maps_navigation/map_builder.dart';
+import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/pages/about_city.dart';
 import 'package:vodic_kroz_valjevo/pages/bug_report.dart';
 import 'package:vodic_kroz_valjevo/pages/home_page.dart';
@@ -131,6 +134,28 @@ void main() {
     _Scenario('English landscape', Size(640, 360), Locale('en'), 2),
     _Scenario('Latin landscape', Size(640, 360),
         Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'), 2),
+    _Scenario('foldable book', Size(720, 840), Locale('de'), 3, features: [
+      DisplayFeature(
+        bounds: Rect.fromLTRB(350, 0, 370, 840),
+        type: DisplayFeatureType.hinge,
+        state: DisplayFeatureState.unknown,
+      ),
+    ]),
+    _Scenario('foldable tabletop', Size(840, 800), Locale('en'), 3, features: [
+      DisplayFeature(
+        bounds: Rect.fromLTRB(0, 400, 840, 400),
+        type: DisplayFeatureType.fold,
+        state: DisplayFeatureState.postureHalfOpened,
+      ),
+    ]),
+    _Scenario('foldable narrow pane', Size(460, 800), Locale('en'), 3,
+        features: [
+          DisplayFeature(
+            bounds: Rect.fromLTRB(220, 0, 240, 800),
+            type: DisplayFeatureType.hinge,
+            state: DisplayFeatureState.unknown,
+          ),
+        ]),
   ];
 
   for (final screen in screens) {
@@ -138,6 +163,8 @@ void main() {
       testWidgets('${screen.name} fits ${scenario.name}', (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = scenario.size;
+        tester.view.displayFeatures = scenario.features;
+        addTearDown(tester.view.resetDisplayFeatures);
         if (scenario.horizontalInset > 0) {
           tester.view.padding = FakeViewPadding(
             left: scenario.horizontalInset,
@@ -151,13 +178,13 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               locale: scenario.locale,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
                 data: MediaQuery.of(context).copyWith(
                   textScaler: TextScaler.linear(scenario.textScale),
                 ),
-                child: child!,
+                child: FoldableLayout(child: child!),
               ),
               home: screen.build(),
             ),
@@ -216,7 +243,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           locale: scenario.locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
@@ -285,7 +312,7 @@ void main() {
         .setMockMethodCallHandler(connectivity, (_) async => ['wifi']);
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
@@ -390,11 +417,12 @@ class _Screen {
 
 class _Scenario {
   const _Scenario(this.name, this.size, this.locale, this.textScale,
-      {this.horizontalInset = 0});
+      {this.horizontalInset = 0, this.features = const []});
 
   final String name;
   final Size size;
   final Locale locale;
   final double textScale;
   final double horizontalInset;
+  final List<DisplayFeature> features;
 }

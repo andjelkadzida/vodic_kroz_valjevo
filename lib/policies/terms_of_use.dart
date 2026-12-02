@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import '../helper/accessibility_theme.dart';
@@ -53,11 +53,11 @@ void showTermsOfUse(BuildContext context) {
             child: Text.rich(
               TextSpan(
                 text: messages.contactUsContent,
-                children: const [
+                children: [
                   TextSpan(
                     text: 'andjelkadzida@gmail.com',
                     style: TextStyle(
-                      color: accessibleLinkColor,
+                      color: linkColor(context),
                       decoration: TextDecoration.underline,
                     ),
                   ),

@@ -4,9 +4,10 @@ import 'dart:ui' show SemanticsAction;
 
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
 import 'package:vodic_kroz_valjevo/helper/connection_problem_view.dart';
 import 'package:vodic_kroz_valjevo/helper/images_loader_helper.dart';
@@ -22,6 +23,7 @@ void main() {
   final settingsCalls = <MethodCall>[];
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     settingsCalls.clear();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -663,7 +665,7 @@ Widget _app(Widget body,
         {Locale locale = const Locale('en'), double textScale = 1}) =>
     MaterialApp(
       locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(

@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   const scenarios = <_SplashScenario>[
     _SplashScenario('small portrait', Size(320, 480), Locale('de'), 3, 1),
     _SplashScenario(

@@ -1,19 +1,21 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/helper/remote_data_builder.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('shows a localized error and retries the online request',
       (tester) async {
     var attempts = 0;
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: RemoteDataBuilder<List<String>>(
           queryKey: 'de',
@@ -49,7 +51,7 @@ void main() {
   testWidgets('re-fetches when the selected language changes', (tester) async {
     final requests = <String>[];
     Widget app(String locale) => MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: RemoteDataBuilder<String>(
             queryKey: locale,
@@ -74,7 +76,7 @@ void main() {
   testWidgets('reports empty results and offers a retry', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: RemoteDataBuilder<List<String>>(
           queryKey: 'empty',
@@ -98,7 +100,7 @@ void main() {
     var invalidations = 0;
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: RemoteDataBuilder<List<String>>(
           queryKey: 'cache',

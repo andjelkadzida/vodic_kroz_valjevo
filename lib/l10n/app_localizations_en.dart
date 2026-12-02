@@ -78,6 +78,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get appearance => 'Theme';
+
+  @override
+  String get themeSystem => 'Use system setting';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get appearanceSaveFailed => 'Could not save theme. Please try again.';
+
+  @override
   String get openSettings => 'Open Settings';
 
   @override
@@ -258,6 +273,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stopReading => 'Stop reading';
+
+  @override
+  String get pauseReading => 'Pause reading';
+
+  @override
+  String get resumeReading => 'Resume reading';
 
   @override
   String get speechUnavailable =>

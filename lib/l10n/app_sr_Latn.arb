@@ -1,4 +1,9 @@
 {
+    "appearance": "Tema",
+    "themeSystem": "Koristi sistemsko podešavanje",
+    "themeLight": "Svetlo",
+    "themeDark": "Tamno",
+    "appearanceSaveFailed": "Nije moguće sačuvati temu. Pokušajte ponovo.",
     "appTitle": "Vodič kroz Valjevo",
     "homePage": "Početna",
     "aboutCity": "O gradu",
@@ -76,6 +81,8 @@
     "moveMapRight": "Pomeri mapu nadesno",
     "resetMap": "Vrati mapu",
     "stopReading": "Zaustavi čitanje",
+    "pauseReading": "Pauziraj čitanje",
+    "resumeReading": "Nastavi čitanje",
     "speechUnavailable": "Čitanje nije dostupno. Proverite podešavanja govora na uređaju.",
     "retryImage": "Pokušaj ponovo da učitaš sliku",
     "positionInList": "{current} od {total}",

@@ -20,7 +20,7 @@ String? detectBugReportOperatingSystem({TargetPlatform? platform}) {
     case TargetPlatform.iOS:
       return 'iOS';
     default:
-      return 'Other';
+      return null;
   }
 }
 

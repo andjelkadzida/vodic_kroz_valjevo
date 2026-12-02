@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../database_config/tour_data_service.dart';
 import '../helper/accessibility_theme.dart';
@@ -136,16 +136,15 @@ class _RecreationCarousel extends StatelessWidget {
                 ))
             .fold<double>(0, max);
         final imageHeight = (pageWidth * 0.55).clamp(150.0, 260.0);
-        return SizedBox(
-          height: imageHeight + titleHeight + 96,
-          child: _PagedRecreationCards(
-            key: ValueKey(fraction),
-            data: data,
-            isPark: isPark,
-            fraction: fraction,
-            cacheWidth: max(
-                1, (pageWidth * MediaQuery.devicePixelRatioOf(context)).ceil()),
-          ),
+        const paddingHeight = 16.0;
+        return _PagedRecreationCards(
+          key: ValueKey(fraction),
+          data: data,
+          isPark: isPark,
+          fraction: fraction,
+          cardHeight: imageHeight + titleHeight + paddingHeight,
+          cacheWidth: max(
+              1, (pageWidth * MediaQuery.devicePixelRatioOf(context)).ceil()),
         );
       },
     );
@@ -158,12 +157,14 @@ class _PagedRecreationCards extends StatefulWidget {
     required this.data,
     required this.isPark,
     required this.fraction,
+    required this.cardHeight,
     required this.cacheWidth,
   }) : super(key: key);
 
   final List<Map<String, dynamic>> data;
   final bool isPark;
   final double fraction;
+  final double cardHeight;
   final int cacheWidth;
 
   @override
@@ -204,8 +205,10 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
     }
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
+        SizedBox(
+          height: widget.cardHeight,
           child: PageView.builder(
             controller: _controller,
             padEnds: false,
@@ -255,7 +258,7 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
                                 .titleMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w300,
-                                  color: Colors.black,
+                                  color: onSurfaceColor(context),
                                 ),
                             textAlign: TextAlign.center,
                           ),
@@ -268,35 +271,48 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
             },
           ),
         ),
+        SizedBox(
+          height: max(12.0, MediaQuery.of(context).size.height * 0.04),
+          child: const SizedBox.shrink(),
+        ),
         Center(
           child: Material(
-            color: Colors.white,
+            color: surfaceColor(context),
             borderRadius: BorderRadius.circular(24),
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                IconButton(
-                  tooltip: localization(context).previousItem,
-                  onPressed:
-                      _currentPage > 0 ? () => moveTo(_currentPage - 1) : null,
-                  icon: Icon(Icons.chevron_left,
-                      semanticLabel: localization(context).previousItem),
-                ),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(localization(context)
-                      .positionInList(_currentPage + 1, widget.data.length)),
-                ),
-                IconButton(
-                  tooltip: localization(context).nextItem,
-                  onPressed: _currentPage < lastPage
-                      ? () => moveTo(_currentPage + 1)
-                      : null,
-                  icon: Icon(Icons.chevron_right,
-                      semanticLabel: localization(context).nextItem),
-                ),
-              ],
+            child: Semantics(
+              container: true,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: localization(context).previousItem,
+                    onPressed: _currentPage > 0
+                        ? () => moveTo(_currentPage - 1)
+                        : null,
+                    icon: Icon(Icons.chevron_left,
+                        semanticLabel: localization(context).previousItem),
+                  ),
+                  Semantics(
+                    liveRegion: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        localization(context).positionInList(
+                            _currentPage + 1, widget.data.length),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: localization(context).nextItem,
+                    onPressed: _currentPage < lastPage
+                        ? () => moveTo(_currentPage + 1)
+                        : null,
+                    icon: Icon(Icons.chevron_right,
+                        semanticLabel: localization(context).nextItem),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,11 +1,13 @@
 import 'dart:io';
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/maps_navigation/map_builder.dart';
 import 'package:vodic_kroz_valjevo/pages/about_city.dart';
@@ -91,45 +93,85 @@ void main() {
     _Screen('bug report', () => const BugReportPage()),
   ];
 
+  const scenarios = [
+    _Scenario('phone', Size(390, 844), 1.5),
+    _Scenario('foldable book', Size(720, 840), 3, [
+      DisplayFeature(
+        bounds: Rect.fromLTRB(350, 0, 370, 840),
+        type: DisplayFeatureType.hinge,
+        state: DisplayFeatureState.unknown,
+      ),
+    ]),
+    _Scenario('foldable tabletop', Size(840, 800), 3, [
+      DisplayFeature(
+        bounds: Rect.fromLTRB(0, 400, 840, 400),
+        type: DisplayFeatureType.fold,
+        state: DisplayFeatureState.postureHalfOpened,
+      ),
+    ]),
+    _Scenario('foldable narrow pane', Size(460, 800), 3, [
+      DisplayFeature(
+        bounds: Rect.fromLTRB(220, 0, 240, 800),
+        type: DisplayFeatureType.hinge,
+        state: DisplayFeatureState.unknown,
+      ),
+    ]),
+  ];
+
   for (final screen in screens) {
-    testWidgets('${screen.name} exposes labeled, usable controls',
-        (tester) async {
-      final semantics = tester.ensureSemantics();
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
-      try {
-        await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: const TextScaler.linear(1.5),
-                disableAnimations: true,
+    for (final scenario in scenarios) {
+      testWidgets(
+          '${screen.name} exposes labeled, usable controls on ${scenario.name}',
+          (tester) async {
+        final semantics = tester.ensureSemantics();
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = scenario.size;
+        tester.view.displayFeatures = scenario.features;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDisplayFeatures);
+        try {
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(scenario.textScale),
+                  disableAnimations: true,
+                ),
+                child: FoldableLayout(child: child!),
               ),
-              child: child!,
+              home: screen.build(),
             ),
-            home: screen.build(),
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.pump();
-        expect(tester.takeException(), isNull);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-      } finally {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        semantics.dispose();
-      }
-    });
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        } finally {
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+          semantics.dispose();
+        }
+      });
+    }
   }
+}
+
+class _Scenario {
+  const _Scenario(this.name, this.size, this.textScale,
+      [this.features = const []]);
+
+  final String name;
+  final Size size;
+  final double textScale;
+  final List<DisplayFeature> features;
 }
 
 class _Screen {

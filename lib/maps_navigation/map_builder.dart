@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
@@ -161,17 +161,26 @@ class _ViewToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const color = Color.fromRGBO(11, 20, 32, 1);
+    const baseColor = Color.fromRGBO(11, 20, 32, 1);
+    final color = adaptiveAccentColor(context, baseColor);
     return Semantics(
       selected: selected,
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
-          foregroundColor: selected ? Colors.white : color,
-          backgroundColor: selected ? color : Colors.white,
+          foregroundColor: selected ? onAccentColor(context) : color,
+          backgroundColor: selected ? color : surfaceColor(context),
         ),
-        child: Text(label, textAlign: TextAlign.center),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [
+            if (selected) const ExcludeSemantics(child: Icon(Icons.check)),
+            Text(label, textAlign: TextAlign.center),
+          ],
+        ),
       ),
     );
   }
@@ -530,7 +539,7 @@ class _MapControls extends StatelessWidget {
   Widget build(BuildContext context) {
     final messages = localization(context);
     return Material(
-      color: Colors.white,
+      color: surfaceColor(context),
       child: Wrap(
         alignment: WrapAlignment.center,
         children: [
@@ -589,7 +598,7 @@ class _MapCredits extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: max(0, min(400, width))),
       child: Material(
-        color: Colors.white,
+        color: surfaceColor(context),
         child: InkWell(
           onTap: () =>
               launchUrlString('https://www.openstreetmap.org/copyright'),
@@ -604,7 +613,7 @@ class _MapCredits extends StatelessWidget {
                   child: Text(
                     _mapAttribution,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: accessibleLinkColor,
+                          color: linkColor(context),
                           decoration: TextDecoration.underline,
                         ),
                   ),

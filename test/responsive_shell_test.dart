@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vodic_kroz_valjevo/helper/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/localization/language.dart';
+import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/navigation/bottom_navigation.dart';
 import 'package:vodic_kroz_valjevo/navigation/custom_app_bar.dart';
 
@@ -41,29 +43,36 @@ void main() {
   for (final scenario in scenarios) {
     testWidgets('navigation fits ${scenario.name}', (tester) async {
       _setViewport(tester, scenario);
-      await tester.pumpWidget(_app(
-        scenario,
-        Builder(builder: (context) {
-          return Scaffold(
-            appBar: customAppBar(
-              context,
-              AppLocalizations.of(context)!.restaurantsAndHotels,
-              Colors.blue,
-              onRefresh: () {},
-            ),
-            bottomNavigationBar:
-                const CustomBottomNavigationBar(unselectedColor: Colors.blue),
-            body: const SizedBox.expand(),
-          );
-        }),
+      final controller = ThemeController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(ThemeScope(
+        controller: controller,
+        child: _app(
+          scenario,
+          Builder(builder: (context) {
+            return Scaffold(
+              appBar: customAppBar(
+                context,
+                AppLocalizations.of(context)!.restaurantsAndHotels,
+                Colors.blue,
+                onRefresh: () {},
+              ),
+              bottomNavigationBar:
+                  const CustomBottomNavigationBar(unselectedColor: Colors.blue),
+              body: const SizedBox.expand(),
+            );
+          }),
+        ),
       ));
       await tester.pump();
       expect(tester.takeException(), isNull);
 
       final context = tester.element(find.byType(Scaffold));
-      final title =
-          find.text(AppLocalizations.of(context)!.restaurantsAndHotels);
+      final messages = AppLocalizations.of(context)!;
+      final title = find.text(messages.restaurantsAndHotels);
       expect(title, findsOneWidget);
+      expect(tester.widget<Text>(title).textScaler?.scale(20),
+          20 * scenario.textScale);
       final titleRect = tester.getRect(title);
       final appBarRect = tester.getRect(find.byType(AppBar));
       expect(titleRect.top, greaterThanOrEqualTo(appBarRect.top));
@@ -79,18 +88,20 @@ void main() {
           matching: find.byType(Scrollable),
         );
         await tester.drag(scrollable, const Offset(0, -1000));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
         expect(tester.getRect(title).bottom,
-            lessThanOrEqualTo(appBarRect.bottom + 0.1));
+            closeTo(tester.getRect(titleScroll).bottom, 0.1));
       }
       _expectTextFits(tester, title);
       expect(find.byType(BottomNavigationBar), findsOneWidget);
-      expect(
-        find.byTooltip(
-            MaterialLocalizations.of(context).refreshIndicatorSemanticLabel),
-        findsOneWidget,
-      );
+      final material = MaterialLocalizations.of(context);
+      for (final label in [
+        material.refreshIndicatorSemanticLabel,
+        messages.settings,
+        messages.aboutApp,
+      ]) {
+        expect(find.byTooltip(label).hitTestable(), findsOneWidget);
+      }
     });
 
     testWidgets('language choices remain reachable on ${scenario.name}',
@@ -135,7 +146,7 @@ void _setViewport(WidgetTester tester, _Scenario scenario) {
 Widget _app(_Scenario scenario, Widget home) {
   return MaterialApp(
     locale: scenario.locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(
       data: MediaQuery.of(context).copyWith(

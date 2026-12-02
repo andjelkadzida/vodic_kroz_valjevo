@@ -309,6 +309,22 @@ void main() {
     expect(find.text(messages.speechUnavailable), findsNothing);
   });
 
+  testWidgets('native playback errors are reported in the selected language',
+      (tester) async {
+    await _pumpControls(tester);
+    final context = tester.element(find.byType(SpeechControls));
+    final messages = AppLocalizations.of(context)!;
+
+    await tester.tap(find.byTooltip('Read description'));
+    await tester.pump(const Duration(milliseconds: 350));
+    TextToSpeechConfig.instance.flutterTts.errorHandler
+        ?.call('native playback failure');
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text(messages.speechUnavailable), findsOneWidget);
+  });
+
   testWidgets('an unavailable voice is reported rather than silently used',
       (tester) async {
     languageResult = 0;

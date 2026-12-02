@@ -29,11 +29,46 @@ class SpeechControls extends StatefulWidget {
 
 class _SpeechControlsState extends State<SpeechControls> {
   final FocusNode _primaryFocus = FocusNode();
+  late int _lastPlaybackErrorRevision;
+
+  @override
+  void initState() {
+    super.initState();
+    final speech = TextToSpeechConfig.instance;
+    _lastPlaybackErrorRevision = speech.playbackErrorRevision;
+    speech.addListener(_handlePlaybackChange);
+  }
 
   @override
   void dispose() {
+    TextToSpeechConfig.instance.removeListener(_handlePlaybackChange);
     _primaryFocus.dispose();
     super.dispose();
+  }
+
+  void _handlePlaybackChange() {
+    final speech = TextToSpeechConfig.instance;
+    if (_lastPlaybackErrorRevision == speech.playbackErrorRevision) return;
+    _lastPlaybackErrorRevision = speech.playbackErrorRevision;
+    if (speech.playbackErrorText != widget.text) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _showFailure(context);
+    });
+  }
+
+  void _showFailure(BuildContext context) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(localization(context).speechUnavailable),
+          action: SnackBarAction(
+            label: localization(context).ok,
+            onPressed: () {},
+          ),
+        ),
+      );
   }
 
   Future<void> _run(
@@ -42,18 +77,7 @@ class _SpeechControlsState extends State<SpeechControls> {
       await action();
     } catch (error) {
       debugPrint('Text-to-speech failed: ${error.runtimeType}');
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-        ..removeCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text(localization(context).speechUnavailable),
-            action: SnackBarAction(
-              label: localization(context).ok,
-              onPressed: () {},
-            ),
-          ),
-        );
+      _showFailure(context);
     }
   }
 

@@ -1,0 +1,46 @@
+version: 2
+
+updates:
+  # Dart / Flutter packages (pubspec.yaml, pubspec.lock)
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Belgrade"
+    open-pull-requests-limit: 5
+    labels: [ "dependencies", "dart" ]
+    commit-message:
+      prefix: "deps(pub)"
+    groups:
+      pub-minor-patch:
+        update-types: [ "minor", "patch" ]
+
+  # Android: Gradle plugins (AGP, Kotlin), libraries and the Gradle wrapper
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Belgrade"
+    open-pull-requests-limit: 5
+    labels: [ "dependencies", "android" ]
+    commit-message:
+      prefix: "deps(gradle)"
+
+  # Actions used in .github/workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Belgrade"
+    labels: [ "dependencies", "github-actions" ]
+    commit-message:
+      prefix: "deps(actions)"
+    groups:
+      actions:
+        patterns: [ "*" ]

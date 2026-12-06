@@ -1,0 +1,86 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  schedule:
+    - cron: "27 3 * * 1" # Mondays 03:27 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      security-events: write # upload results to code scanning
+      contents: read
+      actions: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Workflow files in .github/workflows
+          - language: actions
+            build-mode: none
+          # Android host code and the Kotlin/Java of the Flutter plugins.
+          # Kotlin cannot be analyzed without a build.
+          - language: java-kotlin
+            build-mode: manual
+          # Dart is not supported by CodeQL; it is covered by `dart analyze`
+          # in dart.yml.
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        if: matrix.language == 'java-kotlin'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Flutter
+        if: matrix.language == 'java-kotlin'
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # Done before CodeQL init so dependency resolution is not traced.
+      - name: Prepare Android project
+        if: matrix.language == 'java-kotlin'
+        run: |
+          touch .env   # git-ignored asset declared in pubspec.yaml
+          flutter pub get
+          # Generates android/local.properties and the Gradle wrapper
+          flutter build apk --debug --config-only
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+
+      # Only the Kotlin/Java compile is needed; the Dart build is skipped.
+      - name: Build Android (Kotlin/Java)
+        if: matrix.build-mode == 'manual'
+        working-directory: android
+        run: ./gradlew --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"

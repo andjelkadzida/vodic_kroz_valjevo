@@ -37,7 +37,7 @@ jobs:
           # Kotlin cannot be analyzed without a build.
           - language: java-kotlin
             build-mode: manual
-          # Dart is not supported by CodeQL; it is covered by `dart analyze`
+          # Dart is not supported by CodeQL; it is covered by `flutter analyze`
           # in dart.yml.
 
     steps:
@@ -53,7 +53,7 @@ jobs:
 
       - name: Set up Flutter
         if: matrix.language == 'java-kotlin'
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true

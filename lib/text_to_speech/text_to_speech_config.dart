@@ -9,9 +9,7 @@ enum SpeechState { stopped, starting, playing, paused }
 class TextToSpeechConfig extends ChangeNotifier {
   static TextToSpeechConfig? _instance;
 
-  TextToSpeechConfig._internal()
-      : _tts = FluentTts(),
-        _isIOS = Platform.isIOS;
+  TextToSpeechConfig._internal() : _tts = FluentTts(), _isIOS = Platform.isIOS;
 
   @visibleForTesting
   TextToSpeechConfig.forTesting(this._tts, this._isIOS);
@@ -31,10 +29,6 @@ class TextToSpeechConfig extends ChangeNotifier {
   String? _currentText;
   Utterance? _utterance;
   StreamSubscription<SpeechEvent>? _subscription;
-  int _revision = 0;
-  bool _pausedBeforeStart = false;
-  bool _pausePending = false;
-  Future<void>? _pendingStop;
   int _playbackErrorRevision = 0;
   String? _playbackErrorText;
 
@@ -49,13 +43,24 @@ class TextToSpeechConfig extends ChangeNotifier {
 
   bool isCurrent(String text) => isActive && _currentText == text;
 
-  Future<void> setEngine() async {
+  Future<void> initialize() async {
     if (Platform.isAndroid) {
       final engines = await _tts.engines();
       if (engines.any((engine) => engine.id == 'com.google.android.tts')) {
         await _tts.setEngine('com.google.android.tts');
       }
     }
+    await _tts.configureAudio(
+      otherAudio: OtherAudio.mix,
+      showVolumePanelWhenMuted: false,
+      iosSession: _isIOS
+          ? const IosAudioSession(
+              category: IosAudioCategory.playback,
+              options: {IosAudioOption.mixWithOthers},
+              mode: IosAudioMode.voicePrompt,
+            )
+          : null,
+    );
   }
 
   void setLanguage(String languageCode) {
@@ -64,38 +69,17 @@ class TextToSpeechConfig extends ChangeNotifier {
 
   Future<void> speak(String text) async {
     if (isStarting && _currentText == text) return;
-    final operation = ++_revision;
-    final needsStop = _utterance != null;
     _forgetUtterance();
-    _pausePending = false;
-    _pausedBeforeStart = false;
     _update(SpeechState.starting, text);
 
     try {
-      if (needsStop) await _stopEngine();
-      final pendingStop = _pendingStop;
-      if (pendingStop != null) await pendingStop;
-      if (operation != _revision) return;
-      await _tts.configureAudio(
-        otherAudio: OtherAudio.mix,
-        showVolumePanelWhenMuted: false,
-        iosSession: _isIOS
-            ? const IosAudioSession(
-                category: IosAudioCategory.playback,
-                options: {IosAudioOption.mixWithOthers},
-                mode: IosAudioMode.voicePrompt,
-              )
-            : null,
-      );
-      if (operation != _revision) return;
-
       final utterance = _tts.speak(text);
       _utterance = utterance;
       _subscription = utterance.events.listen(
         (event) => _onEvent(utterance, event),
       );
     } catch (_) {
-      if (operation == _revision) _reset();
+      _reset();
       rethrow;
     }
   }
@@ -103,11 +87,10 @@ class TextToSpeechConfig extends ChangeNotifier {
   void _onEvent(Utterance utterance, SpeechEvent event) {
     if (!identical(_utterance, utterance)) return;
     if (event is SpeechStarted || event is SpeechResumed) {
-      if (!_pausePending && (event is SpeechResumed || !isPaused)) {
+      if (event is SpeechResumed || !isPaused) {
         _update(SpeechState.playing, _currentText);
       }
     } else if (event is SpeechPaused) {
-      _pausePending = false;
       _update(SpeechState.paused, _currentText);
     } else if (event is SpeechFailed) {
       debugPrint('Text-to-speech playback failed: ${event.error}');
@@ -120,80 +103,31 @@ class TextToSpeechConfig extends ChangeNotifier {
     }
   }
 
-  Future<void> _stopEngine() async {
-    final previous = _pendingStop;
-    final stop = previous == null
-        ? _tts.stop()
-        : previous.then(
-            (_) => _tts.stop(),
-            onError: (Object _, StackTrace __) => _tts.stop(),
-          );
-    _pendingStop = stop;
-    try {
-      await stop;
-    } finally {
-      if (identical(_pendingStop, stop)) _pendingStop = null;
-    }
-  }
-
   Future<void> stopSpeaking() async {
-    final operation = ++_revision;
     _forgetUtterance();
-    _pausePending = false;
-    _pausedBeforeStart = false;
     _update(SpeechState.stopped, null);
-    try {
-      await _stopEngine();
-    } catch (_) {
-      if (operation == _revision) _reset();
-      rethrow;
-    }
+    await _tts.stop();
   }
 
   Future<void> pauseSpeaking() async {
-    if ((!isPlaying && !isStarting) || _pausePending) return;
-    if (isStarting) {
-      ++_revision;
-      final needsStop = _utterance != null;
-      _forgetUtterance();
-      _pausedBeforeStart = true;
-      _update(SpeechState.paused, _currentText);
-      if (needsStop) {
-        try {
-          await _stopEngine();
-        } catch (_) {
-          if (_pausedBeforeStart) _reset();
-          rethrow;
-        }
-      }
-      return;
-    }
+    if (!isPlaying && !isStarting) return;
     final utterance = _utterance;
-    _pausePending = true;
-    try {
-      final paused = await _tts.pause();
-      if (!identical(_utterance, utterance)) return;
-      if (!paused) throw const SpeechUnavailableException();
-      _update(SpeechState.paused, _currentText);
-    } finally {
-      _pausePending = false;
-    }
+    if (utterance == null) return;
+    final paused = await _tts.pause();
+    if (!identical(_utterance, utterance)) return;
+    if (paused) _update(SpeechState.paused, _currentText);
   }
 
   Future<void> resumeSpeaking() async {
     final text = _currentText;
     if (!isPaused || text == null) return;
-    if (_pausedBeforeStart) {
-      await speak(text);
-      return;
-    }
     final utterance = _utterance;
+    if (utterance == null) return;
     _update(SpeechState.starting, text);
     try {
       final resumed = await _tts.resume();
       if (!identical(_utterance, utterance)) return;
-      if (!resumed) throw const SpeechUnavailableException();
-      _update(SpeechState.playing, text);
+      _update(resumed ? SpeechState.playing : SpeechState.paused, text);
     } catch (_) {
       if (identical(_utterance, utterance)) {
         _update(SpeechState.paused, text);
@@ -203,10 +137,7 @@ class TextToSpeechConfig extends ChangeNotifier {
   }
 
   void _reset() {
-    ++_revision;
     _forgetUtterance();
-    _pausePending = false;
-    _pausedBeforeStart = false;
     _update(SpeechState.stopped, null);
   }
 
@@ -228,8 +159,4 @@ class TextToSpeechConfig extends ChangeNotifier {
     _forgetUtterance();
     super.dispose();
   }
-}
-
-class SpeechUnavailableException implements Exception {
-  const SpeechUnavailableException();
 }

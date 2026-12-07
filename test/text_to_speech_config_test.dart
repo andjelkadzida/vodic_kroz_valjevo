@@ -11,11 +11,12 @@ void main() {
   late FakeTtsPlatform platform;
   late TextToSpeechConfig speech;
 
-  setUp(() {
+  setUp(() async {
     FluentTts.resetForTesting();
     platform = FakeTtsPlatform();
     TtsPlatform.instance = platform;
     speech = TextToSpeechConfig.forTesting(FluentTts(), false);
+    await speech.initialize();
   });
 
   tearDown(() {
@@ -51,6 +52,7 @@ void main() {
   test('iOS preserves playback category, mixing and voice prompt', () async {
     speech.dispose();
     speech = TextToSpeechConfig.forTesting(FluentTts(), true);
+    await speech.initialize();
     await speech.speak('Hello');
     expect(
       platform.audioConfig!.iosSession,
@@ -74,55 +76,15 @@ void main() {
     expect(speech.isPlaying, isTrue);
   });
 
-  test('pausing during preparation resumes once after preparation', () async {
-    speech.dispose();
-    speech = TextToSpeechConfig.forTesting(FluentTts(), true);
-    platform.configureCompleter = Completer<void>();
-    final first = speech.speak('Hello');
-    await speech.pauseSpeaking();
-    expect(speech.isPaused, isTrue);
-    final resume = speech.resumeSpeaking();
-    platform.configureCompleter!.complete();
-    await Future.wait([first, resume]);
-    await _settle();
-    expect(platform.requests, hasLength(1));
-    expect(speech.isPlaying, isTrue);
-  });
-
-  test(
-    'pausing before native start cancels and then restarts speech',
-    () async {
-      platform.autoStart = false;
-      await speech.speak('Hello');
-      await _settle();
-      final oldId = platform.current!.id;
-      await speech.pauseSpeaking();
-      expect(speech.isPaused, isTrue);
-      platform.autoStart = true;
-      await speech.resumeSpeaking();
-      await _settle();
-      platform.emit(PlatformEventType.started, id: oldId);
-      await _settle();
-      expect(platform.requests, hasLength(2));
-      expect(speech.isPlaying, isTrue);
-    },
-  );
-
-  test('resume waits for an in-flight stop before restarting', () async {
+  test('pause before native start uses the package pause behavior', () async {
     platform.autoStart = false;
     await speech.speak('Hello');
     await _settle();
-    platform.stopCompleter = Completer<void>();
-    final pause = speech.pauseSpeaking();
-    final resume = speech.resumeSpeaking();
-    await _settle();
-    expect(platform.requests, hasLength(1));
-    platform.autoStart = true;
-    platform.stopCompleter!.complete();
-    await Future.wait([pause, resume]);
-    await _settle();
-    expect(platform.requests, hasLength(2));
+    await speech.pauseSpeaking();
+    expect(speech.isPaused, isTrue);
+    await speech.resumeSpeaking();
     expect(speech.isPlaying, isTrue);
+    expect(platform.requests, hasLength(1));
   });
 
   test('system pause and resume update the controls', () async {
@@ -159,39 +121,16 @@ void main() {
     expect(speech.state, SpeechState.stopped);
   });
 
-  test('new speech waits for all pending stops', () async {
-    await speech.speak('First');
-    await _settle();
-    platform.stopCompleter = Completer<void>();
-    final firstStop = speech.stopSpeaking();
-    final secondStop = speech.stopSpeaking();
-    final start = speech.speak('Second');
-    await _settle();
-    expect(platform.requests, hasLength(1));
-    platform.stopCompleter!.complete();
-    await Future.wait([firstStop, secondStop, start]);
-    await _settle();
-    expect(platform.requests, hasLength(2));
-    expect(speech.currentText, 'Second');
-    expect(speech.isPlaying, isTrue);
-  });
-
-  test('rejected pause and resume retain the prior state', () async {
+  test('unsuccessful pause and resume retain the package state', () async {
     await speech.speak('Hello');
     await _settle();
     platform.pauseResult = false;
-    await expectLater(
-      speech.pauseSpeaking(),
-      throwsA(isA<SpeechUnavailableException>()),
-    );
+    await speech.pauseSpeaking();
     expect(speech.isPlaying, isTrue);
     platform.pauseResult = true;
     await speech.pauseSpeaking();
     platform.resumeResult = false;
-    await expectLater(
-      speech.resumeSpeaking(),
-      throwsA(isA<SpeechUnavailableException>()),
-    );
+    await speech.resumeSpeaking();
     expect(speech.isPaused, isTrue);
   });
 
@@ -228,28 +167,20 @@ void main() {
     expect(platform.requests.single.options.voice?.id, 'hr');
   });
 
-  test('audio setup failures are returned and reset playback', () async {
-    speech.dispose();
-    speech = TextToSpeechConfig.forTesting(FluentTts(), true);
+  test('audio setup failures are returned during app initialization', () async {
     platform.configureCompleter = Completer<void>();
-    final start = speech.speak('Hello');
     platform.configureCompleter!.completeError(
       const TtsException('audio', 'Audio setup failed'),
     );
-    await expectLater(start, throwsA(isA<TtsException>()));
+    await expectLater(speech.initialize(), throwsA(isA<TtsException>()));
     expect(speech.state, SpeechState.stopped);
     expect(platform.requests, isEmpty);
   });
 
-  test('stop during preparation prevents speech from starting', () async {
-    speech.dispose();
-    speech = TextToSpeechConfig.forTesting(FluentTts(), true);
-    platform.configureCompleter = Completer<void>();
-    final start = speech.speak('Hello');
+  test('stop cancels the active utterance', () async {
+    await speech.speak('Hello');
     await speech.stopSpeaking();
-    platform.configureCompleter!.complete();
-    await start;
-    expect(platform.requests, isEmpty);
+    expect(platform.requests, hasLength(1));
     expect(speech.state, SpeechState.stopped);
   });
 }

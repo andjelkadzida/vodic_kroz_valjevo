@@ -35,7 +35,7 @@ Future<bool> initializeApplication() async {
   final back4App = await loadBack4AppConfig();
 
   await Future.wait([
-    TextToSpeechConfig.instance.setEngine(),
+    TextToSpeechConfig.instance.initialize(),
     Parse().initialize(
       back4App.applicationId,
       back4App.serverUrl.toString(),

@@ -76,7 +76,7 @@ class _SpeechControlsState extends State<SpeechControls> {
     try {
       await action();
     } catch (error) {
-      debugPrint('Text-to-speech failed: ${error.runtimeType}');
+      debugPrint('Text-to-speech failed: $error');
       if (context.mounted) _showFailure(context);
     }
   }

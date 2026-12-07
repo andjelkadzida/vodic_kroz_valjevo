@@ -19,7 +19,8 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 2.1.1+1
 
 environment:
-  sdk: ">=2.16.2 <3.0.0"
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -32,7 +33,7 @@ dependencies:
     sdk: flutter
   map_launcher: ^7.0.0
   open_store: ^0.5.0
-  flutter_tts: ^4.2.5
+  fluent_tts: ^0.1.0
   connectivity_plus: ^7.3.2
   app_settings: ^9.0.1
   flutter_map: ^6.1.0

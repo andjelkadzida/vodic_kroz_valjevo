@@ -231,12 +231,6 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     SharedPreferences.setMockInitialValues({'isFirstRun': false});
-    const tts = MethodChannel('flutter_tts');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(tts, (_) async => 1);
-    addTearDown(() => messenger.setMockMethodCallHandler(tts, null));
-
     await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: false));
     await tester.pump();
     expect(tester.getRect(find.byType(Scaffold)),

@@ -11,7 +11,7 @@ import 'text_to_speech_config.dart';
 /// State of reading is shared across the entire application, so the buttons on each
 /// page refresh themselves automatically:
 ///  - nothing is being read:                 [play]
-///  - this text is starting:                 [pause (disabled)] [stop]
+///  - this text is starting:                 [pause] [stop]
 ///  - the text of this page is being read:   [pause] [stop]
 ///  - the text of this page is paused:       [resume] [stop]
 ///  - the text of another page is being read: [play this] [stop]
@@ -144,9 +144,8 @@ class _SpeechControlsState extends State<SpeechControls> {
         } else if (isMine && (speech.isPlaying || speech.isStarting)) {
           primaryIcon = Icons.pause;
           primaryLabel = l10n.pauseReading;
-          // The engine cannot pause until speech has started.
           primaryAction =
-              speech.isPlaying ? () => _run(context, speech.pause) : null;
+              speech.canPause ? () => _run(context, speech.pause) : null;
         } else {
           primaryIcon = Icons.play_arrow;
           primaryLabel = widget.readLabel;
@@ -180,7 +179,7 @@ class _SpeechControlsState extends State<SpeechControls> {
                 label: l10n.stopReading,
                 onPressed: () => _run(context, () async {
                   if (mounted) {
-                    // Pause may still be disabled while speech starts.
+                    // Pause may be disabled while a previous utterance stops.
                     _refocusPrimary = true;
                     _primaryFocus.requestFocus();
                   }

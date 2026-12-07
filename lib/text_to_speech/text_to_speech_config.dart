@@ -44,6 +44,8 @@ class TextToSpeechConfig extends ChangeNotifier {
   bool get isPaused => _state == SpeechState.paused;
   bool get isStarting => _state == SpeechState.starting;
   bool get isActive => _state != SpeechState.stopped;
+  bool get canPause =>
+      (isStarting || isPlaying) && _currentUtterance != null;
   int get playbackErrorRevision => _playbackErrorRevision;
   String? get playbackErrorText => _playbackErrorText;
   TtsException? get playbackError => _playbackError;
@@ -81,6 +83,7 @@ class TextToSpeechConfig extends ChangeNotifier {
         (event) => _handleUtteranceEvent(utterance, event),
       );
       _pendingStart = null;
+      notifyListeners();
     } catch (_) {
       if (identical(_pendingStart, action)) _resetPlayback();
       rethrow;
@@ -129,7 +132,7 @@ class TextToSpeechConfig extends ChangeNotifier {
 
   Future<void> pause() async {
     final utterance = _currentUtterance;
-    if (!isPlaying || utterance == null || _pendingPause != null) return;
+    if (!canPause || utterance == null || _pendingPause != null) return;
     final action = Object();
     _pendingPause = action;
     try {

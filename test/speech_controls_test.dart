@@ -89,7 +89,7 @@ void main() {
       of: find.byTooltip(messages.pauseReading),
       matching: find.byType(IconButton),
     );
-    expect(tester.widget<IconButton>(pause).onPressed, isNull);
+    expect(tester.widget<IconButton>(pause).onPressed, isNotNull);
     await tester.tap(find.byTooltip(messages.stopReading));
     await tester.pump();
     tts.emit(PlatformEventType.started, id: oldId);
@@ -102,7 +102,7 @@ void main() {
     expect(tester.widget<IconButton>(primary).focusNode!.hasFocus, isTrue);
   });
 
-  testWidgets('Pause is enabled and refocused once speech starts', (
+  testWidgets('Pause can hold speech before it starts and retains focus', (
     tester,
   ) async {
     tts.autoStart = false;
@@ -115,11 +115,11 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(find.byTooltip(messages.pauseReading), findsOneWidget);
-    expect(tester.widget<IconButton>(primary).onPressed, isNull);
-
-    tts.emit(PlatformEventType.started);
+    expect(tester.widget<IconButton>(primary).onPressed, isNotNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     await tester.pump();
+    expect(find.byTooltip(messages.resumeReading), findsOneWidget);
     expect(tester.widget<IconButton>(primary).onPressed, isNotNull);
     expect(tester.widget<IconButton>(primary).focusNode!.hasFocus, isTrue);
   });

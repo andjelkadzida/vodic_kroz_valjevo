@@ -127,17 +127,23 @@ void main() {
     expect(platform.current?.text, 'Second');
   });
 
-  test('pause waits until speech has started', () async {
+  test('pause before native start holds the utterance until resumed', () async {
     platform.autoStart = false;
     await speech.speak('Hello');
     await _settle();
+    final oldId = platform.current!.id;
     await speech.pause();
-    expect(speech.isStarting, isTrue);
-    expect(platform.calls.map((call) => call.method), isNot(contains('pause')));
-    platform.emit(PlatformEventType.started);
     await _settle();
-    await speech.pause();
     expect(speech.isPaused, isTrue);
+    expect(platform.calls.map((call) => call.method), isNot(contains('pause')));
+    platform.emit(PlatformEventType.started, id: oldId);
+    await _settle();
+    expect(speech.isPaused, isTrue);
+    await speech.resume();
+    await _settle();
+    expect(speech.isPlaying, isTrue);
+    expect(platform.requests, hasLength(2));
+    expect(platform.requests.last.text, 'Hello');
   });
 
   test('system pause and resume update the controls', () async {

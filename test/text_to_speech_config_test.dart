@@ -25,12 +25,12 @@ void main() {
   });
 
   test('speech uses selected language and follows utterance events', () async {
-    speech.setLanguage('sr');
+    FluentTts().language = 'sr';
     await speech.speak('Hello');
     await _settle();
     expect(platform.requests.single.options.language, 'sr');
     expect(platform.audioConfig!.otherAudio, OtherAudio.mix);
-    expect(platform.audioConfig!.showVolumePanelWhenMuted, isFalse);
+    expect(platform.audioConfig!.showVolumePanelWhenMuted, isTrue);
     expect(speech.state, SpeechState.playing);
 
     await speech.pause();
@@ -84,7 +84,8 @@ void main() {
     await _settle();
     expect(platform.requests, hasLength(1));
     expect(speech.isStarting, isTrue);
-    await expectLater(speech.pause(), throwsA(isA<TtsException>()));
+    await speech.pause();
+    expect(platform.calls.map((call) => call.method), isNot(contains('pause')));
     platform.stopCompleter!.complete();
     await replacement;
     await _settle();
@@ -126,26 +127,17 @@ void main() {
     expect(platform.current?.text, 'Second');
   });
 
-  test('pause before native start uses the package pause behavior', () async {
+  test('pause waits until speech has started', () async {
     platform.autoStart = false;
     await speech.speak('Hello');
     await _settle();
     await speech.pause();
-    expect(speech.isPaused, isTrue);
-    await speech.resume();
-    expect(speech.isPlaying, isTrue);
-    expect(platform.requests, hasLength(1));
-  });
-
-  test('a rejected pause while starting is reported', () async {
-    platform.autoStart = false;
-    platform.pauseResult = false;
-    await speech.speak('Hello');
-    await expectLater(speech.pause(), throwsA(isA<TtsException>()));
     expect(speech.isStarting, isTrue);
+    expect(platform.calls.map((call) => call.method), isNot(contains('pause')));
     platform.emit(PlatformEventType.started);
     await _settle();
-    expect(speech.isPlaying, isTrue);
+    await speech.pause();
+    expect(speech.isPaused, isTrue);
   });
 
   test('system pause and resume update the controls', () async {
@@ -276,12 +268,13 @@ void main() {
   test(
     'missing voice is reported instead of speaking another language',
     () async {
-      speech.setLanguage('unavailable');
+      FluentTts().language = 'unavailable';
       await speech.speak('Hello');
       await _settle();
       expect(platform.requests, isEmpty);
       expect(speech.state, SpeechState.stopped);
       expect(speech.playbackErrorRevision, 1);
+      expect(speech.playbackError, isA<VoiceUnavailableException>());
     },
   );
 
@@ -289,7 +282,7 @@ void main() {
     platform.installedVoices = const [
       Voice(id: 'hr', name: 'Croatian', locale: 'hr'),
     ];
-    speech.setLanguage('sr');
+    FluentTts().language = 'sr';
     await speech.speak('Добар дан');
     await _settle();
     expect(platform.requests.single.text, 'Dobar dan');

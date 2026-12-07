@@ -11,6 +11,7 @@ import 'helper/theme_controller.dart';
 import 'localization/locale_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/home_page.dart';
+import 'text_to_speech/speech_language_scope.dart';
 import 'text_to_speech/text_to_speech_config.dart';
 
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates =
@@ -259,7 +260,8 @@ class _VodicKrozValjevo extends State<VodicKrozValjevo> {
             localizationsDelegates: appLocalizationsDelegates,
             locale: _localeController.locale,
             debugShowCheckedModeBanner: false,
-            builder: (context, child) => FoldableLayout(child: child!),
+            builder: (context, child) =>
+                SpeechLanguageScope(child: FoldableLayout(child: child!)),
             theme: appTheme(Brightness.light),
             darkTheme: appTheme(Brightness.dark),
             themeMode: _themeController.mode,

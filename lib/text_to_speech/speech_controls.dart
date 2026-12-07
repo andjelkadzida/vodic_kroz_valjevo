@@ -1,6 +1,9 @@
+import 'package:fluent_tts/fluent_tts.dart';
+import 'package:fluent_tts/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/supported_languages.dart';
+import 'missing_voice_texts_de.dart';
 import 'text_to_speech_config.dart';
 
 /// Displays text-to-speech controls for the current page.
@@ -8,7 +11,7 @@ import 'text_to_speech_config.dart';
 /// State of reading is shared across the entire application, so the buttons on each
 /// page refresh themselves automatically:
 ///  - nothing is being read:                 [play]
-///  - this text is starting:                 [pause] [stop]
+///  - this text is starting:                 [pause (disabled)] [stop]
 ///  - the text of this page is being read:   [pause] [stop]
 ///  - the text of this page is paused:       [resume] [stop]
 ///  - the text of another page is being read: [play this] [stop]
@@ -30,6 +33,7 @@ class SpeechControls extends StatefulWidget {
 class _SpeechControlsState extends State<SpeechControls> {
   final FocusNode _primaryFocus = FocusNode();
   late int _lastPlaybackErrorRevision;
+  bool _refocusPrimary = false;
 
   @override
   void initState() {
@@ -51,9 +55,31 @@ class _SpeechControlsState extends State<SpeechControls> {
     if (_lastPlaybackErrorRevision == speech.playbackErrorRevision) return;
     _lastPlaybackErrorRevision = speech.playbackErrorRevision;
     if (speech.playbackErrorText != widget.text) return;
+    final error = speech.playbackError;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _showFailure(context);
+      if (!mounted) return;
+      if (error is VoiceUnavailableException) {
+        _showMissingVoice(context, error);
+      } else {
+        _showFailure(context);
+      }
     });
+  }
+
+  void _showMissingVoice(
+    BuildContext context,
+    VoiceUnavailableException error,
+  ) {
+    final locale = Localizations.localeOf(context);
+    showMissingVoiceDialog(
+      context,
+      error,
+      texts: locale.languageCode == 'de'
+          ? germanMissingVoiceTexts
+          : MissingVoiceTexts.forLocale(locale),
+      // Replays would bypass TextToSpeechConfig's playback state.
+      speakAgain: false,
+    );
   }
 
   void _showFailure(BuildContext context) {
@@ -84,7 +110,7 @@ class _SpeechControlsState extends State<SpeechControls> {
   Widget _button({
     required IconData icon,
     required String label,
-    required VoidCallback onPressed,
+    required VoidCallback? onPressed,
     FocusNode? focusNode,
   }) {
     return IconButton(
@@ -110,7 +136,7 @@ class _SpeechControlsState extends State<SpeechControls> {
 
         IconData primaryIcon;
         String primaryLabel;
-        VoidCallback primaryAction;
+        VoidCallback? primaryAction;
         if (isMine && speech.isPaused) {
           primaryIcon = Icons.play_arrow;
           primaryLabel = l10n.resumeReading;
@@ -118,11 +144,23 @@ class _SpeechControlsState extends State<SpeechControls> {
         } else if (isMine && (speech.isPlaying || speech.isStarting)) {
           primaryIcon = Icons.pause;
           primaryLabel = l10n.pauseReading;
-          primaryAction = () => _run(context, speech.pause);
+          // The engine cannot pause until speech has started.
+          primaryAction =
+              speech.isPlaying ? () => _run(context, speech.pause) : null;
         } else {
           primaryIcon = Icons.play_arrow;
           primaryLabel = widget.readLabel;
           primaryAction = () => _run(context, () => speech.speak(widget.text));
+        }
+
+        // A disabled button drops focus; return it once Pause is enabled.
+        if (primaryAction == null) {
+          if (_primaryFocus.hasFocus) _refocusPrimary = true;
+        } else if (_refocusPrimary) {
+          _refocusPrimary = false;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _primaryFocus.requestFocus();
+          });
         }
 
         return Wrap(
@@ -141,7 +179,11 @@ class _SpeechControlsState extends State<SpeechControls> {
                 icon: Icons.stop,
                 label: l10n.stopReading,
                 onPressed: () => _run(context, () async {
-                  if (mounted) _primaryFocus.requestFocus();
+                  if (mounted) {
+                    // Pause may still be disabled while speech starts.
+                    _refocusPrimary = true;
+                    _primaryFocus.requestFocus();
+                  }
                   await speech.stop();
                 }),
               ),

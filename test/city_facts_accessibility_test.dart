@@ -14,6 +14,7 @@ import 'package:vodic_kroz_valjevo/localization/locale_controller.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/pages/about_city.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
+import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
 import 'support/fake_parse_client.dart';
@@ -131,7 +132,7 @@ void main() {
         (tester) async {
       final semantics = tester.ensureSemantics();
       try {
-        TextToSpeechConfig.instance.setLanguage('test-other-language');
+        FluentTts().language = 'test-other-language';
         final controller = LocaleController();
         await controller.select(language.selection);
         controller.dispose();
@@ -297,7 +298,7 @@ void main() {
       (tester) async {
     final controller = LocaleController();
     try {
-      TextToSpeechConfig.instance.setLanguage('test-other-language');
+      FluentTts().language = 'test-other-language';
       await controller.select('en');
       await _pumpCity(tester, const Locale('en'));
       var context = tester.element(find.byType(AboutCity));
@@ -421,12 +422,14 @@ Future<void> _pumpCity(WidgetTester tester, Locale locale,
       locale: locale,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(textScale),
-          disableAnimations: true,
+      builder: (context, child) => SpeechLanguageScope(
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: true,
+          ),
+          child: child!,
         ),
-        child: child!,
       ),
       home: const AboutCity(),
     ),

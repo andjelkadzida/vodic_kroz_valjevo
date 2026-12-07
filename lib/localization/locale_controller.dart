@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../text_to_speech/text_to_speech_config.dart';
 import 'supported_languages.dart';
 
 class LocaleController extends ChangeNotifier {
@@ -29,7 +28,6 @@ class LocaleController extends ChangeNotifier {
     if (_locale == value) return;
     _locale = value;
     notifyListeners();
-    TextToSpeechConfig.instance.setLanguage(value.languageCode);
   }
 
   @override

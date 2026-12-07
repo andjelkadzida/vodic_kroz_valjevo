@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:fluent_tts/fluent_tts.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
+import 'package:vodic_kroz_valjevo/text_to_speech/missing_voice_texts_de.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
+import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
 import 'support/fake_tts_platform.dart';
@@ -31,7 +34,7 @@ void main() {
     tts.pauseCompleter = null;
     tts.resumeCompleter = null;
     await TextToSpeechConfig.instance.stop();
-    TextToSpeechConfig.instance.setLanguage('de');
+    FluentTts().language = 'de';
     tts.calls.clear();
     tts.requests.clear();
   });
@@ -82,7 +85,11 @@ void main() {
     await tester.tap(find.byTooltip('Read description'));
     await tester.pump(const Duration(milliseconds: 350));
     final oldId = tts.current!.id;
-    expect(find.byTooltip(messages.pauseReading), findsOneWidget);
+    final pause = find.ancestor(
+      of: find.byTooltip(messages.pauseReading),
+      matching: find.byType(IconButton),
+    );
+    expect(tester.widget<IconButton>(pause).onPressed, isNull);
     await tester.tap(find.byTooltip(messages.stopReading));
     await tester.pump();
     tts.emit(PlatformEventType.started, id: oldId);
@@ -92,6 +99,28 @@ void main() {
       of: find.byTooltip('Read description'),
       matching: find.byType(IconButton),
     );
+    expect(tester.widget<IconButton>(primary).focusNode!.hasFocus, isTrue);
+  });
+
+  testWidgets('Pause is enabled and refocused once speech starts', (
+    tester,
+  ) async {
+    tts.autoStart = false;
+    await _pumpControls(tester);
+    final context = tester.element(find.byType(SpeechControls));
+    final messages = AppLocalizations.of(context)!;
+    final primary = find.byType(IconButton).first;
+    tester.widget<IconButton>(primary).focusNode!.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(find.byTooltip(messages.pauseReading), findsOneWidget);
+    expect(tester.widget<IconButton>(primary).onPressed, isNull);
+
+    tts.emit(PlatformEventType.started);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<IconButton>(primary).onPressed, isNotNull);
     expect(tester.widget<IconButton>(primary).focusNode!.hasFocus, isTrue);
   });
 
@@ -154,18 +183,49 @@ void main() {
     expect(find.byTooltip(messages.pauseReading), findsOneWidget);
   });
 
-  testWidgets('an unavailable voice is reported', (tester) async {
-    TextToSpeechConfig.instance.setLanguage('unavailable');
+  testWidgets('changing the app language stops speech', (tester) async {
+    Widget app(Locale locale) => MaterialApp(
+          locale: locale,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => SpeechLanguageScope(child: child!),
+          home: const Scaffold(
+            body: SpeechControls(text: 'Example', readLabel: 'Read'),
+          ),
+        );
+    final speech = TextToSpeechConfig.instance;
+    await tester.pumpWidget(app(const Locale('en')));
+    await tester.tap(find.byTooltip('Read'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(speech.isPlaying, isTrue);
+
+    await tester.pumpWidget(app(const Locale('en')));
+    expect(speech.isPlaying, isTrue);
+
+    await tester.pumpWidget(app(const Locale('de')));
+    await tester.pump();
+    expect(speech.isActive, isFalse);
+    expect(tts.calls.map((call) => call.method), contains('stop'));
+    expect(FluentTts().language, 'de');
+  });
+
+  testWidgets('an unavailable voice shows the localized voice dialog', (
+    tester,
+  ) async {
+    FluentTts().language = 'unavailable';
     await _pumpControls(tester);
     await tester.tap(find.byTooltip('Read description'));
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pump();
     final context = tester.element(find.byType(SpeechControls));
+    expect(find.text(germanMissingVoiceTexts.title), findsOneWidget);
     expect(
       find.text(AppLocalizations.of(context)!.speechUnavailable),
-      findsOneWidget,
+      findsNothing,
     );
     expect(tts.requests, isEmpty);
+    await tester.tap(find.text(germanMissingVoiceTexts.cancel));
+    await tester.pumpAndSettle();
   });
 }
 

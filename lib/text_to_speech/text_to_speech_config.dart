@@ -36,6 +36,7 @@ class TextToSpeechConfig extends ChangeNotifier {
   Object? _pendingResume;
   int _playbackErrorRevision = 0;
   String? _playbackErrorText;
+  TtsException? _playbackError;
 
   SpeechState get state => _state;
   String? get currentText => _currentText;
@@ -45,19 +46,13 @@ class TextToSpeechConfig extends ChangeNotifier {
   bool get isActive => _state != SpeechState.stopped;
   int get playbackErrorRevision => _playbackErrorRevision;
   String? get playbackErrorText => _playbackErrorText;
+  TtsException? get playbackError => _playbackError;
 
   bool isCurrent(String text) => isActive && _currentText == text;
 
   Future<void> initialize() async {
-    if (Platform.isAndroid) {
-      final engines = await _tts.engines();
-      if (engines.any((engine) => engine.id == 'com.google.android.tts')) {
-        await _tts.setEngine('com.google.android.tts');
-      }
-    }
     await _tts.configureAudio(
       otherAudio: OtherAudio.mix,
-      showVolumePanelWhenMuted: false,
       iosSession: _isIOS
           ? const IosAudioSession(
               category: IosAudioCategory.playback,
@@ -66,10 +61,6 @@ class TextToSpeechConfig extends ChangeNotifier {
             )
           : null,
     );
-  }
-
-  void setLanguage(String languageCode) {
-    _tts.language = languageCode;
   }
 
   Future<void> speak(String text) async {
@@ -109,6 +100,7 @@ class TextToSpeechConfig extends ChangeNotifier {
     } else if (event is SpeechFailed) {
       debugPrint('Text-to-speech playback failed: ${event.error}');
       _playbackErrorText = _currentText;
+      _playbackError = event.error;
       _playbackErrorRevision++;
       _resetPlayback();
     } else if (event is SpeechCompleted || event is SpeechCancelled) {
@@ -136,11 +128,8 @@ class TextToSpeechConfig extends ChangeNotifier {
   }
 
   Future<void> pause() async {
-    if ((!isPlaying && !isStarting) || _pendingPause != null) return;
     final utterance = _currentUtterance;
-    if (utterance == null) {
-      throw const TtsException('pause_failed', 'Speech is not ready to pause.');
-    }
+    if (!isPlaying || utterance == null || _pendingPause != null) return;
     final action = Object();
     _pendingPause = action;
     try {

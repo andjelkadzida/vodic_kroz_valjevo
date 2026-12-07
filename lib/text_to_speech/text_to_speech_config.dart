@@ -52,9 +52,8 @@ class TextToSpeechConfig extends ChangeNotifier {
   Future<void> setEngine() async {
     if (Platform.isAndroid) {
       final engines = await _tts.engines();
-      if (engines.any((engine) => engine.id == 'com.google.android.tts') &&
-          !await _tts.setEngine('com.google.android.tts')) {
-        throw const SpeechUnavailableException();
+      if (engines.any((engine) => engine.id == 'com.google.android.tts')) {
+        await _tts.setEngine('com.google.android.tts');
       }
     }
   }

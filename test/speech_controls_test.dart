@@ -25,10 +25,12 @@ void main() {
     tts.failSpeak = false;
     tts.pauseResult = true;
     tts.resumeResult = true;
+    tts.emitPauseEvent = true;
+    tts.emitResumeEvent = true;
     tts.stopCompleter = null;
     tts.pauseCompleter = null;
     tts.resumeCompleter = null;
-    await TextToSpeechConfig.instance.stopSpeaking();
+    await TextToSpeechConfig.instance.stop();
     TextToSpeechConfig.instance.setLanguage('de');
     tts.calls.clear();
     tts.requests.clear();
@@ -137,6 +139,19 @@ void main() {
     expect(find.text(messages.speechUnavailable), findsOneWidget);
     await tester.tap(find.text(messages.ok));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a rejected pause shows the localized failure', (tester) async {
+    await _pumpControls(tester);
+    final context = tester.element(find.byType(SpeechControls));
+    final messages = AppLocalizations.of(context)!;
+    await tester.tap(find.byTooltip('Read description'));
+    await tester.pump(const Duration(milliseconds: 350));
+    tts.pauseResult = false;
+    await tester.tap(find.byTooltip(messages.pauseReading));
+    await tester.pump();
+    expect(find.text(messages.speechUnavailable), findsOneWidget);
+    expect(find.byTooltip(messages.pauseReading), findsOneWidget);
   });
 
   testWidgets('an unavailable voice is reported', (tester) async {

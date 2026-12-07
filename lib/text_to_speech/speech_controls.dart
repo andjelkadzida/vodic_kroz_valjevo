@@ -114,11 +114,11 @@ class _SpeechControlsState extends State<SpeechControls> {
         if (isMine && speech.isPaused) {
           primaryIcon = Icons.play_arrow;
           primaryLabel = l10n.resumeReading;
-          primaryAction = () => _run(context, speech.resumeSpeaking);
+          primaryAction = () => _run(context, speech.resume);
         } else if (isMine && (speech.isPlaying || speech.isStarting)) {
           primaryIcon = Icons.pause;
           primaryLabel = l10n.pauseReading;
-          primaryAction = () => _run(context, speech.pauseSpeaking);
+          primaryAction = () => _run(context, speech.pause);
         } else {
           primaryIcon = Icons.play_arrow;
           primaryLabel = widget.readLabel;
@@ -142,7 +142,7 @@ class _SpeechControlsState extends State<SpeechControls> {
                 label: l10n.stopReading,
                 onPressed: () => _run(context, () async {
                   if (mounted) _primaryFocus.requestFocus();
-                  await speech.stopSpeaking();
+                  await speech.stop();
                 }),
               ),
           ],

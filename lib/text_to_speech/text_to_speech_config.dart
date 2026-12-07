@@ -27,8 +27,13 @@ class TextToSpeechConfig extends ChangeNotifier {
   final bool _isIOS;
   SpeechState _state = SpeechState.stopped;
   String? _currentText;
-  Utterance? _utterance;
-  StreamSubscription<SpeechEvent>? _subscription;
+  Utterance? _currentUtterance;
+  StreamSubscription<SpeechEvent>? _utteranceSubscription;
+  Object? _pendingStart;
+  Future<void>? _pendingStop;
+  // Keep requests distinct until the package confirms their state.
+  Object? _pendingPause;
+  Object? _pendingResume;
   int _playbackErrorRevision = 0;
   String? _playbackErrorText;
 
@@ -69,94 +74,149 @@ class TextToSpeechConfig extends ChangeNotifier {
 
   Future<void> speak(String text) async {
     if (isStarting && _currentText == text) return;
-    _forgetUtterance();
-    _update(SpeechState.starting, text);
+    final needsStop = _currentUtterance != null;
+    _detachUtterance();
+    final action = Object();
+    _pendingStart = action;
 
     try {
+      final stopping = needsStop ? _stopEngine() : _pendingStop;
+      _setPlaybackState(SpeechState.starting, text);
+      if (stopping != null) await stopping;
+      if (!identical(_pendingStart, action)) return;
       final utterance = _tts.speak(text);
-      _utterance = utterance;
-      _subscription = utterance.events.listen(
-        (event) => _onEvent(utterance, event),
+      _currentUtterance = utterance;
+      _utteranceSubscription = utterance.events.listen(
+        (event) => _handleUtteranceEvent(utterance, event),
       );
+      _pendingStart = null;
     } catch (_) {
-      _reset();
+      if (identical(_pendingStart, action)) _resetPlayback();
       rethrow;
     }
   }
 
-  void _onEvent(Utterance utterance, SpeechEvent event) {
-    if (!identical(_utterance, utterance)) return;
-    if (event is SpeechStarted || event is SpeechResumed) {
-      if (event is SpeechResumed || !isPaused) {
-        _update(SpeechState.playing, _currentText);
-      }
+  void _handleUtteranceEvent(Utterance utterance, SpeechEvent event) {
+    if (!identical(_currentUtterance, utterance)) return;
+    if (event is SpeechStarted) {
+      if (!isPaused) _setPlaybackState(SpeechState.playing, _currentText);
+    } else if (event is SpeechResumed) {
+      _pendingResume = null;
+      _setPlaybackState(SpeechState.playing, _currentText);
     } else if (event is SpeechPaused) {
-      _update(SpeechState.paused, _currentText);
+      _pendingPause = null;
+      _setPlaybackState(SpeechState.paused, _currentText);
     } else if (event is SpeechFailed) {
       debugPrint('Text-to-speech playback failed: ${event.error}');
       _playbackErrorText = _currentText;
       _playbackErrorRevision++;
-      _reset();
-      notifyListeners();
+      _resetPlayback();
     } else if (event is SpeechCompleted || event is SpeechCancelled) {
-      _reset();
+      _resetPlayback();
     }
   }
 
-  Future<void> stopSpeaking() async {
-    _forgetUtterance();
-    _update(SpeechState.stopped, null);
-    await _tts.stop();
-  }
-
-  Future<void> pauseSpeaking() async {
-    if (!isPlaying && !isStarting) return;
-    final utterance = _utterance;
-    if (utterance == null) return;
-    final paused = await _tts.pause();
-    if (!identical(_utterance, utterance)) return;
-    if (paused) _update(SpeechState.paused, _currentText);
-  }
-
-  Future<void> resumeSpeaking() async {
-    final text = _currentText;
-    if (!isPaused || text == null) return;
-    final utterance = _utterance;
-    if (utterance == null) return;
-    _update(SpeechState.starting, text);
+  Future<void> stop() {
     try {
-      final resumed = await _tts.resume();
-      if (!identical(_utterance, utterance)) return;
-      _update(resumed ? SpeechState.playing : SpeechState.paused, text);
-    } catch (_) {
-      if (identical(_utterance, utterance)) {
-        _update(SpeechState.paused, text);
+      // Issue the stop before listeners can start a replacement.
+      return _stopEngine();
+    } finally {
+      _resetPlayback();
+    }
+  }
+
+  Future<void> _stopEngine() {
+    final pending = _pendingStop;
+    if (pending != null) return pending;
+    final stopping = _tts.stop();
+    _pendingStop = stopping;
+    return stopping.whenComplete(() {
+      if (identical(_pendingStop, stopping)) _pendingStop = null;
+    });
+  }
+
+  Future<void> pause() async {
+    if ((!isPlaying && !isStarting) || _pendingPause != null) return;
+    final utterance = _currentUtterance;
+    if (utterance == null) {
+      throw const TtsException('pause_failed', 'Speech is not ready to pause.');
+    }
+    final action = Object();
+    _pendingPause = action;
+    try {
+      final paused = await _tts.pause();
+      if (!identical(_pendingPause, action) ||
+          !identical(_currentUtterance, utterance) ||
+          utterance.isFinished) {
+        return;
       }
+      if (!paused && !_tts.isPaused) {
+        throw const TtsException('pause_failed', 'Speech could not be paused.');
+      }
+      if (_tts.isPaused) {
+        _pendingPause = null;
+        _setPlaybackState(SpeechState.paused, _currentText);
+      }
+    } catch (_) {
+      if (identical(_pendingPause, action)) _pendingPause = null;
       rethrow;
     }
   }
 
-  void _reset() {
-    _forgetUtterance();
-    _update(SpeechState.stopped, null);
+  Future<void> resume() async {
+    final utterance = _currentUtterance;
+    if (!isPaused || utterance == null || _pendingResume != null) {
+      return;
+    }
+    final action = Object();
+    _pendingResume = action;
+    try {
+      final resumed = await _tts.resume();
+      if (!identical(_pendingResume, action) ||
+          !identical(_currentUtterance, utterance) ||
+          utterance.isFinished) {
+        return;
+      }
+      if (!resumed && _tts.isPaused) {
+        throw const TtsException(
+          'resume_failed',
+          'Speech could not be resumed.',
+        );
+      }
+      if (!_tts.isPaused) {
+        _pendingResume = null;
+        _setPlaybackState(SpeechState.playing, _currentText);
+      }
+    } catch (_) {
+      if (identical(_pendingResume, action)) _pendingResume = null;
+      rethrow;
+    }
   }
 
-  void _update(SpeechState state, String? text) {
+  void _resetPlayback() {
+    _detachUtterance();
+    _setPlaybackState(SpeechState.stopped, null);
+  }
+
+  void _setPlaybackState(SpeechState state, String? text) {
     if (_state == state && _currentText == text) return;
     _state = state;
     _currentText = text;
     notifyListeners();
   }
 
-  void _forgetUtterance() {
-    _utterance = null;
-    _subscription?.cancel();
-    _subscription = null;
+  void _detachUtterance() {
+    _currentUtterance = null;
+    _pendingStart = null;
+    _pendingPause = null;
+    _pendingResume = null;
+    _utteranceSubscription?.cancel();
+    _utteranceSubscription = null;
   }
 
   @override
   void dispose() {
-    _forgetUtterance();
+    _detachUtterance();
     super.dispose();
   }
 }

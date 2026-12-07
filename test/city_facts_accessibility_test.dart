@@ -62,7 +62,7 @@ void main() {
       return ['none'];
     });
     messenger.setMockMethodCallHandler(events, (_) async => null);
-    await TextToSpeechConfig.instance.stopSpeaking();
+    await TextToSpeechConfig.instance.stop();
     calls.clear();
   });
 

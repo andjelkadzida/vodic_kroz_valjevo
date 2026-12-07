@@ -64,11 +64,11 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, (_) async => ['none']);
     messenger.setMockMethodCallHandler(events, (_) async => null);
-    await TextToSpeechConfig.instance.stopSpeaking();
+    await TextToSpeechConfig.instance.stop();
   });
 
   tearDown(() async {
-    await TextToSpeechConfig.instance.stopSpeaking();
+    await TextToSpeechConfig.instance.stop();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, null);

@@ -17,7 +17,8 @@ On iOS, requested text-to-speech continues to play when the Silent switch is
 on. Speech follows the device's media volume and audio route, and mixes with
 other audio. Android speech uses the device's existing audio settings.
 Pause and Stop are available while speech starts or plays, and Resume is
-available when it is paused.
+available when it is paused. If the speech engine cannot pause or resume,
+including while speech is starting, the app reports the failure.
 Speech uses the installed voice for the selected language. If Serbian is
 unavailable, an installed related-language voice can be used instead; Cyrillic
 text is converted when needed. A missing voice is reported in the app.

@@ -12,6 +12,8 @@ class FakeTtsPlatform extends TtsPlatform {
   bool failSpeak = false;
   bool pauseResult = true;
   bool resumeResult = true;
+  bool emitPauseEvent = true;
+  bool emitResumeEvent = true;
   Completer<void>? configureCompleter;
   Completer<void>? stopCompleter;
   Completer<bool>? pauseCompleter;
@@ -60,7 +62,7 @@ class FakeTtsPlatform extends TtsPlatform {
   Future<bool> pause() async {
     calls.add(const MethodCall('pause'));
     final result = await (pauseCompleter?.future ?? Future.value(pauseResult));
-    if (result) emit(PlatformEventType.paused);
+    if (result && emitPauseEvent) emit(PlatformEventType.paused);
     return result;
   }
 
@@ -69,7 +71,7 @@ class FakeTtsPlatform extends TtsPlatform {
     calls.add(const MethodCall('resume'));
     final result =
         await (resumeCompleter?.future ?? Future.value(resumeResult));
-    if (result) emit(PlatformEventType.resumed);
+    if (result && emitResumeEvent) emit(PlatformEventType.resumed);
     return result;
   }
 

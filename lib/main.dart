@@ -48,8 +48,7 @@ Future<bool> initializeApplication() async {
 
 class ApplicationBootstrap extends StatefulWidget {
   const ApplicationBootstrap(
-      {Key? key, this.initialize = initializeApplication})
-      : super(key: key);
+      {super.key, this.initialize = initializeApplication});
 
   final Future<bool> Function() initialize;
 
@@ -211,10 +210,10 @@ class VodicKrozValjevo extends StatefulWidget {
   final ThemeController? themeController;
 
   const VodicKrozValjevo({
-    Key? key,
+    super.key,
     required this.isFirstRun,
     this.themeController,
-  }) : super(key: key);
+  });
 
   @override
   State<VodicKrozValjevo> createState() => _VodicKrozValjevo();

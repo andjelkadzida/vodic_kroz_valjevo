@@ -84,13 +84,13 @@ Future<void> retryImageProviders({
 
 class TourImage extends StatefulWidget {
   const TourImage({
-    Key? key,
+    super.key,
     required this.image,
     this.cacheWidth,
     this.width,
     this.fit,
     this.semanticLabel,
-  }) : super(key: key);
+  });
 
   final String image;
   final int? cacheWidth;
@@ -145,12 +145,12 @@ class _TourImageState extends State<TourImage> {
 
 class TourImageFailure extends StatelessWidget {
   const TourImageFailure({
-    Key? key,
+    super.key,
     required this.error,
     this.onRetry,
     this.compact = false,
     this.networkStatus,
-  }) : super(key: key);
+  });
 
   final Object error;
   final VoidCallback? onRetry;

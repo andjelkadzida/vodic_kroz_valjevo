@@ -15,10 +15,10 @@ import 'text_to_speech_config.dart';
 ///  - the text of another page is paused:    [play this] [stop]
 class SpeechControls extends StatefulWidget {
   const SpeechControls({
-    Key? key,
+    super.key,
     required this.text,
     required this.readLabel,
-  }) : super(key: key);
+  });
 
   final String text;
   final String readLabel;

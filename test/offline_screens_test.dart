@@ -345,7 +345,7 @@ class _OfflineLayout {
 }
 
 class _OfflineParseClient extends FakeParseClient {
-  _OfflineParseClient(TourFixtureData fixtures) : super(fixtures);
+  _OfflineParseClient(super.fixtures);
 
   bool offline = true;
 

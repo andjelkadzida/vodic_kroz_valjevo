@@ -16,7 +16,7 @@ import '../../text_to_speech/speech_controls.dart';
 import 'sight_details_page.dart';
 
 class Sights extends StatelessWidget {
-  Sights({Key? key}) : super(key: key);
+  Sights({super.key});
 
   final MapScreen mapScreen = MapScreen();
 
@@ -131,11 +131,11 @@ class Sights extends StatelessWidget {
 
 class SightListItem extends StatelessWidget {
   const SightListItem({
-    Key? key,
+    super.key,
     required this.sightData,
     required this.mapScreen,
     required this.cacheWidth,
-  }) : super(key: key);
+  });
 
   final Map<String, dynamic> sightData;
   final MapScreen mapScreen;

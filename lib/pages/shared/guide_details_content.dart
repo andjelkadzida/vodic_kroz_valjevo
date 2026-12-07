@@ -7,7 +7,7 @@ import 'tour_photo_gallery.dart';
 
 class GuideDetailsContent extends StatelessWidget {
   const GuideDetailsContent({
-    Key? key,
+    super.key,
     required this.images,
     required this.imageLabel,
     required this.description,
@@ -15,7 +15,7 @@ class GuideDetailsContent extends StatelessWidget {
     required this.accentColor,
     this.onNavigate,
     this.navigationHint,
-  }) : super(key: key);
+  });
 
   final List<String> images;
   final String imageLabel;

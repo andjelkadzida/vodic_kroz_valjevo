@@ -41,10 +41,10 @@ class LocaleController extends ChangeNotifier {
 
 class LocaleScope extends InheritedNotifier<LocaleController> {
   const LocaleScope({
-    Key? key,
+    super.key,
     required LocaleController controller,
-    required Widget child,
-  }) : super(key: key, notifier: controller, child: child);
+    required super.child,
+  }) : super(notifier: controller);
 
   static LocaleController of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<LocaleScope>();

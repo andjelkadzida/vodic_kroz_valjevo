@@ -58,6 +58,14 @@ jobs:
           channel: stable
           cache: true
 
+      # CodeQL does not yet support Kotlin 2.5.0. Keep normal builds on 2.5.0
+      # and remove this override once the extractor supports it.
+      - name: Use a CodeQL-supported Kotlin version
+        if: matrix.language == 'java-kotlin'
+        run: |
+          grep -Fxq '    id "org.jetbrains.kotlin.android" version "2.5.0" apply false' android/settings.gradle
+          sed -i 's/id "org.jetbrains.kotlin.android" version "2.5.0"/id "org.jetbrains.kotlin.android" version "2.4.20"/' android/settings.gradle
+
       # Done before CodeQL init so dependency resolution is not traced.
       - name: Prepare Android project
         if: matrix.language == 'java-kotlin'

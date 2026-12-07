@@ -376,14 +376,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_tts:
+  fluent_tts:
     dependency: "direct main"
     description:
-      name: flutter_tts
-      sha256: ce5eb209b40e95f2f4a1397116c87ab2fcdff32257d04ed7a764e75894c03775
+      name: fluent_tts
+      sha256: bf39e210833cd66cad6892ed2ad5ad55dd4652a8a658a48bc71e03a4017cbd81
       url: "https://pub.dev"
     source: hosted
-    version: "4.2.5"
+    version: "0.1.1"
   flutter_web_plugins:
     dependency: transitive
     description: flutter

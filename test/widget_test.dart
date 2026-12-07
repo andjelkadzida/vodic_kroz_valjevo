@@ -10,7 +10,7 @@ import 'support/network_image_test_support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const tts = MethodChannel('flutter_tts');
+  const tts = MethodChannel('fluent_tts/methods');
 
   group('VodicKrozValjevo', () {
     setUp(() {

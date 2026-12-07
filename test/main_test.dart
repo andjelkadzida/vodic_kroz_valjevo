@@ -7,7 +7,7 @@ import 'package:vodic_kroz_valjevo/main.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const tts = MethodChannel('flutter_tts');
+  const tts = MethodChannel('fluent_tts/methods');
 
   group('VodicKrozValjevo', () {
     setUp(() {

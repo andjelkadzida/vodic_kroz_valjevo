@@ -10,7 +10,7 @@ import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const tts = MethodChannel('flutter_tts');
+  const tts = MethodChannel('fluent_tts/methods');
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
   const settings = MethodChannel('com.spencerccf.app_settings/methods');
   final calls = <String>[];

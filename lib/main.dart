@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:fluent_tts/widgets.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -116,7 +117,9 @@ class _ApplicationBootstrapState extends State<ApplicationBootstrap> {
             theme: appTheme(Brightness.light),
             darkTheme: appTheme(Brightness.dark),
             themeMode: _themeController.mode,
-            builder: (context, child) => FoldableLayout(child: child!),
+            builder: (context, child) => FluentTtsScope(
+              child: FoldableLayout(child: child!),
+            ),
             home: Builder(
               builder: (context) {
                 final messages = AppLocalizations.of(context)!;
@@ -260,7 +263,9 @@ class _VodicKrozValjevo extends State<VodicKrozValjevo> {
             localizationsDelegates: appLocalizationsDelegates,
             locale: _localeController.locale,
             debugShowCheckedModeBanner: false,
-            builder: (context, child) => FoldableLayout(child: child!),
+            builder: (context, child) => FluentTtsScope(
+              child: FoldableLayout(child: child!),
+            ),
             theme: appTheme(Brightness.light),
             darkTheme: appTheme(Brightness.dark),
             themeMode: _themeController.mode,

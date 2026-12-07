@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fluent_tts/flutter_tts_compat.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
@@ -25,10 +25,12 @@ void main() {
       'pitch:1.0',
       'language:hr',
       'category',
+      'activate:true',
       'completion:false',
       'speak:First',
       'stop',
       'category',
+      'activate:true',
       'completion:false',
       'speak:Second',
     ]);
@@ -626,6 +628,7 @@ class _FakeFlutterTts extends FlutterTts {
   List<IosTextToSpeechAudioCategoryOptions>? options;
   IosTextToSpeechAudioMode? mode;
   Object? categoryResult = 1;
+  Object? activationResult = 1;
   Completer<dynamic>? stopCompleter;
   Completer<dynamic>? pauseCompleter;
   Completer<dynamic>? speakCompleter;
@@ -670,6 +673,12 @@ class _FakeFlutterTts extends FlutterTts {
     this.mode = mode;
     events.add('category');
     return categoryResult;
+  }
+
+  @override
+  Future<dynamic> setSharedInstance(bool sharedSession) async {
+    events.add('activate:$sharedSession');
+    return activationResult;
   }
 
   @override

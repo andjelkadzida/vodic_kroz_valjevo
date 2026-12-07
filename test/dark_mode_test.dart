@@ -42,7 +42,7 @@ void main() {
   late FakeParseClient client;
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
   const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
-  const tts = MethodChannel('fluent_tts/methods');
+  const tts = MethodChannel('flutter_tts');
 
   setUpAll(() async {
     client = FakeParseClient(makeTourFixtures());

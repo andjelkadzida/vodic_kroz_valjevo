@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:fluent_tts/flutter_tts_compat.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 enum SpeechState { stopped, starting, playing, paused }
 
@@ -314,6 +314,12 @@ class TextToSpeechConfig extends ChangeNotifier {
           if (categoryResult != 1 && categoryResult != true) {
             throw const SpeechUnavailableException();
           }
+          final Object? activationResult =
+              await flutterTts.setSharedInstance(true);
+          if (!_isCurrentOperation(operation)) return;
+          if (activationResult != 1 && activationResult != true) {
+            throw const SpeechUnavailableException();
+          }
         }
         await flutterTts.awaitSpeakCompletion(false);
         if (!_isCurrentOperation(operation)) return;
@@ -393,7 +399,9 @@ class TextToSpeechConfig extends ChangeNotifier {
     });
   }
 
-  /// Continues a paused utterance with fluent_tts.
+  /// Continues a paused utterance. flutter_tts resumes its saved native position
+  /// when speak is called with the original text while paused, rather than
+  /// submitting it from the beginning.
   Future<void> resumeSpeaking() async {
     final text = _currentText;
     if (!isPaused || text == null) return;
@@ -407,7 +415,7 @@ class TextToSpeechConfig extends ChangeNotifier {
     _update(SpeechState.starting, text);
     await _trackAction(operation, () async {
       try {
-        final result = await flutterTts.resume();
+        final result = await flutterTts.speak(text);
         if (!_ownsStart(operation)) return;
         if (result == 0 || result == false) {
           throw const SpeechUnavailableException();

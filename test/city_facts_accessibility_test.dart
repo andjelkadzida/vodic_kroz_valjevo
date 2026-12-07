@@ -20,7 +20,7 @@ import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const tts = MethodChannel('fluent_tts/methods');
+  const tts = MethodChannel('flutter_tts');
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
   const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
   final calls = <MethodCall>[];

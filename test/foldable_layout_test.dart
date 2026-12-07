@@ -231,7 +231,7 @@ void main() {
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     SharedPreferences.setMockInitialValues({'isFirstRun': false});
-    const tts = MethodChannel('fluent_tts/methods');
+    const tts = MethodChannel('flutter_tts');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(tts, (_) async => 1);

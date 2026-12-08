@@ -8,7 +8,7 @@ import '../../navigation/custom_app_bar.dart';
 import '../shared/guide_details_content.dart';
 
 class SightDetailsPage extends StatelessWidget {
-  const SightDetailsPage({Key? key, required this.sightId}) : super(key: key);
+  const SightDetailsPage({super.key, required this.sightId});
 
   final String sightId;
 

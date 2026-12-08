@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
 
+import 'package:fluent_tts/fluent_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
@@ -13,21 +14,23 @@ import 'package:vodic_kroz_valjevo/localization/locale_controller.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/pages/about_city.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
+import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
 import 'support/fake_parse_client.dart';
+import 'support/fake_tts_platform.dart';
 import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const tts = MethodChannel('flutter_tts');
+  final tts = FakeTtsPlatform();
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
   const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
-  final calls = <MethodCall>[];
-  var speechResult = 1;
+  final calls = tts.calls;
   var connectivityChecks = 0;
 
   setUpAll(() async {
+    TtsPlatform.instance = tts;
     final client = FakeParseClient(makeTourFixtures());
     await Parse().initialize(
       'test-application',
@@ -47,34 +50,26 @@ void main() {
   });
 
   setUp(() async {
+    TextToSpeechConfig.resetForTesting();
+    FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
     TourDataService.instance.refresh(TourCollection.aboutCity);
-    speechResult = 1;
+    tts.failSpeak = false;
     connectivityChecks = 0;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(tts, (call) async {
-      calls.add(call);
-      if (call.method == 'speak' && speechResult == 1) {
-        TextToSpeechConfig.instance.flutterTts.startHandler?.call();
-      } else if (call.method == 'pause') {
-        TextToSpeechConfig.instance.flutterTts.pauseHandler?.call();
-      }
-      return call.method == 'speak' ? speechResult : 1;
-    });
     messenger.setMockMethodCallHandler(connectivity, (_) async {
       connectivityChecks++;
       return ['none'];
     });
     messenger.setMockMethodCallHandler(events, (_) async => null);
-    await TextToSpeechConfig.instance.stopSpeaking();
+    await TextToSpeechConfig.instance.stop();
     calls.clear();
   });
 
   tearDown(() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(tts, null);
     messenger.setMockMethodCallHandler(connectivity, null);
     messenger.setMockMethodCallHandler(events, null);
   });
@@ -137,7 +132,7 @@ void main() {
         (tester) async {
       final semantics = tester.ensureSemantics();
       try {
-        TextToSpeechConfig.instance.setLanguage('test-other-language');
+        FluentTts().language = 'test-other-language';
         final controller = LocaleController();
         await controller.select(language.selection);
         controller.dispose();
@@ -218,7 +213,7 @@ void main() {
           await tester.pump();
           final speakCalls =
               calls.where((call) => call.method == 'speak').toList();
-          expect(speakCalls, hasLength(index * 2 + 1));
+          expect(speakCalls, hasLength(index + 1));
           final arguments = speakCalls.last.arguments;
           final spoken = arguments is Map ? arguments['text'] : arguments;
           expect(spoken, description);
@@ -257,8 +252,8 @@ void main() {
           await tester.pump(const Duration(milliseconds: 350));
           await tester.pump();
           expect(
-            calls.where((call) => call.method == 'speak'),
-            hasLength(index * 2 + 2),
+            calls.where((call) => call.method == 'resume'),
+            hasLength(index + 1),
           );
 
           await tester.ensureVisible(stop);
@@ -278,13 +273,9 @@ void main() {
           expect(tester.takeException(), isNull);
         }
 
-        final configuredLanguage =
-            calls.firstWhere((call) => call.method == 'setLanguage').arguments;
-        final expectedLanguage =
-            Platform.isIOS && language.locale.languageCode == 'sr'
-                ? 'hr'
-                : language.locale.languageCode;
-        expect(configuredLanguage, expectedLanguage);
+        final arguments =
+            calls.firstWhere((call) => call.method == 'speak').arguments as Map;
+        expect(arguments['language'], language.locale.languageCode);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -307,7 +298,7 @@ void main() {
       (tester) async {
     final controller = LocaleController();
     try {
-      TextToSpeechConfig.instance.setLanguage('test-other-language');
+      FluentTts().language = 'test-other-language';
       await controller.select('en');
       await _pumpCity(tester, const Locale('en'));
       var context = tester.element(find.byType(AboutCity));
@@ -331,8 +322,8 @@ void main() {
       await tester.pump();
 
       final languages = calls
-          .where((call) => call.method == 'setLanguage')
-          .map((call) => call.arguments)
+          .where((call) => call.method == 'speak')
+          .map((call) => (call.arguments as Map)['language'])
           .toList();
       final spoken = calls.where((call) => call.method == 'speak').map((call) {
         final arguments = call.arguments;
@@ -405,7 +396,7 @@ void main() {
 
   testWidgets('an unavailable voice reports a localized error for a fact',
       (tester) async {
-    speechResult = 0;
+    tts.failSpeak = true;
     await _pumpCity(tester, const Locale('de'));
     final context = tester.element(find.byType(AboutCity));
     final messages = AppLocalizations.of(context)!;
@@ -431,12 +422,14 @@ Future<void> _pumpCity(WidgetTester tester, Locale locale,
       locale: locale,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(textScale),
-          disableAnimations: true,
+      builder: (context, child) => SpeechLanguageScope(
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+            disableAnimations: true,
+          ),
+          child: child!,
         ),
-        child: child!,
       ),
       home: const AboutCity(),
     ),

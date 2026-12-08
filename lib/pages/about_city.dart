@@ -11,7 +11,7 @@ import '../navigation/custom_app_bar.dart';
 import '../text_to_speech/speech_controls.dart';
 
 class AboutCity extends StatelessWidget {
-  const AboutCity({Key? key}) : super(key: key);
+  const AboutCity({super.key});
 
   @override
   Widget build(BuildContext context) {

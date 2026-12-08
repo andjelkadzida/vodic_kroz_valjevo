@@ -113,11 +113,11 @@ Future<void> showConnectionProblemDialog(
 
 class ConnectionProblemView extends StatelessWidget {
   const ConnectionProblemView({
-    Key? key,
+    super.key,
     required this.disconnected,
     this.onRetry,
     this.compact = false,
-  }) : super(key: key);
+  });
 
   final bool disconnected;
   final VoidCallback? onRetry;
@@ -209,13 +209,13 @@ class ConnectionProblemView extends StatelessWidget {
 
 class ConnectionAwareFailure extends StatefulWidget {
   const ConnectionAwareFailure({
-    Key? key,
+    super.key,
     this.onRetry,
     this.onReconnected,
     this.initialDisconnected,
     this.compact = false,
     this.networkStatus,
-  }) : super(key: key);
+  });
 
   final VoidCallback? onRetry;
   final VoidCallback? onReconnected;

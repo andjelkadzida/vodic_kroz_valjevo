@@ -41,8 +41,7 @@ void showLegalDialog(
 }
 
 class LegalSection extends StatelessWidget {
-  const LegalSection({Key? key, required this.title, required this.content})
-      : super(key: key);
+  const LegalSection({super.key, required this.title, required this.content});
 
   final String title;
   final String content;

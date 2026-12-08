@@ -11,6 +11,7 @@ import 'helper/theme_controller.dart';
 import 'localization/locale_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/home_page.dart';
+import 'text_to_speech/speech_language_scope.dart';
 import 'text_to_speech/text_to_speech_config.dart';
 
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates =
@@ -35,7 +36,7 @@ Future<bool> initializeApplication() async {
   final back4App = await loadBack4AppConfig();
 
   await Future.wait([
-    TextToSpeechConfig.instance.setEngine(),
+    TextToSpeechConfig.instance.initialize(),
     Parse().initialize(
       back4App.applicationId,
       back4App.serverUrl.toString(),
@@ -48,8 +49,7 @@ Future<bool> initializeApplication() async {
 
 class ApplicationBootstrap extends StatefulWidget {
   const ApplicationBootstrap(
-      {Key? key, this.initialize = initializeApplication})
-      : super(key: key);
+      {super.key, this.initialize = initializeApplication});
 
   final Future<bool> Function() initialize;
 
@@ -211,10 +211,10 @@ class VodicKrozValjevo extends StatefulWidget {
   final ThemeController? themeController;
 
   const VodicKrozValjevo({
-    Key? key,
+    super.key,
     required this.isFirstRun,
     this.themeController,
-  }) : super(key: key);
+  });
 
   @override
   State<VodicKrozValjevo> createState() => _VodicKrozValjevo();
@@ -260,7 +260,8 @@ class _VodicKrozValjevo extends State<VodicKrozValjevo> {
             localizationsDelegates: appLocalizationsDelegates,
             locale: _localeController.locale,
             debugShowCheckedModeBanner: false,
-            builder: (context, child) => FoldableLayout(child: child!),
+            builder: (context, child) =>
+                SpeechLanguageScope(child: FoldableLayout(child: child!)),
             theme: appTheme(Brightness.light),
             darkTheme: appTheme(Brightness.dark),
             themeMode: _themeController.mode,

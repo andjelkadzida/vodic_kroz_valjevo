@@ -30,11 +30,11 @@ Future<FilePickerResult?> _pickBugReportFile() =>
 
 class BugReportPage extends StatefulWidget {
   const BugReportPage({
-    Key? key,
+    super.key,
     this.sender = sendBugReport,
     this.deviceInfoLoader = loadBugReportDeviceInfo,
     this.filePicker = _pickBugReportFile,
-  }) : super(key: key);
+  });
 
   final BugReportSender sender;
   final BugReportDeviceInfoLoader deviceInfoLoader;

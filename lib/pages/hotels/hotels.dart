@@ -8,7 +8,7 @@ import '../../navigation/custom_app_bar.dart';
 import 'hotel_details.dart';
 
 class Hotels extends StatelessWidget {
-  const Hotels({Key? key}) : super(key: key);
+  const Hotels({super.key});
 
   @override
   Widget build(BuildContext context) {

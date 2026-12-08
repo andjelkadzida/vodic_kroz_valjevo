@@ -9,7 +9,7 @@ import '../../navigation/custom_app_bar.dart';
 import '../shared/guide_details_content.dart';
 
 class ParkDetailsPage extends StatelessWidget {
-  const ParkDetailsPage({Key? key, required this.parkId}) : super(key: key);
+  const ParkDetailsPage({super.key, required this.parkId});
 
   final String parkId;
 

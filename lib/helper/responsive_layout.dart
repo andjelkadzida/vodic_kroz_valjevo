@@ -4,7 +4,7 @@ import 'dart:ui' show DisplayFeature;
 import 'package:material_ui/material_ui.dart';
 
 class FoldableLayout extends StatelessWidget {
-  const FoldableLayout({Key? key, required this.child}) : super(key: key);
+  const FoldableLayout({super.key, required this.child});
 
   final Widget child;
 

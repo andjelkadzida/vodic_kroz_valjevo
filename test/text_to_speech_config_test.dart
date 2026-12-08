@@ -1,715 +1,362 @@
 import 'dart:async';
 
+import 'package:fluent_tts/fluent_tts.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_tts/flutter_tts.dart';
-
 import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
+
+import 'support/fake_tts_platform.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  late FakeTtsPlatform platform;
+  late TextToSpeechConfig speech;
 
-  test('iOS speech configures playback and mixing before speaking', () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: true);
-    speech.setLanguage('sr');
-
-    await speech.speak('First');
-    await speech.speak('Second');
-
-    expect(tts.category, IosTextToSpeechAudioCategory.playback);
-    expect(tts.options, [IosTextToSpeechAudioCategoryOptions.mixWithOthers]);
-    expect(tts.mode, IosTextToSpeechAudioMode.voicePrompt);
-    expect(tts.events, [
-      'rate:0.5',
-      'volume:1.0',
-      'pitch:1.0',
-      'language:hr',
-      'category',
-      'activate:true',
-      'completion:false',
-      'speak:First',
-      'stop',
-      'category',
-      'activate:true',
-      'completion:false',
-      'speak:Second',
-    ]);
+  setUp(() async {
+    FluentTts.resetForTesting();
+    platform = FakeTtsPlatform();
+    TtsPlatform.instance = platform;
+    speech = TextToSpeechConfig.forTesting(FluentTts(), false);
+    await speech.initialize();
   });
 
-  test('non-iOS speech does not change the iOS audio session', () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-    speech.setLanguage('sr');
+  tearDown(() {
+    speech.dispose();
+    FluentTts.resetForTesting();
+  });
 
+  test('speech uses selected language and follows utterance events', () async {
+    FluentTts().language = 'sr';
     await speech.speak('Hello');
-
-    expect(tts.events, [
-      'rate:0.5',
-      'volume:1.0',
-      'pitch:1.0',
-      'language:sr',
-      'completion:false',
-      'speak:Hello',
-    ]);
-  });
-
-  test(
-      'playback starts before a delayed speak result and stays stopped on completion',
-      () async {
-    final tts = _FakeFlutterTts()..speakCompleter = Completer<dynamic>();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final play = speech.speak('Hello');
-    await Future<void>.delayed(Duration.zero);
+    await _settle();
+    expect(platform.requests.single.options.language, 'sr');
+    expect(platform.audioConfig!.otherAudio, OtherAudio.mix);
+    expect(platform.audioConfig!.showVolumePanelWhenMuted, isTrue);
     expect(speech.state, SpeechState.playing);
-    expect(speech.currentText, 'Hello');
 
-    tts.completionHandler?.call();
-    tts.speakCompleter!.complete(1);
-    await play;
-    expect(speech.state, SpeechState.stopped);
-  });
+    await speech.pause();
+    expect(speech.state, SpeechState.paused);
+    await speech.resume();
+    expect(speech.state, SpeechState.playing);
+    expect(platform.requests, hasLength(1));
+    expect(
+      platform.calls.map((call) => call.method),
+      containsAllInOrder(['speak', 'pause', 'resume']),
+    );
 
-  test('completion before a delayed result is honored without a start callback',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..speakCompleter = Completer<dynamic>();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final play = speech.speak('Hello');
-    await Future<void>.delayed(Duration.zero);
-    tts.completionHandler?.call();
-    tts.speakCompleter!.complete(1);
-    await play;
-    expect(speech.state, SpeechState.stopped);
-  });
-
-  test('native error fails a pending speak action', () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..speakCompleter = Completer<dynamic>();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final play = speech.speak('Hello');
-    await Future<void>.delayed(Duration.zero);
-    tts.errorHandler?.call('native playback failure');
-
-    await expectLater(play, throwsA(isA<SpeechUnavailableException>()));
-    expect(speech.state, SpeechState.stopped);
-  });
-
-  test(
-      'replacement completion before its result is honored after callback-free play',
-      () async {
-    final tts = _FakeFlutterTts()..autoStart = false;
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('First');
-    tts.speakCompleter = Completer<dynamic>();
-    final replacement = speech.speak('Second');
-    await Future<void>.delayed(Duration.zero);
-    tts.completionHandler?.call();
-    tts.speakCompleter!.complete(1);
-    await replacement;
-
+    platform.emit(PlatformEventType.completed);
+    await _settle();
     expect(speech.state, SpeechState.stopped);
     expect(speech.currentText, isNull);
   });
 
-  test('play, pause and resume work without native playback callbacks',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..autoPause = false;
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
+  test('iOS preserves playback category, mixing and voice prompt', () async {
+    speech.dispose();
+    speech = TextToSpeechConfig.forTesting(FluentTts(), true);
+    await speech.initialize();
     await speech.speak('Hello');
-    expect(speech.state, SpeechState.playing);
-    await speech.pauseSpeaking();
-    expect(speech.state, SpeechState.paused);
-    await speech.resumeSpeaking();
-    expect(speech.state, SpeechState.playing);
-    expect(tts.events.where((event) => event == 'speak:Hello'), hasLength(2));
-    expect(tts.events, contains('pause'));
-    expect(tts.events.where((event) => event == 'stop'), isEmpty);
+    expect(
+      platform.audioConfig!.iosSession,
+      const IosAudioSession(
+        category: IosAudioCategory.playback,
+        options: {IosAudioOption.mixWithOthers},
+        mode: IosAudioMode.voicePrompt,
+      ),
+    );
   });
 
-  test('a previous completion does not cancel a replacement', () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
+  test('replacement ignores events from the previous utterance', () async {
     await speech.speak('First');
-    tts.stopCompleter = Completer<dynamic>();
-    final replacement = speech.speak('Second');
-    tts.completionHandler?.call();
-    tts.stopCompleter!.complete(1);
-    await replacement;
-
-    expect(tts.events, contains('speak:Second'));
-    expect(speech.state, SpeechState.playing);
-    expect(speech.currentText, 'Second');
-  });
-
-  test('a completion while a replacement awaits its start is ignored',
-      () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('First');
-    tts
-      ..autoStart = false
-      ..speakCompleter = Completer<dynamic>();
-    final replacement = speech.speak('Second');
-    await Future<void>.delayed(Duration.zero);
-    tts.completionHandler?.call();
-    expect(speech.currentText, 'Second');
-    expect(speech.isPlaying, isFalse);
-    tts.startHandler?.call();
-    expect(speech.state, SpeechState.playing);
-    tts.speakCompleter!.complete(1);
-    await replacement;
-    tts.completionHandler?.call();
-    expect(speech.state, SpeechState.stopped);
-  });
-
-  test('a repeated play while starting does not queue another utterance',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..speakCompleter = Completer<dynamic>();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final play = speech.speak('Hello');
-    await Future<void>.delayed(Duration.zero);
-    await speech.speak('Hello');
-    expect(tts.events.where((event) => event == 'speak:Hello'), hasLength(1));
-    await speech.stopSpeaking();
-    tts.startHandler?.call();
-    tts.speakCompleter!.complete(1);
-    await play;
-    expect(speech.state, SpeechState.stopped);
-  });
-
-  test('a rejected stop still allows a pending start to update the controls',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..speakCompleter = Completer<dynamic>();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final play = speech.speak('Hello');
-    await Future<void>.delayed(Duration.zero);
-    tts.stopResult = 0;
-    await expectLater(
-      speech.stopSpeaking(),
-      throwsA(isA<SpeechUnavailableException>()),
-    );
-    tts.startHandler?.call();
-    expect(speech.state, SpeechState.playing);
-    tts.speakCompleter!.complete(1);
-    await play;
-  });
-
-  for (final failure in [0, false]) {
-    test(
-        'a stop rejected with $failure keeps a delayed speak result without '
-        'native callbacks', () async {
-      final tts = _FakeFlutterTts()
-        ..autoStart = false
-        ..speakCompleter = Completer<dynamic>();
-      final speech =
-          TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-      final play = speech.speak('Hello');
-      await Future<void>.delayed(Duration.zero);
-      tts.stopResult = failure;
-      await expectLater(
-        speech.stopSpeaking(),
-        throwsA(isA<SpeechUnavailableException>()),
-      );
-      expect(speech.state, SpeechState.starting);
-      tts.speakCompleter!.complete(1);
-      await play;
-      expect(speech.state, SpeechState.playing);
-      expect(speech.currentText, 'Hello');
-    });
-
-    test(
-        'a pause rejected with $failure keeps a delayed speak result without '
-        'native callbacks', () async {
-      final tts = _FakeFlutterTts()
-        ..autoStart = false
-        ..autoPause = false
-        ..speakCompleter = Completer<dynamic>();
-      final speech =
-          TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-      final play = speech.speak('Hello');
-      await Future<void>.delayed(Duration.zero);
-      tts.pauseResult = failure;
-      await expectLater(
-        speech.pauseSpeaking(),
-        throwsA(isA<SpeechUnavailableException>()),
-      );
-      expect(speech.state, SpeechState.starting);
-      tts.speakCompleter!.complete(1);
-      await play;
-      expect(speech.state, SpeechState.playing);
-      expect(speech.currentText, 'Hello');
-    });
-  }
-
-  test('a rejected stop keeps a delayed resume result without native callbacks',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..autoPause = false;
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('Hello');
-    await speech.pauseSpeaking();
-    tts.speakCompleter = Completer<dynamic>();
-    final resume = speech.resumeSpeaking();
-    tts.stopResult = 0;
-    await expectLater(
-      speech.stopSpeaking(),
-      throwsA(isA<SpeechUnavailableException>()),
-    );
-    tts.speakCompleter!.complete(1);
-    await resume;
-    expect(speech.state, SpeechState.playing);
-    expect(speech.currentText, 'Hello');
-  });
-
-  test('a stop after a rejected stop still cancels a delayed speak result',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..speakCompleter = Completer<dynamic>();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final play = speech.speak('Hello');
-    await Future<void>.delayed(Duration.zero);
-    tts.stopResult = 0;
-    await expectLater(
-      speech.stopSpeaking(),
-      throwsA(isA<SpeechUnavailableException>()),
-    );
-    tts.stopResult = 1;
-    await speech.stopSpeaking();
-    tts.speakCompleter!.complete(1);
-    await play;
-    expect(speech.state, SpeechState.stopped);
-  });
-
-  test('a replacement after a rejected stop ignores the earlier speak result',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..speakCompleter = Completer<dynamic>();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final first = speech.speak('First');
-    await Future<void>.delayed(Duration.zero);
-    tts.stopResult = 0;
-    await expectLater(
-      speech.stopSpeaking(),
-      throwsA(isA<SpeechUnavailableException>()),
-    );
-    final firstResult = tts.speakCompleter!;
-    tts
-      ..stopResult = 1
-      ..speakCompleter = Completer<dynamic>();
-    final second = speech.speak('Second');
-    await Future<void>.delayed(Duration.zero);
-    firstResult.complete(1);
-    await first;
-    expect(speech.state, SpeechState.starting);
-    expect(speech.currentText, 'Second');
-    tts.speakCompleter!.complete(1);
-    await second;
-    expect(speech.state, SpeechState.playing);
-    expect(speech.currentText, 'Second');
-  });
-
-  for (final failure in [0, false]) {
-    test('a replacement rejected stop with $failure preserves playback',
-        () async {
-      final tts = _FakeFlutterTts()..autoStart = false;
-      final speech =
-          TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-      await speech.speak('First');
-      tts.stopResult = failure;
-      await expectLater(
-        speech.speak('Second'),
-        throwsA(isA<SpeechUnavailableException>()),
-      );
-
-      expect(tts.events, isNot(contains('speak:Second')));
-      expect(speech.state, SpeechState.playing);
-      expect(speech.currentText, 'First');
-    });
-
-    test('a replacement rejected stop with $failure preserves a pending start',
-        () async {
-      final tts = _FakeFlutterTts()
-        ..autoStart = false
-        ..speakCompleter = Completer<dynamic>();
-      final speech =
-          TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-      final first = speech.speak('First');
-      await Future<void>.delayed(Duration.zero);
-      tts.stopResult = failure;
-      await expectLater(
-        speech.speak('Second'),
-        throwsA(isA<SpeechUnavailableException>()),
-      );
-      expect(speech.state, SpeechState.starting);
-      expect(speech.currentText, 'First');
-
-      tts.speakCompleter!.complete(1);
-      await first;
-      expect(speech.state, SpeechState.playing);
-      expect(speech.currentText, 'First');
-      expect(tts.events, isNot(contains('speak:Second')));
-    });
-  }
-
-  test('a failed stop during preparation does not leave controls stuck',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..completionSettingCompleter = Completer<dynamic>()
-      ..stopResult = 0;
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final play = speech.speak('Hello');
-    await Future<void>.delayed(Duration.zero);
-    await expectLater(
-      speech.stopSpeaking(),
-      throwsA(isA<SpeechUnavailableException>()),
-    );
-    expect(speech.state, SpeechState.stopped);
-    tts.completionSettingCompleter!.complete(1);
-    await play;
-    expect(tts.events, isNot(contains('speak:Hello')));
-  });
-
-  test('resume follows the native continue event', () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: true);
-
-    await speech.speak('Hello');
-    await speech.pauseSpeaking();
-    tts
-      ..autoStart = false
-      ..speakCompleter = Completer<dynamic>();
-    final resume = speech.resumeSpeaking();
-    expect(speech.isPlaying, isFalse);
-    tts.continueHandler?.call();
-    expect(speech.state, SpeechState.playing);
-    expect(speech.currentText, 'Hello');
-    tts.speakCompleter!.complete(1);
-    await resume;
-    tts.completionHandler?.call();
-    expect(speech.state, SpeechState.stopped);
-  });
-
-  test('pause can complete via the native event and reports a rejected pause',
-      () async {
-    final tts = _FakeFlutterTts()..autoPause = false;
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('Hello');
-    tts.pauseResult = 0;
-    await expectLater(
-      speech.pauseSpeaking(),
-      throwsA(isA<SpeechUnavailableException>()),
-    );
-    expect(speech.state, SpeechState.playing);
-
-    tts.pauseCompleter = Completer<dynamic>();
-    final pause = speech.pauseSpeaking();
-    expect(speech.state, SpeechState.playing);
-    tts.pauseHandler?.call();
-    expect(speech.state, SpeechState.paused);
-    tts.pauseCompleter!.complete(1);
-    await pause;
-  });
-
-  test('completion after a native pause event does not stop playback',
-      () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('Hello');
-    await speech.pauseSpeaking();
-    tts.completionHandler?.call();
-
-    expect(speech.state, SpeechState.paused);
-    expect(speech.currentText, 'Hello');
-  });
-
-  test('completion while pause result is pending does not stop playback',
-      () async {
-    final tts = _FakeFlutterTts()..autoPause = false;
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('Hello');
-    tts.pauseCompleter = Completer<dynamic>();
-    final pause = speech.pauseSpeaking();
-    tts.completionHandler?.call();
-    expect(speech.state, SpeechState.playing);
-
-    tts.pauseCompleter!.complete(1);
-    await pause;
-    expect(speech.state, SpeechState.paused);
-    expect(speech.currentText, 'Hello');
-  });
-
-  test('pausing during preparation can resume without starting twice',
-      () async {
-    final tts = _FakeFlutterTts()
-      ..completionSettingCompleter = Completer<dynamic>();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    final play = speech.speak('Hello');
-    await Future<void>.delayed(Duration.zero);
-    await speech.pauseSpeaking();
-    expect(speech.state, SpeechState.paused);
-    expect(tts.events, isNot(contains('pause')));
-
-    final resume = speech.resumeSpeaking();
-    tts.completionSettingCompleter!.complete(1);
-    await Future.wait([play, resume]);
-    expect(speech.state, SpeechState.playing);
-    expect(tts.events.where((event) => event == 'speak:Hello'), hasLength(1));
-  });
-
-  test('an old completion does not cancel a pause before replacement starts',
-      () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('First');
-    tts.stopCompleter = Completer<dynamic>();
-    final replacement = speech.speak('Second');
-    await speech.pauseSpeaking();
-    tts.completionHandler?.call();
-    expect(speech.state, SpeechState.paused);
-    expect(speech.currentText, 'Second');
-    tts.stopCompleter!.complete(1);
-    await replacement;
-    await speech.resumeSpeaking();
-    expect(speech.state, SpeechState.playing);
-    expect(speech.currentText, 'Second');
-  });
-
-  test('delayed pause cannot restore paused state after stop', () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('Hello');
-    tts.pauseCompleter = Completer<dynamic>();
-    final pause = speech.pauseSpeaking();
-    await speech.stopSpeaking();
-    tts.pauseCompleter!.complete(1);
-    await pause;
-
-    expect(speech.state, SpeechState.stopped);
-  });
-
-  for (final failure in [0, false]) {
-    test(
-        'a delayed pause survives a stop rejected with $failure without callbacks',
-        () async {
-      final tts = _FakeFlutterTts()
-        ..autoStart = false
-        ..autoPause = false;
-      final speech =
-          TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-      await speech.speak('Hello');
-      tts.pauseCompleter = Completer<dynamic>();
-      final pause = speech.pauseSpeaking();
-      tts.stopResult = failure;
-      await expectLater(
-        speech.stopSpeaking(),
-        throwsA(isA<SpeechUnavailableException>()),
-      );
-      tts.pauseCompleter!.complete(1);
-      await pause;
-
-      expect(speech.state, SpeechState.paused);
-      expect(speech.currentText, 'Hello');
-    });
-  }
-
-  test('a replacement cancels a delayed pause result', () async {
-    final tts = _FakeFlutterTts()
-      ..autoStart = false
-      ..autoPause = false;
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('First');
-    tts.pauseCompleter = Completer<dynamic>();
-    final pause = speech.pauseSpeaking();
+    await _settle();
+    final oldId = platform.current!.id;
     await speech.speak('Second');
-    tts.pauseCompleter!.complete(1);
-    await pause;
-
-    expect(speech.state, SpeechState.playing);
+    await _settle();
+    platform.emit(PlatformEventType.completed, id: oldId);
+    await _settle();
     expect(speech.currentText, 'Second');
+    expect(speech.isPlaying, isTrue);
   });
 
-  test('delayed resume cannot restore playing state after stop', () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
-    await speech.speak('Hello');
-    await speech.pauseSpeaking();
-    tts.speakCompleter = Completer<dynamic>();
-    final resume = speech.resumeSpeaking();
-    await speech.stopSpeaking();
-    tts.speakCompleter!.complete(1);
-    await resume;
-
-    expect(speech.state, SpeechState.stopped);
-  });
-
-  test('delayed replacement stop cannot restart after stop', () async {
-    final tts = _FakeFlutterTts();
-    final speech = TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: false);
-
+  test('replacement waits for the previous engine stop', () async {
     await speech.speak('First');
-    tts.stopCompleter = Completer<dynamic>();
+    await _settle();
+    platform.stopCompleter = Completer<void>();
     final replacement = speech.speak('Second');
-    await Future<void>.delayed(Duration.zero);
-    final stop = speech.stopSpeaking();
-    tts.stopCompleter!.complete(1);
-    await Future.wait([replacement, stop]);
-
-    expect(speech.state, SpeechState.stopped);
-    expect(tts.events, isNot(contains('speak:Second')));
+    await _settle();
+    expect(platform.requests, hasLength(1));
+    expect(speech.isStarting, isTrue);
+    await speech.pause();
+    expect(platform.calls.map((call) => call.method), isNot(contains('pause')));
+    platform.stopCompleter!.complete();
+    await replacement;
+    await _settle();
+    expect(speech.currentText, 'Second');
+    expect(speech.isPlaying, isTrue);
+    expect(platform.current?.text, 'Second');
   });
 
-  for (final failure in [0, false, null]) {
-    test('iOS category setup failure $failure is reported', () async {
-      final tts = _FakeFlutterTts()..categoryResult = failure;
-      final speech =
-          TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: true);
+  test('stop cancels a replacement waiting for an engine stop', () async {
+    await speech.speak('First');
+    await _settle();
+    platform.stopCompleter = Completer<void>();
+    final replacement = speech.speak('Second');
+    final stop = speech.stop();
+    await _settle();
+    expect(platform.calls.where((call) => call.method == 'stop'), hasLength(1));
+    platform.stopCompleter!.complete();
+    await Future.wait([replacement, stop]);
+    expect(platform.requests, hasLength(1));
+    expect(speech.state, SpeechState.stopped);
+  });
 
-      await expectLater(
-        speech.speak('Hello'),
-        throwsA(isA<SpeechUnavailableException>()),
-      );
-      expect(tts.events, ['category']);
+  test('a failed engine stop is reported and later speech can start', () async {
+    await speech.speak('First');
+    await _settle();
+    platform.stopCompleter = Completer<void>();
+    final stop = speech.stop();
+    final failure = expectLater(stop, throwsA(isA<TtsException>()));
+    platform.stopCompleter!.completeError(
+      const TtsException('stop_failed', 'Could not stop speech.'),
+    );
+    await failure;
+    expect(speech.state, SpeechState.stopped);
+
+    platform.stopCompleter = null;
+    await speech.speak('Second');
+    await _settle();
+    expect(speech.isPlaying, isTrue);
+    expect(platform.current?.text, 'Second');
+  });
+
+  test('pause before native start holds the utterance until resumed', () async {
+    platform.autoStart = false;
+    await speech.speak('Hello');
+    await _settle();
+    final oldId = platform.current!.id;
+    await speech.pause();
+    await _settle();
+    expect(speech.isPaused, isTrue);
+    expect(platform.calls.map((call) => call.method), isNot(contains('pause')));
+    platform.emit(PlatformEventType.started, id: oldId);
+    await _settle();
+    expect(speech.isPaused, isTrue);
+    await speech.resume();
+    await _settle();
+    expect(speech.isPlaying, isTrue);
+    expect(platform.requests, hasLength(2));
+    expect(platform.requests.last.text, 'Hello');
+  });
+
+  test('system pause and resume update the controls', () async {
+    await speech.speak('Hello');
+    await _settle();
+    platform.emit(PlatformEventType.paused);
+    await _settle();
+    expect(speech.isPaused, isTrue);
+    platform.emit(PlatformEventType.resumed);
+    await _settle();
+    expect(speech.isPlaying, isTrue);
+  });
+
+  test('stop wins over a delayed pause', () async {
+    await speech.speak('Hello');
+    await _settle();
+    platform.pauseCompleter = Completer<bool>();
+    final pause = speech.pause();
+    await speech.stop();
+    platform.pauseCompleter!.complete(true);
+    await pause;
+    expect(speech.state, SpeechState.stopped);
+  });
+
+  test('stop wins over a delayed resume', () async {
+    await speech.speak('Hello');
+    await _settle();
+    await speech.pause();
+    platform.resumeCompleter = Completer<bool>();
+    final resume = speech.resume();
+    await speech.stop();
+    platform.resumeCompleter!.complete(true);
+    await resume;
+    expect(speech.state, SpeechState.stopped);
+  });
+
+  test('pending controls wait for package state confirmation', () async {
+    await speech.speak('Hello');
+    await _settle();
+    platform.pauseCompleter = Completer<bool>();
+    platform.emitPauseEvent = false;
+    final first = speech.pause();
+    await speech.pause();
+    expect(
+      platform.calls.where((call) => call.method == 'pause'),
+      hasLength(1),
+    );
+    platform.pauseCompleter!.complete(true);
+    await first;
+    expect(speech.isPlaying, isTrue);
+    await speech.pause();
+    expect(
+      platform.calls.where((call) => call.method == 'pause'),
+      hasLength(1),
+    );
+    platform.emit(PlatformEventType.paused);
+    await _settle();
+    expect(speech.isPaused, isTrue);
+
+    platform.emitResumeEvent = false;
+    await speech.resume();
+    await speech.resume();
+    expect(speech.isPaused, isTrue);
+    expect(
+      platform.calls.where((call) => call.method == 'resume'),
+      hasLength(1),
+    );
+    platform.emit(PlatformEventType.resumed);
+    await _settle();
+    expect(speech.isPlaying, isTrue);
+  });
+
+  test('a late pause result does not undo a newer resume', () async {
+    await speech.speak('Hello');
+    await _settle();
+    platform.pauseCompleter = Completer<bool>();
+    platform.emitPauseEvent = false;
+    final pause = speech.pause();
+    platform.emit(PlatformEventType.paused);
+    await _settle();
+    await speech.resume();
+    await _settle();
+    platform.pauseCompleter!.complete(true);
+    await pause;
+    expect(speech.isPlaying, isTrue);
+  });
+
+  test('a late resume result does not undo a newer pause', () async {
+    await speech.speak('Hello');
+    await _settle();
+    await speech.pause();
+    await _settle();
+    platform.resumeCompleter = Completer<bool>();
+    platform.emitResumeEvent = false;
+    final resume = speech.resume();
+    platform.emit(PlatformEventType.resumed);
+    await _settle();
+    await speech.pause();
+    await _settle();
+    platform.resumeCompleter!.complete(true);
+    await resume;
+    expect(speech.isPaused, isTrue);
+  });
+
+  test('rejected pause and resume report errors and retain state', () async {
+    await speech.speak('Hello');
+    await _settle();
+    platform.pauseResult = false;
+    await expectLater(speech.pause(), throwsA(isA<TtsException>()));
+    expect(speech.isPlaying, isTrue);
+    platform.pauseResult = true;
+    await speech.pause();
+    platform.resumeResult = false;
+    await expectLater(speech.resume(), throwsA(isA<TtsException>()));
+    expect(speech.isPaused, isTrue);
+  });
+
+  test('native failure resets state and reports the owning text', () async {
+    await speech.speak('Hello');
+    await _settle();
+    platform.emit(PlatformEventType.failed, message: 'native failure');
+    await _settle();
+    expect(speech.state, SpeechState.stopped);
+    expect(speech.playbackErrorRevision, 1);
+    expect(speech.playbackErrorText, 'Hello');
+  });
+
+  test(
+    'missing voice is reported instead of speaking another language',
+    () async {
+      FluentTts().language = 'unavailable';
+      await speech.speak('Hello');
+      await _settle();
+      expect(platform.requests, isEmpty);
+      expect(speech.state, SpeechState.stopped);
+      expect(speech.playbackErrorRevision, 1);
+      expect(speech.playbackError, isA<VoiceUnavailableException>());
+    },
+  );
+
+  test('Serbian falls back to Croatian and transliterates Cyrillic', () async {
+    platform.installedVoices = const [
+      Voice(id: 'hr', name: 'Croatian', locale: 'hr'),
+    ];
+    FluentTts().language = 'sr';
+    await speech.speak('Добар дан');
+    await _settle();
+    expect(platform.requests.single.text, 'Dobar dan');
+    expect(platform.requests.single.options.voice?.id, 'hr');
+  });
+
+  test('audio setup failures are returned during app initialization', () async {
+    platform.configureCompleter = Completer<void>();
+    platform.configureCompleter!.completeError(
+      const TtsException('audio', 'Audio setup failed'),
+    );
+    await expectLater(speech.initialize(), throwsA(isA<TtsException>()));
+    expect(speech.state, SpeechState.stopped);
+    expect(platform.requests, isEmpty);
+  });
+
+  test('stop cancels the active utterance', () async {
+    await speech.speak('Hello');
+    await speech.stop();
+    expect(platform.requests, hasLength(1));
+    expect(speech.state, SpeechState.stopped);
+  });
+
+  test('stopping from a listener cancels the new utterance', () async {
+    speech.addListener(() {
+      if (speech.isStarting) unawaited(speech.stop());
     });
+    await speech.speak('Hello');
+    await _settle();
+    expect(speech.state, SpeechState.stopped);
+    expect(FluentTts().isBusy, isFalse);
+    expect(platform.current, isNull);
+  });
 
-    test('iOS audio activation failure $failure is reported', () async {
-      final tts = _FakeFlutterTts()..activationResult = failure;
-      final speech =
-          TextToSpeechConfig.forTesting(flutterTts: tts, isIOS: true);
-
-      await expectLater(
-        speech.speak('Hello'),
-        throwsA(isA<SpeechUnavailableException>()),
-      );
-      expect(tts.events, ['category', 'activate:true']);
+  test('starting from a stop listener keeps the replacement', () async {
+    await speech.speak('First');
+    await _settle();
+    platform.stopCompleter = Completer<void>();
+    var startedReplacement = false;
+    speech.addListener(() {
+      if (!speech.isActive && !startedReplacement) {
+        startedReplacement = true;
+        unawaited(speech.speak('Second'));
+      }
     });
-  }
+    final stop = speech.stop();
+    await _settle();
+    expect(platform.requests, hasLength(1));
+    platform.stopCompleter!.complete();
+    await stop;
+    await _settle();
+    expect(speech.currentText, 'Second');
+    expect(speech.isPlaying, isTrue);
+    expect(platform.current?.text, 'Second');
+  });
+
+  test('disposing detaches the utterance listener', () async {
+    final disposable = TextToSpeechConfig.forTesting(FluentTts(), false);
+    var notifications = 0;
+    disposable.addListener(() => notifications++);
+    await disposable.speak('Hello');
+    await _settle();
+    final notificationsBeforeDispose = notifications;
+    disposable.dispose();
+    platform.emit(PlatformEventType.completed);
+    await _settle();
+    expect(notifications, notificationsBeforeDispose);
+  });
 }
 
-class _FakeFlutterTts extends FlutterTts {
-  final events = <String>[];
-  IosTextToSpeechAudioCategory? category;
-  List<IosTextToSpeechAudioCategoryOptions>? options;
-  IosTextToSpeechAudioMode? mode;
-  Object? categoryResult = 1;
-  Object? activationResult = 1;
-  Completer<dynamic>? stopCompleter;
-  Completer<dynamic>? pauseCompleter;
-  Completer<dynamic>? speakCompleter;
-  Completer<dynamic>? completionSettingCompleter;
-  bool autoStart = true;
-  bool autoPause = true;
-  Object? pauseResult = 1;
-  Object? stopResult = 1;
-
-  @override
-  Future<dynamic> setSpeechRate(double rate) async {
-    events.add('rate:$rate');
-    return 1;
-  }
-
-  @override
-  Future<dynamic> setVolume(double volume) async {
-    events.add('volume:$volume');
-    return 1;
-  }
-
-  @override
-  Future<dynamic> setPitch(double pitch) async {
-    events.add('pitch:$pitch');
-    return 1;
-  }
-
-  @override
-  Future<dynamic> setLanguage(String language) async {
-    events.add('language:$language');
-    return 1;
-  }
-
-  @override
-  Future<dynamic> setIosAudioCategory(
-    IosTextToSpeechAudioCategory category,
-    List<IosTextToSpeechAudioCategoryOptions> options, [
-    IosTextToSpeechAudioMode mode = IosTextToSpeechAudioMode.defaultMode,
-  ]) async {
-    this.category = category;
-    this.options = options;
-    this.mode = mode;
-    events.add('category');
-    return categoryResult;
-  }
-
-  @override
-  Future<dynamic> setSharedInstance(bool sharedSession) async {
-    events.add('activate:$sharedSession');
-    return activationResult;
-  }
-
-  @override
-  Future<dynamic> awaitSpeakCompletion(bool awaitCompletion) async {
-    events.add('completion:$awaitCompletion');
-    if (completionSettingCompleter != null) {
-      return completionSettingCompleter!.future;
-    }
-    return 1;
-  }
-
-  @override
-  Future<dynamic> speak(String text, {bool focus = false}) async {
-    events.add('speak:$text');
-    if (autoStart) startHandler?.call();
-    if (speakCompleter != null) return speakCompleter!.future;
-    return 1;
-  }
-
-  @override
-  Future<dynamic> stop() async {
-    events.add('stop');
-    if (stopCompleter != null) return stopCompleter!.future;
-    return stopResult;
-  }
-
-  @override
-  Future<dynamic> pause() async {
-    events.add('pause');
-    if (pauseCompleter != null) return pauseCompleter!.future;
-    if (autoPause && pauseResult == 1) pauseHandler?.call();
-    return pauseResult;
-  }
-}
+Future<void> _settle() => Future<void>.delayed(Duration.zero);

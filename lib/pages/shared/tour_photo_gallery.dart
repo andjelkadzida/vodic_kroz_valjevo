@@ -10,12 +10,12 @@ import '../../localization/supported_languages.dart';
 
 class TourPhotoGallery extends StatefulWidget {
   const TourPhotoGallery({
-    Key? key,
+    super.key,
     required this.images,
     required this.semanticLabel,
     required this.height,
     this.borderRadius = BorderRadius.zero,
-  }) : super(key: key);
+  });
 
   final List<String> images;
   final String semanticLabel;

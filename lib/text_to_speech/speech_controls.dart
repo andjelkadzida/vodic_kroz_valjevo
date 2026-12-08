@@ -59,7 +59,9 @@ class _SpeechControlsState extends State<SpeechControls> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (error is VoiceUnavailableException) {
-        _showMissingVoice(context, error);
+        if (ModalRoute.of(context)?.isCurrent ?? true) {
+          _showMissingVoice(context, error);
+        }
       } else {
         _showFailure(context);
       }

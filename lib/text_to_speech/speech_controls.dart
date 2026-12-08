@@ -58,10 +58,9 @@ class _SpeechControlsState extends State<SpeechControls> {
     final error = speech.playbackError;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      if (error is VoiceUnavailableException) {
-        if (ModalRoute.of(context)?.isCurrent ?? true) {
-          _showMissingVoice(context, error);
-        }
+      if (error is VoiceUnavailableException &&
+          (ModalRoute.of(context)?.isCurrent ?? true)) {
+        _showMissingVoice(context, error);
       } else {
         _showFailure(context);
       }

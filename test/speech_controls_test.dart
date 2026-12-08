@@ -151,6 +151,67 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  for (final focusTarget in ['fallback', 'stop', 'other fact']) {
+    testWidgets('replacement preserves focus on $focusTarget', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: Column(
+              children: [
+                SpeechControls(text: 'First', readLabel: 'Read first'),
+                SpeechControls(text: 'Second', readLabel: 'Read second'),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byTooltip('Read first'));
+      await tester.pump(const Duration(milliseconds: 350));
+      final second = find.byType(SpeechControls).last;
+      final primary = find.descendant(
+        of: second,
+        matching: find.byType(IconButton),
+      ).first;
+      final primaryFocus = tester.widget<IconButton>(primary).focusNode!;
+      primaryFocus.requestFocus();
+      await tester.pump();
+      tts.stopCompleter = Completer<void>();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(tester.widget<IconButton>(primary).onPressed, isNull);
+
+      FocusNode? target;
+      if (focusTarget == 'stop') {
+        final stopIcon = find.descendant(
+          of: second,
+          matching: find.byIcon(Icons.stop),
+        );
+        target = Focus.of(tester.element(stopIcon));
+      } else if (focusTarget == 'other fact') {
+        final firstPrimary = find.descendant(
+          of: find.byType(SpeechControls).first,
+          matching: find.byType(IconButton),
+        ).first;
+        target = tester.widget<IconButton>(firstPrimary).focusNode!;
+      }
+      if (target != null) {
+        target.requestFocus();
+        await tester.pump();
+        expect(target.hasPrimaryFocus, isTrue);
+      }
+
+      tts.stopCompleter!.complete();
+      await tester.pumpAndSettle();
+      expect(
+        (target ?? primaryFocus).hasPrimaryFocus,
+        isTrue,
+      );
+    });
+  }
+
   testWidgets('native failures are reported in the selected language', (
     tester,
   ) async {

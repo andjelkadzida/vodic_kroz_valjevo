@@ -180,13 +180,18 @@ class _SpeechControlsState extends State<SpeechControls> {
           primaryAction = () => _run(context, () => speech.speak(widget.text));
         }
 
-        // A disabled button drops focus; return it once Pause is enabled.
+        // Restore focus only if it remains on the disabled button's fallback.
         if (primaryAction == null) {
           if (_primaryFocus.hasFocus) _refocusPrimary = true;
         } else if (_refocusPrimary) {
           _refocusPrimary = false;
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _primaryFocus.requestFocus();
+            if (mounted &&
+                (FocusManager.instance.primaryFocus ==
+                        _primaryFocus.enclosingScope ||
+                    _primaryFocus.hasPrimaryFocus)) {
+              _primaryFocus.requestFocus();
+            }
           });
         }
 

@@ -209,6 +209,40 @@ void main() {
     expect(FluentTts().language, 'de');
   });
 
+  testWidgets('resuming refreshes installed voices before reading again', (
+    tester,
+  ) async {
+    final originalVoices = tts.installedVoices;
+    addTearDown(() => tts.installedVoices = originalVoices);
+    tts.installedVoices = originalVoices.where((v) => v.locale != 'de').toList();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => SpeechLanguageScope(child: child!),
+        home: const Scaffold(
+          body: SpeechControls(text: 'Example', readLabel: 'Read'),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Read'));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    expect(find.text(germanMissingVoiceTexts.title), findsOneWidget);
+    expect(tts.requests, isEmpty);
+    await tester.tap(find.text(germanMissingVoiceTexts.cancel));
+    await tester.pumpAndSettle();
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tts.installedVoices = originalVoices;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.tap(find.byTooltip('Read'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(tts.requests, hasLength(1));
+    expect(find.text(germanMissingVoiceTexts.title), findsNothing);
+  });
+
   testWidgets('an unavailable voice shows the localized voice dialog', (
     tester,
   ) async {

@@ -77,6 +77,33 @@ class _SpeechControlsState extends State<SpeechControls> {
       texts: locale.languageCode == 'de'
           ? germanMissingVoiceTexts
           : MissingVoiceTexts.forLocale(locale),
+      builder: (dialogContext, content) => AlertDialog(
+        scrollable: true,
+        title: Text(content.title),
+        content: Text('${content.message}\n\n${content.hint}'),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => Navigator.of(dialogContext)
+                .pop(MissingVoiceChoice.cancel),
+            child: Text(content.cancelLabel),
+          ),
+          if (content.relatedLabel != null)
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => Navigator.of(dialogContext)
+                  .pop(MissingVoiceChoice.useRelated),
+              child: Text(content.relatedLabel!),
+            ),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            autofocus: true,
+            onPressed: () => Navigator.of(dialogContext)
+                .pop(MissingVoiceChoice.install),
+            child: Text(content.installLabel),
+          ),
+        ],
+      ),
       // Replays would bypass TextToSpeechConfig's playback state.
       speakAgain: false,
     );

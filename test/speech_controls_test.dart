@@ -154,7 +154,7 @@ void main() {
   for (final focusTarget in ['fallback', 'stop', 'other fact']) {
     testWidgets('replacement preserves focus on $focusTarget', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           locale: const Locale('de'),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

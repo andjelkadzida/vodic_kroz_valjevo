@@ -155,10 +155,10 @@ void main() {
     testWidgets('replacement preserves focus on $focusTarget', (tester) async {
       await tester.pumpWidget(
         const MaterialApp(
-          locale: const Locale('de'),
+          locale: Locale('de'),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
+          home: Scaffold(
             body: Column(
               children: [
                 SpeechControls(text: 'First', readLabel: 'Read first'),

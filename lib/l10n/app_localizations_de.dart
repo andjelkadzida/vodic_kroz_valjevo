@@ -180,9 +180,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get closeDialog => 'Dialog schließen';
-
-  @override
   String get details => 'Details';
 
   @override
@@ -455,7 +452,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutAppDescription =>
-      'Erkunden Sie mühelos mit unserer Tour Guide App, Ihrem Taschenreiseexperten. Tauchen Sie ein in das Wesen jedes Ziels mit detaillierten Führern zu Sehenswürdigkeiten, Hotels, Restaurants, Parks und Sportanlagen. Navigieren Sie mit Leichtigkeit und hören Sie sich reiche Erzählungen über Ihre Umgebung an, die jede Reise zu einem immersiven Erlebnis machen. Unsere App ist für Barrierefreiheit konzipiert und gewährleistet ein nahtloses Erlebnis für alle Reisenden. Begeben Sie sich auf eine Entdeckungsreise und lassen Sie sich von uns zu den Wundern der Welt führen, alles aus der Handfläche.';
+      'Erkunden Sie mühelos mit VApp - Valjevo-Reiseführer, Ihrem Taschenreiseexperten. Tauchen Sie ein in das Wesen jedes Ziels mit detaillierten Führern zu Sehenswürdigkeiten, Hotels, Restaurants, Parks und Sportanlagen. Navigieren Sie mit Leichtigkeit und hören Sie sich reiche Erzählungen über Ihre Umgebung an, die jede Reise zu einem immersiven Erlebnis machen. Unsere App ist für Barrierefreiheit konzipiert und gewährleistet ein nahtloses Erlebnis für alle Reisenden. Begeben Sie sich auf eine Entdeckungsreise und lassen Sie sich von uns zu den Wundern der Welt führen, alles aus der Handfläche.';
 
   @override
   String get privacyPolicy => 'Datenschutzrichtlinie';
@@ -584,136 +581,5 @@ class AppLocalizationsDe extends AppLocalizations {
   String get termsOfUse => 'Nutzungsbedingungen';
 
   @override
-  String get infoByYou => 'Von Ihnen bereitgestellte Informationen';
-
-  @override
-  String get infoByYouContent =>
-      'Wenn Sie mit uns interagieren, indem Sie uns kontaktieren, Feedback geben oder Formulare ausfüllen, kann Vodič Kroz Valjevo zusätzliche Daten wie Ihren Standort, Internetverbindungsdetails und mehr sammeln.';
-
-  @override
-  String get autoCollectedData =>
-      'Automatisch von Vodič Kroz Valjevo gesammelte Informationen';
-
-  @override
-  String get autoCollectedDataContent =>
-      'Vodič Kroz Valjevo sammelt automatisch Daten wie Ihre Geräteinformationen, wenn Sie unsere Dienste oder Apps nutzen.';
-
-  @override
-  String get localStorage => 'Hinweis zum lokalen Speicher';
-
-  @override
-  String get localStorageContent =>
-      'Um unsere Dienste zu verbessern und Einblicke in Ihre Interaktionsmuster zu gewinnen, verwendet Vodič Kroz Valjevo Technologien für lokalen Speicher. Bitte beachten Sie, dass Ihre Einstellungen und Präferenzen direkt auf Ihrem Gerät gespeichert werden, da wir keine Cookies verwenden.';
-
-  @override
-  String get useOfInfo => 'Nutzung der Informationen';
-
-  @override
-  String get useOfInfoContent =>
-      'Vodič Kroz Valjevo kann Ihre Informationen nutzen, um unsere Dienste zu verbessern und bereitzustellen, Ihre Aktivitäten zu überwachen, mit Ihnen zu kommunizieren, Kundenunterstützung anzubieten und die Sicherheit unserer Bedingungen und Richtlinien zu gewährleisten.';
-
-  @override
-  String get thirdParty => 'Zugriff Dritter auf Ihre Informationen';
-
-  @override
-  String get thirdPartyContent =>
-      'Ihre Daten können aus verschiedenen Gründen, einschließlich, aber nicht beschränkt auf, Zusammenarbeit mit Dienstleistern und rechtliche Einhaltung, gemäß unseren Bedingungen und Richtlinien mit Dritten geteilt werden.';
-
-  @override
-  String get tearmsOfAnd =>
-      'Nutzungsbedingungen und Datenschutzrichtlinien Dritter';
-
-  @override
-  String get tearmsOfAndContent =>
-      'Sie erkennen an, dass Vodič Kroz Valjevo Dienste Dritter nutzt, die wir nicht verwalten oder sichern, und es liegt in Ihrer Verantwortung, deren Richtlinien zu überprüfen.';
-
-  @override
-  String get ongoingAmend => 'Laufende Änderungen';
-
-  @override
-  String get ongoingAmendContent =>
-      'Vodič Kroz Valjevo behält sich das Recht vor, diese Datenschutzrichtlinie zu ändern, wobei Änderungen sofort nach der Veröffentlichung in Kraft treten. Die fortgesetzte Nutzung unseres Dienstes nach einer Änderung impliziert Ihre Zustimmung zu den Änderungen.';
-
-  @override
-  String get contact => 'Kontakt';
-
-  @override
-  String get contactContent =>
-      'Bei Fragen oder Bedenken bezüglich dieser Datenschutzrichtlinie wenden Sie sich bitte per E-Mail an uns.';
-
-  @override
   String get mapCredits => 'Kartencredits';
-
-  @override
-  String get mapCreditsContent =>
-      'Wir erkennen die Beiträge von Projekten wie Open Street Map bei der Bereitstellung skalierbarer Kartendaten an.';
-
-  @override
-  String lastUpdated(Object date) {
-    return 'Zuletzt aktualisiert am $date';
-  }
-
-  @override
-  String get termsContent =>
-      'Willkommen bei Vodic Kroz Valjevo, einer mobilen Anwendung, die von Andjelka Dzida entwickelt und gepflegt wird („wir“, „uns“ oder „unser“). Durch das Herunterladen, Zugreifen oder Benutzen unserer mobilen Anwendung erklären Sie sich mit diesen Nutzungsbedingungen („Bedingungen“) einverstanden. Wenn Sie diesen Bedingungen nicht zustimmen, verwenden Sie bitte unsere Anwendung nicht.';
-
-  @override
-  String get acceptanceTerms => 'Akzeptanz der Bedingungen';
-
-  @override
-  String get acceptanceTermsContent =>
-      'Sie erklären sich damit einverstanden, dass Sie durch den Zugriff auf oder die Nutzung unserer App diesen Bedingungen und unserer Datenschutzrichtlinie zustimmen.';
-
-  @override
-  String get termsChanges => 'Änderungen der Nutzungsbedingungen';
-
-  @override
-  String get termsChangesContent =>
-      'Wir behalten uns das Recht vor, diese Bedingungen jederzeit zu ändern. Ihre fortgesetzte Nutzung der App nach Änderungen bedeutet Ihre Akzeptanz der neuen Bedingungen.';
-
-  @override
-  String get privacyContent =>
-      'Unsere Datenschutzrichtlinie beschreibt, wie wir die Informationen, die Sie uns bei der Nutzung unserer App zur Verfügung stellen, behandeln. Durch die Nutzung unserer App stimmen Sie der Erfassung und Verwendung von Informationen in Übereinstimmung mit unserer Datenschutzrichtlinie zu.';
-
-  @override
-  String get userConduct => 'Benutzerverhalten';
-
-  @override
-  String get userConductContent =>
-      'Sie erklären sich damit einverstanden, kein rechtswidriges Verhalten zu zeigen, das die Rechte anderer verletzt oder in anderer Weise anstößig ist.';
-
-  @override
-  String get intellectualProperty => 'Geistiges Eigentum';
-
-  @override
-  String get intellectualPropertyContent =>
-      'Die App und ihre ursprünglichen Inhalte, Funktionen und Funktionalitäten sind und bleiben das ausschließliche Eigentum von Andjelka Dzida und seinen Lizenzgebern.';
-
-  @override
-  String get userGen => 'Von Benutzern erzeugte Inhalte';
-
-  @override
-  String get userGenContent =>
-      'Sie können Inhalte über die App einreichen. Sie behalten alle Rechte an Ihren Inhalten, gewähren uns jedoch eine nicht-exklusive, gebührenfreie Lizenz, Ihre Inhalte in Verbindung mit der App zu verwenden, zu reproduzieren, zu ändern und anzuzeigen.';
-
-  @override
-  String get thirdPartServices => 'Links und Dienste Dritter';
-
-  @override
-  String get thirdPartServicesContent =>
-      'Unsere App kann Links zu Websites oder Diensten Dritter enthalten, die nicht uns gehören oder von uns kontrolliert werden. Wir sind nicht verantwortlich für den Inhalt, die Datenschutzrichtlinien oder die Praktiken von Websites oder Diensten Dritter.';
-
-  @override
-  String get appChanges => 'Änderungen an unserer App';
-
-  @override
-  String get appChangesContent =>
-      'Wir behalten uns das Recht vor, die App oder einen Dienst, mit dem sie verbunden ist, zeitweise oder dauerhaft zu ändern oder einzustellen, mit oder ohne Ankündigung und ohne Haftung Ihnen gegenüber.';
-
-  @override
-  String get contactUs => 'Kontaktieren Sie uns';
-
-  @override
-  String get contactUsContent =>
-      'Wenn Sie Fragen zu diesen Bedingungen haben, kontaktieren Sie uns bitte unter ';
 }

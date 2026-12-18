@@ -9,8 +9,6 @@ import 'package:vodic_kroz_valjevo/helper/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/navigation/custom_app_bar.dart';
-import 'package:vodic_kroz_valjevo/policies/privacy_policy.dart';
-import 'package:vodic_kroz_valjevo/policies/terms_of_use.dart';
 
 void main() {
   final authors = <Locale, String>{
@@ -78,38 +76,6 @@ void main() {
   ];
 
   for (final scenario in scenarios) {
-    for (final policy in ['privacy', 'terms']) {
-      testWidgets('$policy dialog fits ${scenario.name}', (tester) async {
-        _setViewport(tester, scenario);
-        await tester.pumpWidget(_app(
-          scenario,
-          Builder(builder: (context) {
-            return Scaffold(
-              body: Center(
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (policy == 'privacy') {
-                      showPrivacyPolicy(context);
-                    } else {
-                      showTermsOfUse(context);
-                    }
-                  },
-                  child: const Text('Open policy'),
-                ),
-              ),
-            );
-          }),
-        ));
-        await tester.tap(find.text('Open policy'));
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        final context = tester.element(find.byType(AlertDialog));
-        final close = find.text(AppLocalizations.of(context)!.close);
-        expect(close, findsOneWidget);
-        expect(close.hitTestable(), findsOneWidget);
-      });
-    }
-
     testWidgets('about dialog fits ${scenario.name}', (tester) async {
       _setViewport(tester, scenario);
       await tester.pumpWidget(_app(
@@ -150,6 +116,16 @@ void main() {
   testWidgets('about actions remain reachable in a narrow foldable pane',
       (tester) async {
     final semantics = tester.ensureSemantics();
+    const urlLauncher = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final openedUrls = <String>[];
+    messenger.setMockMethodCallHandler(urlLauncher, (call) async {
+      if (call.method != 'launch') return null;
+      openedUrls.add((call.arguments as Map)['url'] as String);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(urlLauncher, null));
     const scenario = _Scenario(
       'narrow pane',
       Size(460, 800),
@@ -183,20 +159,18 @@ void main() {
       findsOneWidget,
     );
 
-    final privacy = find.text(messages.privacyPolicy);
-    await tester.ensureVisible(privacy);
-    await tester.pump();
-    expect(privacy.hitTestable(), findsOneWidget);
-    await tester.tap(privacy);
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsOneWidget);
-    final closePolicy = find.descendant(
-      of: find.byType(AlertDialog),
-      matching: find.text(messages.close),
-    );
-    await tester.ensureVisible(closePolicy);
-    await tester.tap(closePolicy);
-    await tester.pumpAndSettle();
+    for (final label in [messages.privacyPolicy, messages.termsOfUse]) {
+      final link = find.text(label);
+      await tester.ensureVisible(link);
+      await tester.pump();
+      expect(link.hitTestable(), findsOneWidget);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+    }
+    expect(openedUrls, [
+      'https://andjelkadzida.github.io/vodic_kroz_valjevo/privacy',
+      'https://andjelkadzida.github.io/vodic_kroz_valjevo/',
+    ]);
 
     final licenses = find.text(material.viewLicensesButtonLabel);
     await tester.ensureVisible(licenses);

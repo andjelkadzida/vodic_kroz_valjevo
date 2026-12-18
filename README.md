@@ -1,6 +1,6 @@
-# Vodic kroz Valjevo
+# VApp - Vodic kroz Valjevo
 
-Android & iOS application "Vodič kroz Valjevo"
+Android & iOS application "VApp - Valjevo Tour Guide"
 
 ## Description
 

@@ -6,8 +6,7 @@ import '../helper/appearance_settings.dart';
 import '../helper/responsive_layout.dart';
 import '../helper/theme_controller.dart';
 import '../localization/supported_languages.dart';
-import '../policies/privacy_policy.dart';
-import '../policies/terms_of_use.dart';
+import '../policies/legal_links.dart';
 
 AppBar customAppBar(BuildContext context, String title, Color color,
     {VoidCallback? onRefresh}) {
@@ -115,8 +114,7 @@ AppBar customAppBar(BuildContext context, String title, Color color,
                               runSpacing: 4,
                               children: [
                                 TextButton(
-                                  onPressed: () =>
-                                      showPrivacyPolicy(dialogContext),
+                                  onPressed: openPrivacyPolicy,
                                   child: Text(
                                     messages.privacyPolicy,
                                     style: const TextStyle(
@@ -125,8 +123,7 @@ AppBar customAppBar(BuildContext context, String title, Color color,
                                   ),
                                 ),
                                 TextButton(
-                                  onPressed: () =>
-                                      showTermsOfUse(dialogContext),
+                                  onPressed: openTermsOfUse,
                                   child: Text(
                                     messages.termsOfUse,
                                     style: const TextStyle(

@@ -1,12 +1,14 @@
 name: CodeQL
 
-# Code scanning for the Flutter app. CodeQL covers its native host code and
-# the workflow files:
+# Code scanning for the Flutter app:
 #   actions       .github/workflows
 #   java-kotlin   android/ host code and the Kotlin/Java of Flutter plugins
-#   swift         ios/ host code (AppDelegate.swift) and the Swift of plugins
-# Dart is not supported by CodeQL; it is covered by `flutter analyze` in
-# dart.yml.
+# Not scanned:
+#   Dart          not supported by CodeQL; covered by `flutter analyze` in
+#                 dart.yml.
+#   Swift         ios/ holds only AppDelegate.swift. CodeQL cannot trace the
+#                 Swift compile when the Flutter tool starts Xcode, and GitHub
+#                 is ending traced Swift scans with Xcode 27 and Swift 6.4.
 
 on:
   push:
@@ -45,10 +47,6 @@ jobs:
           - language: java-kotlin
             build-mode: manual
             os: ubuntu-latest
-          # Swift needs a build on macOS.
-          - language: swift
-            build-mode: manual
-            os: macos-latest
 
     env:
       # Newest Kotlin version the CodeQL extractor supports. When the app uses
@@ -96,14 +94,6 @@ jobs:
             grep -Fq "$plugin \"$CODEQL_KOTLIN_VERSION\"" "$file"
           fi
 
-      # The Xcode project uses Swift Package Manager for plugins (no Podfile).
-      # Newer Flutter versions enable it by default and may drop the switch.
-      - name: Enable Swift Package Manager
-        if: matrix.language == 'swift'
-        run: |
-          flutter config --enable-swift-package-manager \
-            || echo "Swift Package Manager is already enabled by default."
-
       # Done before CodeQL init so dependency resolution is not traced.
       - name: Prepare Flutter project
         if: matrix.build-mode == 'manual'
@@ -128,11 +118,6 @@ jobs:
         if: matrix.language == 'java-kotlin'
         working-directory: android
         run: ./gradlew --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
-
-      # Builds the iOS app, as ios.yml does, so CodeQL sees the Swift compile.
-      - name: Build iOS (Swift)
-        if: matrix.language == 'swift'
-        run: flutter build ios --debug --no-codesign
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4

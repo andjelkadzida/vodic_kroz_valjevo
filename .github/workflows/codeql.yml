@@ -1,5 +1,13 @@
 name: CodeQL
 
+# Code scanning for the Flutter app. CodeQL covers its native host code and
+# the workflow files:
+#   actions       .github/workflows
+#   java-kotlin   android/ host code and the Kotlin/Java of Flutter plugins
+#   swift         ios/ host code (AppDelegate.swift) and the Swift of plugins
+# Dart is not supported by CodeQL; it is covered by `flutter analyze` in
+# dart.yml.
+
 on:
   push:
     branches: [ "master" ]
@@ -19,7 +27,7 @@ permissions:
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     permissions:
       security-events: write # upload results to code scanning
@@ -30,15 +38,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Workflow files in .github/workflows
           - language: actions
             build-mode: none
-          # Android host code and the Kotlin/Java of the Flutter plugins.
+            os: ubuntu-latest
           # Kotlin cannot be analyzed without a build.
           - language: java-kotlin
             build-mode: manual
-          # Dart is not supported by CodeQL; it is covered by `flutter analyze`
-          # in dart.yml.
+            os: ubuntu-latest
+          # Swift needs a build on macOS.
+          - language: swift
+            build-mode: manual
+            os: macos-latest
+
+    env:
+      # Newest Kotlin version the CodeQL extractor supports. When the app uses
+      # a newer one, the analysis builds with this version instead; normal
+      # builds are unaffected. Raise it as CodeQL adds support.
+      CODEQL_KOTLIN_VERSION: "2.4.20"
 
     steps:
       - name: Checkout
@@ -50,30 +66,55 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+          cache: gradle
 
       - name: Set up Flutter
-        if: matrix.language == 'java-kotlin'
+        if: matrix.build-mode == 'manual'
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
 
-      # CodeQL does not yet support Kotlin 2.5.0. Keep normal builds on 2.5.0
-      # and remove this override once the extractor supports it.
+      # Compares versions instead of matching one exact version, so a Kotlin
+      # update from Dependabot does not break the analysis.
       - name: Use a CodeQL-supported Kotlin version
         if: matrix.language == 'java-kotlin'
         run: |
-          grep -Fxq '    id "org.jetbrains.kotlin.android" version "2.5.0" apply false' android/settings.gradle
-          sed -i 's/id "org.jetbrains.kotlin.android" version "2.5.0"/id "org.jetbrains.kotlin.android" version "2.4.20"/' android/settings.gradle
+          file=android/settings.gradle
+          plugin='id "org.jetbrains.kotlin.android" version'
+          current=$(sed -n "s/.*$plugin \"\([^\"]*\)\".*/\1/p" "$file")
+          if [ -z "$current" ]; then
+            echo "::error::Kotlin plugin version not found in $file."
+            exit 1
+          fi
+          newest=$(printf '%s\n%s\n' "$current" "$CODEQL_KOTLIN_VERSION" | sort -V | tail -n 1)
+          if [ "$current" = "$CODEQL_KOTLIN_VERSION" ] || [ "$newest" = "$CODEQL_KOTLIN_VERSION" ]; then
+            echo "Kotlin $current is supported by CodeQL."
+          else
+            echo "::notice::Kotlin $current is newer than CodeQL supports; analyzing with $CODEQL_KOTLIN_VERSION."
+            sed -i "s/$plugin \"$current\"/$plugin \"$CODEQL_KOTLIN_VERSION\"/" "$file"
+            grep -Fq "$plugin \"$CODEQL_KOTLIN_VERSION\"" "$file"
+          fi
+
+      # The Xcode project uses Swift Package Manager for plugins (no Podfile).
+      # Newer Flutter versions enable it by default and may drop the switch.
+      - name: Enable Swift Package Manager
+        if: matrix.language == 'swift'
+        run: |
+          flutter config --enable-swift-package-manager \
+            || echo "Swift Package Manager is already enabled by default."
 
       # Done before CodeQL init so dependency resolution is not traced.
-      - name: Prepare Android project
-        if: matrix.language == 'java-kotlin'
+      - name: Prepare Flutter project
+        if: matrix.build-mode == 'manual'
         run: |
           touch .env   # git-ignored asset declared in pubspec.yaml
           flutter pub get
-          # Generates android/local.properties and the Gradle wrapper
-          flutter build apk --debug --config-only
+
+      # Generates android/local.properties and the Gradle wrapper.
+      - name: Prepare Android project
+        if: matrix.language == 'java-kotlin'
+        run: flutter build apk --debug --config-only
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
@@ -84,9 +125,14 @@ jobs:
 
       # Only the Kotlin/Java compile is needed; the Dart build is skipped.
       - name: Build Android (Kotlin/Java)
-        if: matrix.build-mode == 'manual'
+        if: matrix.language == 'java-kotlin'
         working-directory: android
         run: ./gradlew --no-daemon :app:compileDebugKotlin :app:compileDebugJavaWithJavac
+
+      # Builds the iOS app, as ios.yml does, so CodeQL sees the Swift compile.
+      - name: Build iOS (Swift)
+        if: matrix.language == 'swift'
+        run: flutter build ios --debug --no-codesign
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v4

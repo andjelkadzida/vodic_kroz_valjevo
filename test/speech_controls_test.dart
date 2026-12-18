@@ -101,6 +101,56 @@ void main() {
     expect(tester.widget<IconButton>(primary).focusNode!.hasFocus, isTrue);
   });
 
+  testWidgets('other controls can stop speech before it starts', (tester) async {
+    tts.autoStart = false;
+    var showFirst = true;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                if (showFirst)
+                  const SpeechControls(
+                    key: ValueKey('first'),
+                    text: 'First',
+                    readLabel: 'Read first',
+                  ),
+                const SpeechControls(
+                  key: ValueKey('second'),
+                  text: 'Second',
+                  readLabel: 'Read second',
+                ),
+                TextButton(
+                  onPressed: () => setState(() => showFirst = false),
+                  child: const Text('Hide first'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final context = tester.element(find.byType(SpeechControls).first);
+    final messages = AppLocalizations.of(context)!;
+    await tester.tap(find.byTooltip('Read first'));
+    await tester.pump();
+    expect(find.byTooltip(messages.stopReading), findsNWidgets(2));
+    expect(find.byTooltip(messages.pauseReading), findsOneWidget);
+    expect(find.byTooltip('Read second'), findsOneWidget);
+
+    await tester.tap(find.text('Hide first'));
+    await tester.pump();
+    expect(find.byTooltip(messages.stopReading), findsOneWidget);
+    await tester.tap(find.byTooltip(messages.stopReading));
+    await tester.pump();
+    expect(find.byTooltip(messages.stopReading), findsNothing);
+    expect(tts.calls.map((call) => call.method), contains('stop'));
+  });
+
   testWidgets('Pause can hold speech before it starts and retains focus', (
     tester,
   ) async {

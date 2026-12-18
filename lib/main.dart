@@ -1,3 +1,4 @@
+import 'package:fluent_tts/fluent_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,7 +13,6 @@ import 'localization/locale_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/home_page.dart';
 import 'text_to_speech/speech_language_scope.dart';
-import 'text_to_speech/text_to_speech_config.dart';
 
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates =
     <LocalizationsDelegate<dynamic>>[
@@ -36,7 +36,14 @@ Future<bool> initializeApplication() async {
   final back4App = await loadBack4AppConfig();
 
   await Future.wait([
-    TextToSpeechConfig.instance.initialize(),
+    FluentTts().configureAudio(
+      otherAudio: OtherAudio.mix,
+      iosSession: const IosAudioSession(
+        category: IosAudioCategory.playback,
+        options: {IosAudioOption.mixWithOthers},
+        mode: IosAudioMode.voicePrompt,
+      ),
+    ),
     Parse().initialize(
       back4App.applicationId,
       back4App.serverUrl.toString(),

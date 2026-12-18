@@ -15,7 +15,6 @@ import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/pages/about_city.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
-import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/fake_tts_platform.dart';
@@ -50,7 +49,6 @@ void main() {
   });
 
   setUp(() async {
-    TextToSpeechConfig.resetForTesting();
     FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
     TourDataService.instance.refresh(TourCollection.aboutCity);
@@ -63,7 +61,7 @@ void main() {
       return ['none'];
     });
     messenger.setMockMethodCallHandler(events, (_) async => null);
-    await TextToSpeechConfig.instance.stop();
+    await FluentTts().stop();
     calls.clear();
   });
 

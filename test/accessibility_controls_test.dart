@@ -20,7 +20,6 @@ import 'package:vodic_kroz_valjevo/pages/shared/tour_photo_gallery.dart';
 import 'package:vodic_kroz_valjevo/pages/sights/sight_details_page.dart';
 import 'package:vodic_kroz_valjevo/pages/sport_and_recreation.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
-import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/fake_tts_platform.dart';
@@ -54,7 +53,6 @@ void main() {
   });
 
   setUp(() async {
-    TextToSpeechConfig.resetForTesting();
     FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
     for (final collection in TourCollection.values) {
@@ -64,11 +62,11 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, (_) async => ['none']);
     messenger.setMockMethodCallHandler(events, (_) async => null);
-    await TextToSpeechConfig.instance.stop();
+    await FluentTts().stop();
   });
 
   tearDown(() async {
-    await TextToSpeechConfig.instance.stop();
+    await FluentTts().stop();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, null);

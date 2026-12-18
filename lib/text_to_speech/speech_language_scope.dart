@@ -4,10 +4,8 @@ import 'package:fluent_tts/fluent_tts.dart';
 import 'package:fluent_tts/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'text_to_speech_config.dart';
-
-/// Keeps the speech language in sync with the app's locale and stops speech
-/// when the locale changes, since the text being read is no longer shown.
+/// Speaks in the app's language: fluent_tts follows the locale, and cancels
+/// speech in a language the app has left, since that text is no longer shown.
 class SpeechLanguageScope extends StatefulWidget {
   const SpeechLanguageScope({super.key, required this.child});
 
@@ -19,8 +17,6 @@ class SpeechLanguageScope extends StatefulWidget {
 
 class _SpeechLanguageScopeState extends State<SpeechLanguageScope>
     with WidgetsBindingObserver {
-  Locale? _locale;
-
   @override
   void initState() {
     super.initState();
@@ -49,25 +45,10 @@ class _SpeechLanguageScopeState extends State<SpeechLanguageScope>
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final locale = Localizations.localeOf(context);
-    final speech = TextToSpeechConfig.instance;
-    if (_locale != null && _locale != locale && speech.isActive) {
-      unawaited(
-        speech.stop().catchError((Object error) {
-          debugPrint('Text-to-speech failed to stop: $error');
-        }),
-      );
-    }
-    _locale = locale;
-  }
-
-  @override
   Widget build(BuildContext context) {
     return FluentTtsScope(
       // Script tags such as sr-Latn may not match a native voice.
-      language: _locale!.languageCode,
+      language: Localizations.localeOf(context).languageCode,
       // SpeechControls shows the missing-voice dialog on every failure.
       promptForMissingVoice: false,
       child: widget.child,

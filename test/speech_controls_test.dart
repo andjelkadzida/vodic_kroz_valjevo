@@ -9,7 +9,6 @@ import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/text_to_speech/missing_voice_texts_de.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
-import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
 import 'support/fake_tts_platform.dart';
 
@@ -22,7 +21,6 @@ void main() {
   });
 
   setUp(() async {
-    TextToSpeechConfig.resetForTesting();
     FluentTts.resetForTesting();
     tts.autoStart = true;
     tts.failSpeak = false;
@@ -33,7 +31,7 @@ void main() {
     tts.stopCompleter = null;
     tts.pauseCompleter = null;
     tts.resumeCompleter = null;
-    await TextToSpeechConfig.instance.stop();
+    await FluentTts().stop();
     FluentTts().language = 'de';
     tts.calls.clear();
     tts.requests.clear();
@@ -151,66 +149,50 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  for (final focusTarget in ['fallback', 'stop', 'other fact']) {
-    testWidgets('replacement preserves focus on $focusTarget', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: Column(
-              children: [
-                SpeechControls(text: 'First', readLabel: 'Read first'),
-                SpeechControls(text: 'Second', readLabel: 'Read second'),
-              ],
-            ),
+  testWidgets('reading another text replaces the current one and keeps focus', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Column(
+            children: [
+              SpeechControls(text: 'First', readLabel: 'Read first'),
+              SpeechControls(text: 'Second', readLabel: 'Read second'),
+            ],
           ),
         ),
-      );
-      await tester.tap(find.byTooltip('Read first'));
-      await tester.pump(const Duration(milliseconds: 350));
-      final second = find.byType(SpeechControls).last;
-      final primary = find.descendant(
-        of: second,
-        matching: find.byType(IconButton),
-      ).first;
-      final primaryFocus = tester.widget<IconButton>(primary).focusNode!;
-      primaryFocus.requestFocus();
-      await tester.pump();
-      tts.stopCompleter = Completer<void>();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      expect(tester.widget<IconButton>(primary).onPressed, isNull);
+      ),
+    );
+    final context = tester.element(find.byType(SpeechControls).first);
+    final messages = AppLocalizations.of(context)!;
+    await tester.tap(find.byTooltip('Read first'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byTooltip(messages.stopReading), findsNWidgets(2));
 
-      FocusNode? target;
-      if (focusTarget == 'stop') {
-        final stopIcon = find.descendant(
-          of: second,
-          matching: find.byIcon(Icons.stop),
-        );
-        target = Focus.of(tester.element(stopIcon));
-      } else if (focusTarget == 'other fact') {
-        final firstPrimary = find.descendant(
-          of: find.byType(SpeechControls).first,
-          matching: find.byType(IconButton),
-        ).first;
-        target = tester.widget<IconButton>(firstPrimary).focusNode!;
-      }
-      if (target != null) {
-        target.requestFocus();
-        await tester.pump();
-        expect(target.hasPrimaryFocus, isTrue);
-      }
-
-      tts.stopCompleter!.complete();
-      await tester.pumpAndSettle();
-      expect(
-        (target ?? primaryFocus).hasPrimaryFocus,
-        isTrue,
-      );
-    });
-  }
+    final primary = find.descendant(
+      of: find.byType(SpeechControls).last,
+      matching: find.byType(IconButton),
+    ).first;
+    final primaryFocus = tester.widget<IconButton>(primary).focusNode!;
+    primaryFocus.requestFocus();
+    await tester.pump();
+    // The engine has not confirmed the stop of the first text yet.
+    tts.stopCompleter = Completer<void>();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(tts.requests.last.text, 'Second');
+    expect(find.byTooltip('Read first'), findsOneWidget);
+    expect(find.byTooltip('Read second'), findsNothing);
+    expect(find.byTooltip(messages.pauseReading), findsOneWidget);
+    expect(tester.widget<IconButton>(primary).onPressed, isNotNull);
+    expect(primaryFocus.hasPrimaryFocus, isTrue);
+    tts.stopCompleter!.complete();
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('native failures are reported in the selected language', (
     tester,
@@ -244,7 +226,9 @@ void main() {
     expect(find.byTooltip(messages.pauseReading), findsOneWidget);
   });
 
-  testWidgets('changing the app language stops speech', (tester) async {
+  testWidgets('changing the app language stops speech, its script does not', (
+    tester,
+  ) async {
     Widget app(Locale locale) => MaterialApp(
           locale: locale,
           localizationsDelegates: appLocalizationsDelegates,
@@ -254,20 +238,26 @@ void main() {
             body: SpeechControls(text: 'Example', readLabel: 'Read'),
           ),
         );
-    final speech = TextToSpeechConfig.instance;
-    await tester.pumpWidget(app(const Locale('en')));
+    Locale serbian(String script) =>
+        Locale.fromSubtags(languageCode: 'sr', scriptCode: script);
+    final speech = FluentTts();
+    await tester.pumpWidget(app(serbian('Latn')));
     await tester.tap(find.byTooltip('Read'));
     await tester.pump(const Duration(milliseconds: 350));
-    expect(speech.isPlaying, isTrue);
+    expect(speech.isBusy, isTrue);
 
-    await tester.pumpWidget(app(const Locale('en')));
-    expect(speech.isPlaying, isTrue);
+    await tester.pumpWidget(app(serbian('Cyrl')));
+    await tester.pump();
+    expect(speech.isBusy, isTrue);
+    expect(find.byIcon(Icons.stop), findsOneWidget);
 
     await tester.pumpWidget(app(const Locale('de')));
     await tester.pump();
-    expect(speech.isActive, isFalse);
+    expect(speech.isBusy, isFalse);
+    expect(find.byTooltip('Read'), findsOneWidget);
+    expect(find.byIcon(Icons.stop), findsNothing);
     expect(tts.calls.map((call) => call.method), contains('stop'));
-    expect(FluentTts().language, 'de');
+    expect(speech.language, 'de');
   });
 
   testWidgets('resuming refreshes installed voices before reading again', (

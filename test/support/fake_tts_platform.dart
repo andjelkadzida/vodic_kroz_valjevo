@@ -14,11 +14,9 @@ class FakeTtsPlatform extends TtsPlatform {
   bool resumeResult = true;
   bool emitPauseEvent = true;
   bool emitResumeEvent = true;
-  Completer<void>? configureCompleter;
   Completer<void>? stopCompleter;
   Completer<bool>? pauseCompleter;
   Completer<bool>? resumeCompleter;
-  AudioConfig? audioConfig;
   List<Voice> installedVoices = const [
     Voice(id: 'en', name: 'English', locale: 'en'),
     Voice(id: 'de', name: 'German', locale: 'de'),
@@ -79,10 +77,7 @@ class FakeTtsPlatform extends TtsPlatform {
   Future<List<Voice>> voices({bool refresh = false}) async => installedVoices;
 
   @override
-  Future<void> configureAudio(AudioConfig config) async {
-    audioConfig = config;
-    if (configureCompleter != null) await configureCompleter!.future;
-  }
+  Future<void> configureAudio(AudioConfig config) async {}
 
   @override
   Future<double?> outputVolume() async => 1;

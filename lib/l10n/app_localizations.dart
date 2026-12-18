@@ -995,6 +995,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map Credits'**
   String get mapCredits;
+
+  /// No description provided for @legalPageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The page could not be opened in a web browser. Copy the link to open it another way.'**
+  String get legalPageUnavailable;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
 }
 
 class _AppLocalizationsDelegate

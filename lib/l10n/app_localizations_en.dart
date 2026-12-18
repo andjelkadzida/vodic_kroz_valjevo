@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Valjevo tour guide';
+  String get appTitle => 'VApp - Valjevo tour guide';
 
   @override
   String get homePage => 'Home';
@@ -544,4 +544,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mapCredits => 'Map Credits';
+
+  @override
+  String get legalPageUnavailable =>
+      'The page could not be opened in a web browser. Copy the link to open it another way.';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
 }

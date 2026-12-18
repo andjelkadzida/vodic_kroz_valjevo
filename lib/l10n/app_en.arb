@@ -1,5 +1,5 @@
 {
-    "appTitle": "Valjevo tour guide",
+    "appTitle": "VApp - Valjevo tour guide",
     "homePage": "Home",
     "aboutCity": "About the city",
     "sights": "Sights",
@@ -199,5 +199,8 @@
 
 
     "termsOfUse": "Terms of Use",
-    "mapCredits": "Map Credits"
+    "mapCredits": "Map Credits",
+    "legalPageUnavailable": "The page could not be opened in a web browser. Copy the link to open it another way.",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied"
 }

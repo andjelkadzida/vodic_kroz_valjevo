@@ -4,7 +4,7 @@
     "themeLight": "Hell",
     "themeDark": "Dunkel",
     "appearanceSaveFailed": "Das Thema konnte nicht gespeichert werden. Bitte erneut versuchen.",
-    "appTitle": "Valjevo Reiseleiter",
+    "appTitle": "VApp - Valjevo Reiseleiter",
     "homePage": "Startseite",
     "aboutCity": "Über Stadt",
     "sights": "Sehenswürdigkeiten",
@@ -151,5 +151,8 @@
 
 
     "termsOfUse": "Nutzungsbedingungen",
-    "mapCredits": "Kartencredits"
+    "mapCredits": "Kartencredits",
+    "legalPageUnavailable": "Die Seite konnte nicht in einem Webbrowser geöffnet werden. Kopieren Sie den Link, um sie auf andere Weise zu öffnen.",
+    "copyLink": "Link kopieren",
+    "linkCopied": "Link kopiert"
 }

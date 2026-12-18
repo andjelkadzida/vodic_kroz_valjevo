@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helper/appearance_settings.dart';
@@ -114,7 +115,8 @@ AppBar customAppBar(BuildContext context, String title, Color color,
                               runSpacing: 4,
                               children: [
                                 TextButton(
-                                  onPressed: openPrivacyPolicy,
+                                  onPressed: () => _openLegal(
+                                      dialogContext, privacyPolicyUrl),
                                   child: Text(
                                     messages.privacyPolicy,
                                     style: const TextStyle(
@@ -123,7 +125,8 @@ AppBar customAppBar(BuildContext context, String title, Color color,
                                   ),
                                 ),
                                 TextButton(
-                                  onPressed: openTermsOfUse,
+                                  onPressed: () => _openLegal(
+                                      dialogContext, termsOfUseUrl),
                                   child: Text(
                                     messages.termsOfUse,
                                     style: const TextStyle(
@@ -230,4 +233,91 @@ AppBar customAppBar(BuildContext context, String title, Color color,
     iconTheme: iconTheme,
     elevation: (screenSize.width / 150).clamp(0.0, 6.0),
   );
+}
+
+/// Opens a legal page. When no browser opens it, explains why in a dialog
+/// that also lets the user copy the link to open it elsewhere.
+Future<void> _openLegal(BuildContext context, String url) async {
+  var opened = false;
+  try {
+    opened = await openLegalPage(url);
+  } catch (error) {
+    debugPrint('Could not open legal page $url: $error');
+  }
+  if (opened || !context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    animationStyle: MediaQuery.disableAnimationsOf(context)
+        ? AnimationStyle.noAnimation
+        : null,
+    builder: (_) => _LegalPageUnavailableDialog(url: url),
+  );
+}
+
+class _LegalPageUnavailableDialog extends StatefulWidget {
+  const _LegalPageUnavailableDialog({required this.url});
+
+  final String url;
+
+  @override
+  State<_LegalPageUnavailableDialog> createState() =>
+      _LegalPageUnavailableDialogState();
+}
+
+class _LegalPageUnavailableDialogState
+    extends State<_LegalPageUnavailableDialog> {
+  bool _copied = false;
+
+  Future<void> _copyLink() async {
+    try {
+      await Clipboard.setData(ClipboardData(text: widget.url));
+    } catch (error) {
+      debugPrint('Could not copy legal page link: $error');
+      return;
+    }
+    if (mounted) setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final messages = localization(context);
+    final buttonStyle =
+        TextButton.styleFrom(minimumSize: const Size(48, 48));
+    return AlertDialog(
+      scrollable: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(messages.legalPageUnavailable),
+          const SizedBox(height: 8),
+          SelectableText(widget.url),
+          // A live region, so screen readers announce the confirmation.
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: _copied
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(messages.linkCopied),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          style: buttonStyle,
+          onPressed: _copyLink,
+          child: Text(messages.copyLink),
+        ),
+        TextButton(
+          style: buttonStyle,
+          autofocus: true,
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(messages.ok),
+        ),
+      ],
+    );
+  }
 }

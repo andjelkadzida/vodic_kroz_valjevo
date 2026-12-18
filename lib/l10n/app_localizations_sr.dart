@@ -10,7 +10,7 @@ class AppLocalizationsSr extends AppLocalizations {
   AppLocalizationsSr([String locale = 'sr']) : super(locale);
 
   @override
-  String get appTitle => 'Vodič kroz Valjevo';
+  String get appTitle => 'VApp - Vodič kroz Valjevo';
 
   @override
   String get homePage => 'Početna';
@@ -550,6 +550,16 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get mapCredits => 'Zasluge za mape';
+
+  @override
+  String get legalPageUnavailable =>
+      'Stranica nije mogla da se otvori u veb pregledaču. Kopirajte link da biste je otvorili na drugi način.';
+
+  @override
+  String get copyLink => 'Kopiraj link';
+
+  @override
+  String get linkCopied => 'Link je kopiran';
 }
 
 /// The translations for Serbian, using the Cyrillic script (`sr_Cyrl`).
@@ -557,7 +567,7 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   AppLocalizationsSrCyrl() : super('sr_Cyrl');
 
   @override
-  String get appTitle => 'Водич кроз Ваљево';
+  String get appTitle => 'VApp - Водич кроз Ваљево';
 
   @override
   String get homePage => 'Почетна';
@@ -1096,6 +1106,16 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get mapCredits => 'Заслуге за мапе';
+
+  @override
+  String get legalPageUnavailable =>
+      'Страница није могла да се отвори у веб прегледачу. Копирајте линк да бисте је отворили на други начин.';
+
+  @override
+  String get copyLink => 'Копирај линк';
+
+  @override
+  String get linkCopied => 'Линк је копиран';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
@@ -1103,7 +1123,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   AppLocalizationsSrLatn() : super('sr_Latn');
 
   @override
-  String get appTitle => 'Vodič kroz Valjevo';
+  String get appTitle => 'VApp - Vdič kroz Valjevo';
 
   @override
   String get homePage => 'Početna';
@@ -1642,4 +1662,14 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get mapCredits => 'Zasluge za mape';
+
+  @override
+  String get legalPageUnavailable =>
+      'Stranica nije mogla da se otvori u veb pregledaču. Kopirajte link da biste je otvorili na drugi način.';
+
+  @override
+  String get copyLink => 'Kopiraj link';
+
+  @override
+  String get linkCopied => 'Link je kopiran';
 }

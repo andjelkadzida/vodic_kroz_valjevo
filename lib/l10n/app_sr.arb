@@ -4,7 +4,7 @@
     "themeLight": "Светло",
     "themeDark": "Тамно",
     "appearanceSaveFailed": "Није могуће сачувати тему. Покушајте поново.",
-    "appTitle": "Vodič kroz Valjevo",
+    "appTitle": "VApp - Vodič kroz Valjevo",
     "homePage": "Početna",
     "aboutCity": "O gradu",
     "sights": "Znamenitosti",
@@ -150,5 +150,8 @@
 
 
     "termsOfUse": "Uslovi korišćenja",
-    "mapCredits": "Zasluge za mape"
+    "mapCredits": "Zasluge za mape",
+    "legalPageUnavailable": "Stranica nije mogla da se otvori u veb pregledaču. Kopirajte link da biste je otvorili na drugi način.",
+    "copyLink": "Kopiraj link",
+    "linkCopied": "Link je kopiran"
 }

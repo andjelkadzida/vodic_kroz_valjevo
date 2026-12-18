@@ -10,7 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'Valjevo Reiseleiter';
+  String get appTitle => 'VApp - Valjevo Reiseleiter';
 
   @override
   String get homePage => 'Startseite';
@@ -553,4 +553,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mapCredits => 'Kartencredits';
+
+  @override
+  String get legalPageUnavailable =>
+      'Die Seite konnte nicht in einem Webbrowser geöffnet werden. Kopieren Sie den Link, um sie auf andere Weise zu öffnen.';
+
+  @override
+  String get copyLink => 'Link kopieren';
+
+  @override
+  String get linkCopied => 'Link kopiert';
 }

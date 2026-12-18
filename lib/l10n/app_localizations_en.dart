@@ -22,11 +22,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sights => 'Sights';
 
   @override
-  String sightName(Object name) {
-    return 'Name of the sight: $name';
-  }
-
-  @override
   String get sportRecreation => 'Sport & recreation';
 
   @override
@@ -49,9 +44,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get german => 'German';
-
-  @override
-  String get museum => 'Museum';
 
   @override
   String get languageMenu => 'Language menu';
@@ -180,13 +172,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hotelImage => 'Hotel image';
 
   @override
-  String get hotelName => 'Hotel name: ';
-
-  @override
   String get restaurants => 'Restaurants';
-
-  @override
-  String get restaurantName => 'Restaurant name: ';
 
   @override
   String get restaurantImage => 'Restaurant image';
@@ -350,12 +336,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get operatingSystem => 'Operating System';
 
   @override
-  String get selectOS => 'Please select an operating system';
-
-  @override
-  String get selectOSLabel => 'Press to select the operating system.';
-
-  @override
   String get deviceModel => 'Device Model';
 
   @override
@@ -393,9 +373,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bugDescriptionLabel => 'Bug description input field';
 
   @override
-  String get osLabel => 'Operating system dropdown';
-
-  @override
   String get fileUploadLabel => 'File upload button';
 
   @override
@@ -416,9 +393,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoSource => 'Source of the photos';
-
-  @override
-  String get copyrightOfImages => 'Copyright of the photos';
 
   @override
   String get noInternetConnection => 'No Internet Connection!';
@@ -555,9 +529,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saintName => 'Trojice (Duhovi)';
-
-  @override
-  String get indicator => 'Indicator';
 
   @override
   String get cityFactsTitle => 'Key facts about Valjevo';

@@ -126,12 +126,6 @@ abstract class AppLocalizations {
   /// **'Sights'**
   String get sights;
 
-  /// No description provided for @sightName.
-  ///
-  /// In en, this message translates to:
-  /// **'Name of the sight: {name}'**
-  String sightName(Object name);
-
   /// No description provided for @sportRecreation.
   ///
   /// In en, this message translates to:
@@ -179,12 +173,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'German'**
   String get german;
-
-  /// No description provided for @museum.
-  ///
-  /// In en, this message translates to:
-  /// **'Museum'**
-  String get museum;
 
   /// No description provided for @languageMenu.
   ///
@@ -402,23 +390,11 @@ abstract class AppLocalizations {
   /// **'Hotel image'**
   String get hotelImage;
 
-  /// No description provided for @hotelName.
-  ///
-  /// In en, this message translates to:
-  /// **'Hotel name: '**
-  String get hotelName;
-
   /// No description provided for @restaurants.
   ///
   /// In en, this message translates to:
   /// **'Restaurants'**
   String get restaurants;
-
-  /// No description provided for @restaurantName.
-  ///
-  /// In en, this message translates to:
-  /// **'Restaurant name: '**
-  String get restaurantName;
 
   /// No description provided for @restaurantImage.
   ///
@@ -720,18 +696,6 @@ abstract class AppLocalizations {
   /// **'Operating System'**
   String get operatingSystem;
 
-  /// No description provided for @selectOS.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select an operating system'**
-  String get selectOS;
-
-  /// No description provided for @selectOSLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Press to select the operating system.'**
-  String get selectOSLabel;
-
   /// No description provided for @deviceModel.
   ///
   /// In en, this message translates to:
@@ -804,12 +768,6 @@ abstract class AppLocalizations {
   /// **'Bug description input field'**
   String get bugDescriptionLabel;
 
-  /// No description provided for @osLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Operating system dropdown'**
-  String get osLabel;
-
   /// No description provided for @fileUploadLabel.
   ///
   /// In en, this message translates to:
@@ -845,12 +803,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source of the photos'**
   String get photoSource;
-
-  /// No description provided for @copyrightOfImages.
-  ///
-  /// In en, this message translates to:
-  /// **'Copyright of the photos'**
-  String get copyrightOfImages;
 
   /// No description provided for @noInternetConnection.
   ///
@@ -1013,12 +965,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Trojice (Duhovi)'**
   String get saintName;
-
-  /// No description provided for @indicator.
-  ///
-  /// In en, this message translates to:
-  /// **'Indicator'**
-  String get indicator;
 
   /// No description provided for @cityFactsTitle.
   ///

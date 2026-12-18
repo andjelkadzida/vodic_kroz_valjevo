@@ -22,11 +22,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get sights => 'Znamenitosti';
 
   @override
-  String sightName(Object name) {
-    return 'Naziv znamenitost: $name';
-  }
-
-  @override
   String get sportRecreation => 'Sport i rekreacija';
 
   @override
@@ -49,9 +44,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get german => 'Nemački';
-
-  @override
-  String get museum => 'Muzej';
 
   @override
   String get languageMenu => 'Meni za izbor jezika';
@@ -185,13 +177,7 @@ class AppLocalizationsSr extends AppLocalizations {
   String get hotelImage => 'Slika hotela';
 
   @override
-  String get hotelName => 'Naziv hotela: ';
-
-  @override
   String get restaurants => 'Restorani';
-
-  @override
-  String get restaurantName => 'Naziv restorana: ';
 
   @override
   String get restaurantImage => 'Slika restorana';
@@ -355,12 +341,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get operatingSystem => 'Operativni sistem';
 
   @override
-  String get selectOS => 'Molimo vas da odaberete operativni sistem';
-
-  @override
-  String get selectOSLabel => 'Pritisnite da izaberete operativni sistem.';
-
-  @override
   String get deviceModel => 'Model uređaja';
 
   @override
@@ -398,9 +378,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get bugDescriptionLabel => 'Polje za unos opisa greške';
 
   @override
-  String get osLabel => 'Padajući meni za operativni sistem';
-
-  @override
   String get fileUploadLabel => 'Dugme za otpremanje datoteke';
 
   @override
@@ -421,9 +398,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get photoSource => 'Izvor fotografija';
-
-  @override
-  String get copyrightOfImages => 'Autorsko pravo na fotografije';
 
   @override
   String get noInternetConnection => 'Nema internet konekcije!';
@@ -563,9 +537,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get saintName => 'Trojice (Duhovi)';
 
   @override
-  String get indicator => 'Indikator';
-
-  @override
   String get cityFactsTitle => 'Osnovni podaci o Valjevu';
 
   @override
@@ -598,11 +569,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get sights => 'Знаменитости';
 
   @override
-  String sightName(Object name) {
-    return 'Назив знаменитости: $name';
-  }
-
-  @override
   String get sportRecreation => 'Спорт и рекреација';
 
   @override
@@ -625,9 +591,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get german => 'Немачки';
-
-  @override
-  String get museum => 'Музеј';
 
   @override
   String get languageMenu => 'Мени за избор језика';
@@ -761,13 +724,7 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get hotelImage => 'Слика хотела';
 
   @override
-  String get hotelName => 'Назив хотела: ';
-
-  @override
   String get restaurants => 'Ресторани';
-
-  @override
-  String get restaurantName => 'Назив ресторана: ';
 
   @override
   String get restaurantImage => 'Слика ресторана';
@@ -931,12 +888,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get operatingSystem => 'Оперативни систем';
 
   @override
-  String get selectOS => 'Молимо вас да одаберете оперативни систем';
-
-  @override
-  String get selectOSLabel => 'Притисните да изаберете оперативни систем.';
-
-  @override
   String get deviceModel => 'Модел уређаја';
 
   @override
@@ -974,9 +925,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get bugDescriptionLabel => 'Поље за унос описа грешке';
 
   @override
-  String get osLabel => 'Падајући мени за оперативни систем';
-
-  @override
   String get fileUploadLabel => 'Дугме за отпремање датотеке';
 
   @override
@@ -997,9 +945,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get photoSource => 'Извор фотографија';
-
-  @override
-  String get copyrightOfImages => 'Ауторско право на фотографије';
 
   @override
   String get noInternetConnection => 'Нема интернет конекције!';
@@ -1138,9 +1083,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get saintName => 'Тројице (Духови)';
 
   @override
-  String get indicator => 'Индикатор';
-
-  @override
   String get cityFactsTitle => 'Основни подаци о Ваљеву';
 
   @override
@@ -1173,11 +1115,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get sights => 'Znamenitosti';
 
   @override
-  String sightName(Object name) {
-    return 'Naziv znamenitost: $name';
-  }
-
-  @override
   String get sportRecreation => 'Sport i rekreacija';
 
   @override
@@ -1200,9 +1137,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get german => 'Nemački';
-
-  @override
-  String get museum => 'Muzej';
 
   @override
   String get languageMenu => 'Meni za izbor jezika';
@@ -1336,13 +1270,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get hotelImage => 'Slika hotela';
 
   @override
-  String get hotelName => 'Naziv hotela: ';
-
-  @override
   String get restaurants => 'Restorani';
-
-  @override
-  String get restaurantName => 'Naziv restorana: ';
 
   @override
   String get restaurantImage => 'Slika restorana';
@@ -1506,12 +1434,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get operatingSystem => 'Operativni sistem';
 
   @override
-  String get selectOS => 'Molimo vas da odaberete operativni sistem';
-
-  @override
-  String get selectOSLabel => 'Pritisnite da izaberete operativni sistem.';
-
-  @override
   String get deviceModel => 'Model uređaja';
 
   @override
@@ -1549,9 +1471,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get bugDescriptionLabel => 'Polje za unos opisa greške';
 
   @override
-  String get osLabel => 'Padajući meni za operativni sistem';
-
-  @override
   String get fileUploadLabel => 'Dugme za otpremanje datoteke';
 
   @override
@@ -1572,9 +1491,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get photoSource => 'Izvor fotografija';
-
-  @override
-  String get copyrightOfImages => 'Autorsko pravo na fotografije';
 
   @override
   String get noInternetConnection => 'Nema internet konekcije!';
@@ -1711,9 +1627,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get saintName => 'Trojice (Duhovi)';
-
-  @override
-  String get indicator => 'Indikator';
 
   @override
   String get cityFactsTitle => 'Osnovni podaci o Valjevu';

@@ -101,8 +101,7 @@ class _SpeechControlsState extends State<SpeechControls> {
         return;
       }
       _reported[utterance] = true;
-      if (error is VoiceUnavailableException &&
-          (ModalRoute.of(context)?.isCurrent ?? true)) {
+      if (error is VoiceUnavailableException) {
         await _showMissingVoice(error);
       } else {
         debugPrint('Text-to-speech failed: $error');

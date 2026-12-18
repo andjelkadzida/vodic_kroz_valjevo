@@ -22,11 +22,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sights => 'Sehenswürdigkeiten';
 
   @override
-  String sightName(Object name) {
-    return 'Name der Sehenswürdigkeit: $name';
-  }
-
-  @override
   String get sportRecreation => 'Sport & Erholung';
 
   @override
@@ -49,9 +44,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get german => 'Deutsch';
-
-  @override
-  String get museum => 'Museum';
 
   @override
   String get languageMenu => 'Sprachmenü';
@@ -186,13 +178,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hotelImage => 'Hotelbild';
 
   @override
-  String get hotelName => 'Hotelname: ';
-
-  @override
   String get restaurants => 'Restaurants';
-
-  @override
-  String get restaurantName => 'Restaurantname: ';
 
   @override
   String get restaurantImage => 'Restaurantbuild';
@@ -357,12 +343,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get operatingSystem => 'Betriebssystem';
 
   @override
-  String get selectOS => 'Bitte wählen Sie ein Betriebssystem aus.';
-
-  @override
-  String get selectOSLabel => 'Drücken Sie, um das Betriebssystem auszuwählen.';
-
-  @override
   String get deviceModel => 'Gerätemodell';
 
   @override
@@ -401,9 +381,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get bugDescriptionLabel => 'Eingabefeld für Fehlerbeschreibung';
 
   @override
-  String get osLabel => 'Betriebssystem-Dropdown';
-
-  @override
   String get fileUploadLabel => 'Datei-Upload-Button';
 
   @override
@@ -424,9 +401,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get photoSource => 'Quelle der Fotos';
-
-  @override
-  String get copyrightOfImages => 'Urheberrecht der Fotos';
 
   @override
   String get noInternetConnection => 'Keine Internetverbindung!';
@@ -564,9 +538,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get saintName => 'Trojice (Duhovi)';
-
-  @override
-  String get indicator => 'Anzeige';
 
   @override
   String get cityFactsTitle => 'Wichtige Fakten über Valjevo';

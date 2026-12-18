@@ -97,7 +97,9 @@ class _SpeechControlsState extends State<SpeechControls> {
       }
       if (!mounted ||
           widget.text != utterance.text ||
-          _reported[utterance] == true) return;
+          _reported[utterance] == true) {
+        return;
+      }
       _reported[utterance] = true;
       if (error is VoiceUnavailableException &&
           (ModalRoute.of(context)?.isCurrent ?? true)) {

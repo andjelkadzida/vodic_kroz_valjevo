@@ -31,6 +31,7 @@ void main() {
     tts.stopCompleter = null;
     tts.pauseCompleter = null;
     tts.resumeCompleter = null;
+    tts.voicesCompleter = null;
     await FluentTts().stop();
     FluentTts().language = 'de';
     tts.calls.clear();
@@ -211,6 +212,74 @@ void main() {
     expect(find.text(messages.speechUnavailable), findsOneWidget);
     await tester.tap(find.text(messages.ok));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('remounted controls report a native failure', (tester) async {
+    var visible = true;
+    late StateSetter update;
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('de'),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: StatefulBuilder(builder: (context, setState) {
+          update = setState;
+          return visible
+              ? const SpeechControls(text: 'Example', readLabel: 'Read')
+              : const SizedBox.shrink();
+        }),
+      ),
+    ));
+    final messages = AppLocalizations.of(
+      tester.element(find.byType(SpeechControls)),
+    )!;
+    await tester.tap(find.byTooltip('Read'));
+    await tester.pump(const Duration(milliseconds: 350));
+    update(() => visible = false);
+    await tester.pump();
+    update(() => visible = true);
+    await tester.pump();
+    tts.emit(PlatformEventType.failed, message: 'native playback failure');
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(messages.speechUnavailable), findsOneWidget);
+  });
+
+  testWidgets('remounted controls show one missing voice dialog', (
+    tester,
+  ) async {
+    tts.voicesCompleter = Completer<List<Voice>>();
+    var visible = true;
+    late StateSetter update;
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('de'),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: StatefulBuilder(builder: (context, setState) {
+          update = setState;
+          return visible
+              ? const Column(children: [
+                  SpeechControls(text: 'Example', readLabel: 'Read first'),
+                  SpeechControls(text: 'Example', readLabel: 'Read second'),
+                ])
+              : const SizedBox.shrink();
+        }),
+      ),
+    ));
+    await tester.tap(find.byTooltip('Read first'));
+    await tester.pump();
+    update(() => visible = false);
+    await tester.pump();
+    update(() => visible = true);
+    await tester.pump();
+    tts.voicesCompleter!.complete([]);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(germanMissingVoiceTexts.title), findsOneWidget);
+    await tester.tap(find.text(germanMissingVoiceTexts.cancel));
+    await tester.pumpAndSettle();
+    expect(find.text(germanMissingVoiceTexts.title), findsNothing);
   });
 
   testWidgets('a rejected pause shows the localized failure', (tester) async {

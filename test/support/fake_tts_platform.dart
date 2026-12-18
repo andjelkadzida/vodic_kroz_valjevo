@@ -17,6 +17,7 @@ class FakeTtsPlatform extends TtsPlatform {
   Completer<void>? stopCompleter;
   Completer<bool>? pauseCompleter;
   Completer<bool>? resumeCompleter;
+  Completer<List<Voice>>? voicesCompleter;
   List<Voice> installedVoices = const [
     Voice(id: 'en', name: 'English', locale: 'en'),
     Voice(id: 'de', name: 'German', locale: 'de'),
@@ -74,7 +75,11 @@ class FakeTtsPlatform extends TtsPlatform {
   }
 
   @override
-  Future<List<Voice>> voices({bool refresh = false}) async => installedVoices;
+  Future<List<Voice>> voices({bool refresh = false}) async {
+    final pending = voicesCompleter;
+    if (pending != null) return pending.future;
+    return installedVoices;
+  }
 
   @override
   Future<void> configureAudio(AudioConfig config) async {}

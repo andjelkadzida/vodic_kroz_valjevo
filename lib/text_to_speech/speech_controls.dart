@@ -32,9 +32,11 @@ class SpeechControls extends StatefulWidget {
 }
 
 class _SpeechControlsState extends State<SpeechControls> {
+  static final Expando<bool> _reported = Expando<bool>();
   final FluentTts _tts = FluentTts();
   final FocusNode _primaryFocus = FocusNode();
   late final StreamSubscription<SpeechEvent> _events;
+  Utterance? _observed;
 
   @override
   void initState() {
@@ -43,6 +45,13 @@ class _SpeechControlsState extends State<SpeechControls> {
       // Words do not change which buttons are shown.
       if (event is! SpeechWord) setState(() {});
     });
+    _observeCurrent();
+  }
+
+  @override
+  void didUpdateWidget(SpeechControls oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) _observeCurrent();
   }
 
   @override
@@ -56,11 +65,38 @@ class _SpeechControlsState extends State<SpeechControls> {
     final utterance = _tts.speak(widget.text);
     // Nothing is reported until speech starts.
     setState(() {});
+    await _observe(utterance);
+  }
+
+  void _observeCurrent() {
+    final utterance = _tts.current;
+    if (utterance != null && utterance.text == widget.text) {
+      unawaited(_observe(utterance));
+    }
+  }
+
+  Future<void> _observe(Utterance utterance) async {
+    if (identical(_observed, utterance)) return;
+    _observed = utterance;
     try {
       await utterance.done;
-    } on VoiceUnavailableException catch (error) {
-      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) rethrow;
-      await _showMissingVoice(error);
+    } catch (error) {
+      if (!mounted || widget.text != utterance.text) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+        // Let an observer on the current route present the dialog first.
+        await Future<void>.value();
+      }
+      if (!mounted ||
+          widget.text != utterance.text ||
+          _reported[utterance] == true) return;
+      _reported[utterance] = true;
+      if (error is VoiceUnavailableException &&
+          (ModalRoute.of(context)?.isCurrent ?? true)) {
+        await _showMissingVoice(error);
+      } else {
+        debugPrint('Text-to-speech failed: $error');
+        _showFailure();
+      }
     }
   }
 

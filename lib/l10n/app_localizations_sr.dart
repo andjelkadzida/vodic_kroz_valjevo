@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9,7 +10,7 @@ class AppLocalizationsSr extends AppLocalizations {
   AppLocalizationsSr([String locale = 'sr']) : super(locale);
 
   @override
-  String get appTitle => 'Vodič kroz Valjevo';
+  String get appTitle => 'VApp - Vodič kroz Valjevo';
 
   @override
   String get homePage => 'Početna';
@@ -19,11 +20,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get sights => 'Znamenitosti';
-
-  @override
-  String sightName(Object name) {
-    return 'Naziv znamenitost: $name';
-  }
 
   @override
   String get sportRecreation => 'Sport i rekreacija';
@@ -48,9 +44,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get german => 'Nemački';
-
-  @override
-  String get museum => 'Muzej';
 
   @override
   String get languageMenu => 'Meni za izbor jezika';
@@ -178,22 +171,13 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get closeDialog => 'Zatvori dijalog';
-
-  @override
   String get details => 'Detalji';
 
   @override
   String get hotelImage => 'Slika hotela';
 
   @override
-  String get hotelName => 'Naziv hotela: ';
-
-  @override
   String get restaurants => 'Restorani';
-
-  @override
-  String get restaurantName => 'Naziv restorana: ';
 
   @override
   String get restaurantImage => 'Slika restorana';
@@ -357,12 +341,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get operatingSystem => 'Operativni sistem';
 
   @override
-  String get selectOS => 'Molimo vas da odaberete operativni sistem';
-
-  @override
-  String get selectOSLabel => 'Pritisnite da izaberete operativni sistem.';
-
-  @override
   String get deviceModel => 'Model uređaja';
 
   @override
@@ -400,9 +378,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get bugDescriptionLabel => 'Polje za unos opisa greške';
 
   @override
-  String get osLabel => 'Padajući meni za operativni sistem';
-
-  @override
   String get fileUploadLabel => 'Dugme za otpremanje datoteke';
 
   @override
@@ -423,9 +398,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get photoSource => 'Izvor fotografija';
-
-  @override
-  String get copyrightOfImages => 'Autorsko pravo na fotografije';
 
   @override
   String get noInternetConnection => 'Nema internet konekcije!';
@@ -451,7 +423,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get aboutAppDescription =>
-      'Istražite bez napora sa našom Tour Guide aplikacijom, vašim džepnim stručnjakom za putovanja. Zaronite u suštinu svake destinacije sa detaljnim vodičima za znamenitosti, hotele, restorane, parkove i sportske objekte. Navigacija je jednostavna, a uz bogate narative o vašem okruženju svako putovanje postaje doživljaj za pamćenje. Dizajnirana za pristupačnost, naša aplikacija osigurava besprekorno iskustvo za sve putnike. Krenite na put otkrića i dozvolite nam da vas vodimo do čuda sveta, sve iz dlana vaše ruke.';
+      'Istražite bez napora uz VApp - Vodič kroz Valjevo, vaš džepni stručnjak za putovanja. Zaronite u suštinu svake destinacije sa detaljnim vodičima za znamenitosti, hotele, restorane, parkove i sportske objekte. Navigacija je jednostavna, a uz bogate narative o vašem okruženju svako putovanje postaje doživljaj za pamćenje. Dizajnirana za pristupačnost, naša aplikacija osigurava besprekorno iskustvo za sve putnike. Krenite na put otkrića i dozvolite nam da vas vodimo do čuda sveta, sve iz dlana vaše ruke.';
 
   @override
   String get privacyPolicy => 'Politika privatnosti';
@@ -565,9 +537,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get saintName => 'Trojice (Duhovi)';
 
   @override
-  String get indicator => 'Indikator';
-
-  @override
   String get cityFactsTitle => 'Osnovni podaci o Valjevu';
 
   @override
@@ -580,138 +549,17 @@ class AppLocalizationsSr extends AppLocalizations {
   String get termsOfUse => 'Uslovi korišćenja';
 
   @override
-  String get infoByYou => 'Informacije koje ste pružili';
-
-  @override
-  String get infoByYouContent =>
-      'Kada stupate u interakciju s nama kontaktiranjem, davanjem povratnih informacija ili popunjavanjem obrazaca, Vodič Kroz Valjevo može sakupiti dodatne podatke kao što su vaša lokacija, detalji o internet konekciji i više.';
-
-  @override
-  String get autoCollectedData =>
-      'Informacije koje automatski sakuplja Vodič Kroz Valjevo';
-
-  @override
-  String get autoCollectedDataContent =>
-      'Vodič Kroz Valjevo automatski sakuplja podatke kao što su informacije o uređaju kada koristite naše usluge ili aplikacije.';
-
-  @override
-  String get localStorage => 'Napomena o lokalnom skladištenju';
-
-  @override
-  String get localStorageContent =>
-      'Da bi poboljšao naše usluge i stekao uvid u vaše obrasce interakcije, Vodič Kroz Valjevo koristi tehnologije za lokalno skladištenje. Molimo vas da imate u vidu da se vaše postavke i preferencije čuvaju direktno na vašem uređaju jer ne koristimo kolačiće.';
-
-  @override
-  String get useOfInfo => 'Korišćenje informacija';
-
-  @override
-  String get useOfInfoContent =>
-      'Vodič Kroz Valjevo može koristiti vaše informacije za poboljšanje i pružanje naših usluga, praćenje vaših aktivnosti, komunikaciju sa vama, pružanje podrške korisnicima i osiguranje sigurnosti naših uslova i pravila.';
-
-  @override
-  String get thirdParty => 'Pristup trećih strana vašim informacijama';
-
-  @override
-  String get thirdPartyContent =>
-      'Vaši podaci mogu biti podeljeni sa trećim stranama iz raznih razloga, uključujući, ali ne ograničavajući se na, saradnju sa pružaocima usluga i pridržavanje zakona, u skladu sa našim uslovima i pravilima.';
-
-  @override
-  String get tearmsOfAnd =>
-      'Uslovi korišćenja i pravila o privatnosti trećih strana';
-
-  @override
-  String get tearmsOfAndContent =>
-      'Priznajete da Vodič Kroz Valjevo koristi usluge trećih strana koje mi ne upravljamo niti obezbeđujemo, i vaša je odgovornost da pregledate njihove politike.';
-
-  @override
-  String get ongoingAmend => 'Tekuće izmene';
-
-  @override
-  String get ongoingAmendContent =>
-      'Vodič Kroz Valjevo zadržava pravo da menja ovu politiku privatnosti, pri čemu izmene stupaju na snagu odmah po objavljivanju. Nastavkom korišćenja naše usluge nakon izmene, prihvatate te izmene.';
-
-  @override
-  String get contact => 'Kontakt';
-
-  @override
-  String get contactContent =>
-      'Ako imate pitanja ili zabrinutosti u vezi sa ovom politikom privatnosti, molimo vas da nas kontaktirate putem e-pošte.';
-
-  @override
   String get mapCredits => 'Zasluge za mape';
 
   @override
-  String get mapCreditsContent =>
-      'Priznajemo doprinose projekata poput Open Street Map u pružanju skalabilnih podataka o mapama.';
+  String get legalPageUnavailable =>
+      'Stranica nije mogla da se otvori u veb pregledaču. Kopirajte link da biste je otvorili na drugi način.';
 
   @override
-  String lastUpdated(Object date) {
-    return 'Poslednje ažurirano $date';
-  }
+  String get copyLink => 'Kopiraj link';
 
   @override
-  String get termsContent =>
-      'Dobrodošli u Vodič Kroz Valjevo, mobilnu aplikaciju koju je razvila i održava Anđelka Džida („mi“, „nas“ ili „naš“). Preuzimanjem, pristupanjem ili korišćenjem naše mobilne aplikacije, slažete se da budete vezani ovim Uslovima korišćenja („Uslovi“). Ako se ne slažete sa ovim Uslovima, molimo vas da ne koristite našu aplikaciju.';
-
-  @override
-  String get acceptanceTerms => 'Prihvatanje Uslova';
-
-  @override
-  String get acceptanceTermsContent =>
-      'Slažete se da pristupanjem ili korišćenjem naše aplikacije pristajete na ove Uslove i našu Politiku privatnosti.';
-
-  @override
-  String get termsChanges => 'Promene Uslova korišćenja';
-
-  @override
-  String get termsChangesContent =>
-      'Zadržavamo pravo da u bilo kom trenutku izmenimo ove Uslove. Vaše kontinuirano korišćenje aplikacije nakon promena ukazuje na vaše prihvatanje novih Uslova.';
-
-  @override
-  String get privacyContent =>
-      'Naša Politika privatnosti opisuje kako postupamo s informacijama koje nam pružate kada koristite našu aplikaciju. Korišćenjem naše aplikacije slažete se sa prikupljanjem i korišćenjem informacija u skladu sa našom Politikom privatnosti.';
-
-  @override
-  String get userConduct => 'Ponašanje Korisnika';
-
-  @override
-  String get userConductContent =>
-      'Slažete se da nećete učestvovati u bilo kom ponašanju koje je nezakonito, krši prava drugih ili je na drugi način neprihvatljivo.';
-
-  @override
-  String get intellectualProperty => 'Intelektualna Svojina';
-
-  @override
-  String get intellectualPropertyContent =>
-      'Aplikacija i njen originalni sadržaj, funkcije i funkcionalnosti su i ostaće ekskluzivna svojina Anđelke Džide i njenih licencodavaca.';
-
-  @override
-  String get userGen => 'Sadržaj Generisan od Strane Korisnika';
-
-  @override
-  String get userGenContent =>
-      'Možda ćete moći da dostavite sadržaj putem aplikacije. Zadržavate sva prava na svoj sadržaj, ali nam dajete neekskluzivnu, besplatnu licencu da koristimo, reprodukujemo, modifikujemo i prikazujemo vaš sadržaj u vezi sa aplikacijom.';
-
-  @override
-  String get thirdPartServices => 'Linkovi i Usluge Trećih Strana';
-
-  @override
-  String get thirdPartServicesContent =>
-      'Naša aplikacija može sadržati linkove ka veb-sajtovima ili uslugama trećih strana koje nisu u našem vlasništvu ili pod našom kontrolom. Nismo odgovorni za sadržaj, politike privatnosti ili prakse bilo kog veb-sajta ili usluge trećih strana.';
-
-  @override
-  String get appChanges => 'Promene naše Aplikacije';
-
-  @override
-  String get appChangesContent =>
-      'Zadržavamo pravo da modifikujemo, trajno ili privremeno prekinemo aplikaciju ili bilo koju uslugu na koju se povezuje, sa ili bez obaveštenja i bez odgovornosti prema vama.';
-
-  @override
-  String get contactUs => 'Kontaktirajte Nas';
-
-  @override
-  String get contactUsContent =>
-      'Ako imate bilo kakvih pitanja o ovim Uslovima, molimo vas da nas kontaktirate na ';
+  String get linkCopied => 'Link je kopiran';
 }
 
 /// The translations for Serbian, using the Cyrillic script (`sr_Cyrl`).
@@ -719,7 +567,7 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   AppLocalizationsSrCyrl() : super('sr_Cyrl');
 
   @override
-  String get appTitle => 'Водич кроз Ваљево';
+  String get appTitle => 'VApp - Водич кроз Ваљево';
 
   @override
   String get homePage => 'Почетна';
@@ -729,11 +577,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get sights => 'Знаменитости';
-
-  @override
-  String sightName(Object name) {
-    return 'Назив знаменитости: $name';
-  }
 
   @override
   String get sportRecreation => 'Спорт и рекреација';
@@ -758,9 +601,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get german => 'Немачки';
-
-  @override
-  String get museum => 'Музеј';
 
   @override
   String get languageMenu => 'Мени за избор језика';
@@ -888,22 +728,13 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   }
 
   @override
-  String get closeDialog => 'Затвори дијалог';
-
-  @override
   String get details => 'Детаљи';
 
   @override
   String get hotelImage => 'Слика хотела';
 
   @override
-  String get hotelName => 'Назив хотела: ';
-
-  @override
   String get restaurants => 'Ресторани';
-
-  @override
-  String get restaurantName => 'Назив ресторана: ';
 
   @override
   String get restaurantImage => 'Слика ресторана';
@@ -1067,12 +898,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get operatingSystem => 'Оперативни систем';
 
   @override
-  String get selectOS => 'Молимо вас да одаберете оперативни систем';
-
-  @override
-  String get selectOSLabel => 'Притисните да изаберете оперативни систем.';
-
-  @override
   String get deviceModel => 'Модел уређаја';
 
   @override
@@ -1110,9 +935,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get bugDescriptionLabel => 'Поље за унос описа грешке';
 
   @override
-  String get osLabel => 'Падајући мени за оперативни систем';
-
-  @override
   String get fileUploadLabel => 'Дугме за отпремање датотеке';
 
   @override
@@ -1133,9 +955,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get photoSource => 'Извор фотографија';
-
-  @override
-  String get copyrightOfImages => 'Ауторско право на фотографије';
 
   @override
   String get noInternetConnection => 'Нема интернет конекције!';
@@ -1161,7 +980,7 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get aboutAppDescription =>
-      'Истражите без напора са нашом Tour Guide апликацијом, вашим џепним стручњаком за путовања. Зароните у суштину сваке дестинације са детаљним водичима за знаменитости, хотеле, ресторане, паркове и спортске објекте. Навигација је једноставна, а уз богате наративе о вашем окружењу свако путовање постаје доживљај за памћење. Дизајнирана за приступачност, наша апликација осигурава беспрекорно искуство за све путнике. Крените на пут открића и дозволите нам да вас водимо до чуда света, све из длана ваше руке.';
+      'Истражите без напора уз VApp - Водич кроз Ваљево, вашег џепног стручњака за путовања. Зароните у суштину сваке дестинације са детаљним водичима за знаменитости, хотеле, ресторане, паркове и спортске објекте. Навигација је једноставна, а уз богате наративе о вашем окружењу свако путовање постаје доживљај за памћење. Дизајнирана за приступачност, наша апликација осигурава беспрекорно искуство за све путнике. Крените на пут открића и дозволите нам да вас водимо до чуда света, све из длана ваше руке.';
 
   @override
   String get privacyPolicy => 'Политика приватности';
@@ -1274,9 +1093,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get saintName => 'Тројице (Духови)';
 
   @override
-  String get indicator => 'Индикатор';
-
-  @override
   String get cityFactsTitle => 'Основни подаци о Ваљеву';
 
   @override
@@ -1289,138 +1105,17 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get termsOfUse => 'Услови коришћења';
 
   @override
-  String get infoByYou => 'Информације које сте пружили';
-
-  @override
-  String get infoByYouContent =>
-      'Када ступате у интеракцију са нама контактирањем, давањем повратних информација или попуњавањем образаца, Водич Кроз Ваљево може сакупити додатне податке као што су ваша локација, детаљи о интернет конекцији и више.';
-
-  @override
-  String get autoCollectedData =>
-      'Информације које аутоматски сакупља Водич Кроз Ваљево';
-
-  @override
-  String get autoCollectedDataContent =>
-      'Водич Кроз Ваљево аутоматски сакупља податке као што су информације о уређају када користите наше услуге или апликације.';
-
-  @override
-  String get localStorage => 'Напомена о локалном складишту';
-
-  @override
-  String get localStorageContent =>
-      'Да би побољшао наше услуге и стекао увид у ваше обрасце интеракција, Водич Кроз Ваљево користи технологије за локално складиштење. Молимо вас да имате у виду да се ваше поставке и преференције чувају директно на вашем уређају јер не користимо колачиће.';
-
-  @override
-  String get useOfInfo => 'Коришћење информација';
-
-  @override
-  String get useOfInfoContent =>
-      'Водич Кроз Ваљево може користити ваше информације за побољшање и пружање наших услуга, праћење ваших активности, комуникацију са вама, пружање подршке корисницима и осигурање сигурности наших услова и правила.';
-
-  @override
-  String get thirdParty => 'Приступ трећих страна вашим информацијама';
-
-  @override
-  String get thirdPartyContent =>
-      'Ваши подаци могу бити подељени са трећим странама из разних разлога, укључујући, али не ограничавајући се на, сарадњу са пружаоцима услуга и придржавање закона, у складу са нашим условима и правилима.';
-
-  @override
-  String get tearmsOfAnd =>
-      'Услови коришћења и правила о приватности трећих страна';
-
-  @override
-  String get tearmsOfAndContent =>
-      'Признајете да Водич Кроз Ваљево користи услуге трећих страна које ми не управљамо нити обезбеђујемо, и ваша је одговорност да прегледате њихове политике.';
-
-  @override
-  String get ongoingAmend => 'Текуће измене';
-
-  @override
-  String get ongoingAmendContent =>
-      'Водич Кроз Ваљево задржава право да мења ову политику приватности, при чему измене ступају на снагу одмах по објављивању. Наставком коришћења наше услуге након измене, прихватате те измене.';
-
-  @override
-  String get contact => 'Контакт';
-
-  @override
-  String get contactContent =>
-      'Ако имате питања или забринутости у вези са овом политиком приватности, молимо вас да нас контактирате путем е-поште.';
-
-  @override
   String get mapCredits => 'Заслуге за мапе';
 
   @override
-  String get mapCreditsContent =>
-      'Признајемо доприносе пројеката попут Open Street Map у пружању скалабилних података о мапама.';
+  String get legalPageUnavailable =>
+      'Страница није могла да се отвори у веб прегледачу. Копирајте линк да бисте је отворили на други начин.';
 
   @override
-  String lastUpdated(Object date) {
-    return 'Последње ажурирано $date';
-  }
+  String get copyLink => 'Копирај линк';
 
   @override
-  String get termsContent =>
-      'Добродошли у Водич Кроз Ваљево, мобилну апликацију коју је развила и одржава Анђелка Џида („ми“, „нас“ или „наш“). Преузимањем, приступањем или коришћењем наше мобилне апликације, слажете се да будете везани овим Условима коришћења („Услови“). Ако се не слажете са овим Условима, молимо вас да не користите нашу апликацију.';
-
-  @override
-  String get acceptanceTerms => 'Прихватање Услова';
-
-  @override
-  String get acceptanceTermsContent =>
-      'Слажете се да приступањем или коришћењем наше апликације прихватате ове Услове и нашу Политику приватности.';
-
-  @override
-  String get termsChanges => 'Промене Услова коришћења';
-
-  @override
-  String get termsChangesContent =>
-      'Задржавамо право да у било ком тренутку изменимо ове Услове. Ваше континуирано коришћење апликације након промена указује на ваше прихватање нових Услова.';
-
-  @override
-  String get privacyContent =>
-      'Наша Политика приватности описује како поступамо с информацијама које нам пружате када користите нашу апликацију. Коришћењем наше апликације слажете се са прикупљањем и коришћењем информација у складу са нашом Политиком приватности.';
-
-  @override
-  String get userConduct => 'Понашање Корисника';
-
-  @override
-  String get userConductContent =>
-      'Слажете се да нећете учествовати у било ком понашању које је незаконито, крши права других или је на други начин неприхватљиво.';
-
-  @override
-  String get intellectualProperty => 'Интелектуална Својина';
-
-  @override
-  String get intellectualPropertyContent =>
-      'Апликација и њен оригинални садржај, функције и функционалности су и остаће ексклузивна својина Анђелке Џиде и њених лиценцодаваца.';
-
-  @override
-  String get userGen => 'Садржај Генерисан од Стране Корисника';
-
-  @override
-  String get userGenContent =>
-      'Можда ћете моћи да доставите садржај путем апликације. Задржавате сва права на свој садржај, али нам дајете неексклузивну, бесплатну лиценцу да користимо, репродукујемо, модификујемо и приказујемо ваш садржај у вези са апликацијом.';
-
-  @override
-  String get thirdPartServices => 'Линкови и Услуге Трећих Страна';
-
-  @override
-  String get thirdPartServicesContent =>
-      'Наша апликација може садржати линкове ка веб-сајтовима или услугама трећих страна које нису у нашем власништву или под нашом контролом. Нисмо одговорни за садржај, политике приватности или праксе било ког веб-сајта или услуге трећих страна.';
-
-  @override
-  String get appChanges => 'Промене наше Апликације';
-
-  @override
-  String get appChangesContent =>
-      'Задржавамо право да модификујемо, трајно или привремено, прекинемо апликацију или било коју услугу на коју се повезује, са или без обавештења и одговорности према вама.';
-
-  @override
-  String get contactUs => 'Контактирајте нас';
-
-  @override
-  String get contactUsContent =>
-      'Ако имате било каквих питања у вези са овим Условима, молимо вас да нас контактирате на ';
+  String get linkCopied => 'Линк је копиран';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
@@ -1428,7 +1123,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   AppLocalizationsSrLatn() : super('sr_Latn');
 
   @override
-  String get appTitle => 'Vodič kroz Valjevo';
+  String get appTitle => 'VApp - Vdič kroz Valjevo';
 
   @override
   String get homePage => 'Početna';
@@ -1438,11 +1133,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get sights => 'Znamenitosti';
-
-  @override
-  String sightName(Object name) {
-    return 'Naziv znamenitost: $name';
-  }
 
   @override
   String get sportRecreation => 'Sport i rekreacija';
@@ -1467,9 +1157,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get german => 'Nemački';
-
-  @override
-  String get museum => 'Muzej';
 
   @override
   String get languageMenu => 'Meni za izbor jezika';
@@ -1597,22 +1284,13 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   }
 
   @override
-  String get closeDialog => 'Zatvori dijalog';
-
-  @override
   String get details => 'Detalji';
 
   @override
   String get hotelImage => 'Slika hotela';
 
   @override
-  String get hotelName => 'Naziv hotela: ';
-
-  @override
   String get restaurants => 'Restorani';
-
-  @override
-  String get restaurantName => 'Naziv restorana: ';
 
   @override
   String get restaurantImage => 'Slika restorana';
@@ -1776,12 +1454,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get operatingSystem => 'Operativni sistem';
 
   @override
-  String get selectOS => 'Molimo vas da odaberete operativni sistem';
-
-  @override
-  String get selectOSLabel => 'Pritisnite da izaberete operativni sistem.';
-
-  @override
   String get deviceModel => 'Model uređaja';
 
   @override
@@ -1819,9 +1491,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get bugDescriptionLabel => 'Polje za unos opisa greške';
 
   @override
-  String get osLabel => 'Padajući meni za operativni sistem';
-
-  @override
   String get fileUploadLabel => 'Dugme za otpremanje datoteke';
 
   @override
@@ -1842,9 +1511,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get photoSource => 'Izvor fotografija';
-
-  @override
-  String get copyrightOfImages => 'Autorsko pravo na fotografije';
 
   @override
   String get noInternetConnection => 'Nema internet konekcije!';
@@ -1870,7 +1536,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get aboutAppDescription =>
-      'Istražite bez napora sa našom Tour Guide aplikacijom, vašim džepnim stručnjakom za putovanja. Zaronite u suštinu svake destinacije sa detaljnim vodičima za znamenitosti, hotele, restorane, parkove i sportske objekte. Navigacija je jednostavna, a uz bogate narative o vašem okruženju svako putovanje postaje doživljaj za pamćenje. Dizajnirana za pristupačnost, naša aplikacija osigurava besprekorno iskustvo za sve putnike. Krenite na put otkrića i dozvolite nam da vas vodimo do čuda sveta, sve iz dlana vaše ruke.';
+      'Istražite bez napora uz VApp - Vodič kroz Valjevo, vaš džepni stručnjak za putovanja. Zaronite u suštinu svake destinacije sa detaljnim vodičima za znamenitosti, hotele, restorane, parkove i sportske objekte. Navigacija je jednostavna, a uz bogate narative o vašem okruženju svako putovanje postaje doživljaj za pamćenje. Dizajnirana za pristupačnost, naša aplikacija osigurava besprekorno iskustvo za sve putnike. Krenite na put otkrića i dozvolite nam da vas vodimo do čuda sveta, sve iz dlana vaše ruke.';
 
   @override
   String get privacyPolicy => 'Politika privatnosti';
@@ -1983,9 +1649,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get saintName => 'Trojice (Duhovi)';
 
   @override
-  String get indicator => 'Indikator';
-
-  @override
   String get cityFactsTitle => 'Osnovni podaci o Valjevu';
 
   @override
@@ -1998,136 +1661,15 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get termsOfUse => 'Uslovi korišćenja';
 
   @override
-  String get infoByYou => 'Informacije koje ste pružili';
-
-  @override
-  String get infoByYouContent =>
-      'Kada stupate u interakciju s nama kontaktiranjem, davanjem povratnih informacija ili popunjavanjem obrazaca, Vodič Kroz Valjevo može sakupiti dodatne podatke kao što su vaša lokacija, detalji o internet konekciji i više.';
-
-  @override
-  String get autoCollectedData =>
-      'Informacije koje automatski sakuplja Vodič Kroz Valjevo';
-
-  @override
-  String get autoCollectedDataContent =>
-      'Vodič Kroz Valjevo automatski sakuplja podatke kao što su informacije o uređaju kada koristite naše usluge ili aplikacije.';
-
-  @override
-  String get localStorage => 'Napomena o lokalnom skladištenju';
-
-  @override
-  String get localStorageContent =>
-      'Da bi poboljšao naše usluge i stekao uvid u vaše obrasce interakcije, Vodič Kroz Valjevo koristi tehnologije za lokalno skladištenje. Molimo vas da imate u vidu da se vaše postavke i preferencije čuvaju direktno na vašem uređaju jer ne koristimo kolačiće.';
-
-  @override
-  String get useOfInfo => 'Korišćenje informacija';
-
-  @override
-  String get useOfInfoContent =>
-      'Vodič Kroz Valjevo može koristiti vaše informacije za poboljšanje i pružanje naših usluga, praćenje vaših aktivnosti, komunikaciju sa vama, pružanje podrške korisnicima i osiguranje sigurnosti naših uslova i pravila.';
-
-  @override
-  String get thirdParty => 'Pristup trećih strana vašim informacijama';
-
-  @override
-  String get thirdPartyContent =>
-      'Vaši podaci mogu biti podeljeni sa trećim stranama iz raznih razloga, uključujući, ali ne ograničavajući se na, saradnju sa pružaocima usluga i pridržavanje zakona, u skladu sa našim uslovima i pravilima.';
-
-  @override
-  String get tearmsOfAnd =>
-      'Uslovi korišćenja i pravila o privatnosti trećih strana';
-
-  @override
-  String get tearmsOfAndContent =>
-      'Priznajete da Vodič Kroz Valjevo koristi usluge trećih strana koje mi ne upravljamo niti obezbeđujemo, i vaša je odgovornost da pregledate njihove politike.';
-
-  @override
-  String get ongoingAmend => 'Tekuće izmene';
-
-  @override
-  String get ongoingAmendContent =>
-      'Vodič Kroz Valjevo zadržava pravo da menja ovu politiku privatnosti, pri čemu izmene stupaju na snagu odmah po objavljivanju. Nastavkom korišćenja naše usluge nakon izmene, prihvatate te izmene.';
-
-  @override
-  String get contact => 'Kontakt';
-
-  @override
-  String get contactContent =>
-      'Ako imate pitanja ili zabrinutosti u vezi sa ovom politikom privatnosti, molimo vas da nas kontaktirate putem e-pošte.';
-
-  @override
   String get mapCredits => 'Zasluge za mape';
 
   @override
-  String get mapCreditsContent =>
-      'Priznajemo doprinose projekata poput Open Street Map u pružanju skalabilnih podataka o mapama.';
+  String get legalPageUnavailable =>
+      'Stranica nije mogla da se otvori u veb pregledaču. Kopirajte link da biste je otvorili na drugi način.';
 
   @override
-  String lastUpdated(Object date) {
-    return 'Poslednje ažurirano $date';
-  }
+  String get copyLink => 'Kopiraj link';
 
   @override
-  String get termsContent =>
-      'Dobrodošli u Vodič Kroz Valjevo, mobilnu aplikaciju koju je razvila i održava Anđelka Džida („mi“, „nas“ ili „naš“). Preuzimanjem, pristupanjem ili korišćenjem naše mobilne aplikacije, slažete se da budete vezani ovim Uslovima korišćenja („Uslovi“). Ako se ne slažete sa ovim Uslovima, molimo vas da ne koristite našu aplikaciju.';
-
-  @override
-  String get acceptanceTerms => 'Prihvatanje Uslova';
-
-  @override
-  String get acceptanceTermsContent =>
-      'Slažete se da pristupanjem ili korišćenjem naše aplikacije pristajete na ove Uslove i našu Politiku privatnosti.';
-
-  @override
-  String get termsChanges => 'Promene Uslova korišćenja';
-
-  @override
-  String get termsChangesContent =>
-      'Zadržavamo pravo da u bilo kom trenutku izmenimo ove Uslove. Vaše kontinuirano korišćenje aplikacije nakon promena ukazuje na vaše prihvatanje novih Uslova.';
-
-  @override
-  String get privacyContent =>
-      'Naša Politika privatnosti opisuje kako postupamo s informacijama koje nam pružate kada koristite našu aplikaciju. Korišćenjem naše aplikacije slažete se sa prikupljanjem i korišćenjem informacija u skladu sa našom Politikom privatnosti.';
-
-  @override
-  String get userConduct => 'Ponašanje Korisnika';
-
-  @override
-  String get userConductContent =>
-      'Slažete se da nećete učestvovati u bilo kom ponašanju koje je nezakonito, krši prava drugih ili je na drugi način neprihvatljivo.';
-
-  @override
-  String get intellectualProperty => 'Intelektualna Svojina';
-
-  @override
-  String get intellectualPropertyContent =>
-      'Aplikacija i njen originalni sadržaj, funkcije i funkcionalnosti su i ostaće ekskluzivna svojina Anđelke Džide i njenih licencodavaca.';
-
-  @override
-  String get userGen => 'Sadržaj Generisan od Strane Korisnika';
-
-  @override
-  String get userGenContent =>
-      'Možda ćete moći da dostavite sadržaj putem aplikacije. Zadržavate sva prava na svoj sadržaj, ali nam dajete neekskluzivnu, besplatnu licencu da koristimo, reprodukujemo, modifikujemo i prikazujemo vaš sadržaj u vezi sa aplikacijom.';
-
-  @override
-  String get thirdPartServices => 'Linkovi i Usluge Trećih Strana';
-
-  @override
-  String get thirdPartServicesContent =>
-      'Naša aplikacija može sadržati linkove ka veb-sajtovima ili uslugama trećih strana koje nisu u našem vlasništvu ili pod našom kontrolom. Nismo odgovorni za sadržaj, politike privatnosti ili prakse bilo kog veb-sajta ili usluge trećih strana.';
-
-  @override
-  String get appChanges => 'Promene naše Aplikacije';
-
-  @override
-  String get appChangesContent =>
-      'Zadržavamo pravo da modifikujemo, trajno ili privremeno prekinemo aplikaciju ili bilo koju uslugu na koju se povezuje, sa ili bez obaveštenja i bez odgovornosti prema vama.';
-
-  @override
-  String get contactUs => 'Kontaktirajte Nas';
-
-  @override
-  String get contactUsContent =>
-      'Ako imate bilo kakvih pitanja o ovim Uslovima, molimo vas da nas kontaktirate na ';
+  String get linkCopied => 'Link je kopiran';
 }

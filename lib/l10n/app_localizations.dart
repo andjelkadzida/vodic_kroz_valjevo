@@ -64,7 +64,7 @@ import 'app_localizations_sr.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -87,11 +87,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -99,7 +99,7 @@ abstract class AppLocalizations {
     Locale('en'),
     Locale('sr'),
     Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
-    Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn')
+    Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
   ];
 
   /// No description provided for @appTitle.
@@ -125,12 +125,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sights'**
   String get sights;
-
-  /// No description provided for @sightName.
-  ///
-  /// In en, this message translates to:
-  /// **'Name of the sight: {name}'**
-  String sightName(Object name);
 
   /// No description provided for @sportRecreation.
   ///
@@ -179,12 +173,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'German'**
   String get german;
-
-  /// No description provided for @museum.
-  ///
-  /// In en, this message translates to:
-  /// **'Museum'**
-  String get museum;
 
   /// No description provided for @languageMenu.
   ///
@@ -390,12 +378,6 @@ abstract class AppLocalizations {
   /// **'{numberOfStars, plural, =1{1 star} other{{numberOfStars} stars}}'**
   String starCount(num numberOfStars);
 
-  /// No description provided for @closeDialog.
-  ///
-  /// In en, this message translates to:
-  /// **'Close dialog'**
-  String get closeDialog;
-
   /// No description provided for @details.
   ///
   /// In en, this message translates to:
@@ -408,23 +390,11 @@ abstract class AppLocalizations {
   /// **'Hotel image'**
   String get hotelImage;
 
-  /// No description provided for @hotelName.
-  ///
-  /// In en, this message translates to:
-  /// **'Hotel name: '**
-  String get hotelName;
-
   /// No description provided for @restaurants.
   ///
   /// In en, this message translates to:
   /// **'Restaurants'**
   String get restaurants;
-
-  /// No description provided for @restaurantName.
-  ///
-  /// In en, this message translates to:
-  /// **'Restaurant name: '**
-  String get restaurantName;
 
   /// No description provided for @restaurantImage.
   ///
@@ -726,18 +696,6 @@ abstract class AppLocalizations {
   /// **'Operating System'**
   String get operatingSystem;
 
-  /// No description provided for @selectOS.
-  ///
-  /// In en, this message translates to:
-  /// **'Please select an operating system'**
-  String get selectOS;
-
-  /// No description provided for @selectOSLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Press to select the operating system.'**
-  String get selectOSLabel;
-
   /// No description provided for @deviceModel.
   ///
   /// In en, this message translates to:
@@ -810,12 +768,6 @@ abstract class AppLocalizations {
   /// **'Bug description input field'**
   String get bugDescriptionLabel;
 
-  /// No description provided for @osLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Operating system dropdown'**
-  String get osLabel;
-
   /// No description provided for @fileUploadLabel.
   ///
   /// In en, this message translates to:
@@ -851,12 +803,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source of the photos'**
   String get photoSource;
-
-  /// No description provided for @copyrightOfImages.
-  ///
-  /// In en, this message translates to:
-  /// **'Copyright of the photos'**
-  String get copyrightOfImages;
 
   /// No description provided for @noInternetConnection.
   ///
@@ -897,7 +843,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutAppDescription.
   ///
   /// In en, this message translates to:
-  /// **'Explore effortlessly with our Tour Guide App, your pocket-sized travel expert. Dive into the essence of each destination with detailed guides on sights, hotels, restaurants, parks, and sports facilities. Navigate with ease and listen to rich narratives about your surroundings, making every journey an immersive experience. Designed for accessibility, our app ensures a seamless experience for all travelers. Embark on a journey of discovery and let us guide you to the wonders of the world, all from the palm of your hand'**
+  /// **'Explore effortlessly with VApp - Valjevo Tour Guide, your pocket-sized travel expert. Dive into the essence of each destination with detailed guides on sights, hotels, restaurants, parks, and sports facilities. Navigate with ease and listen to rich narratives about your surroundings, making every journey an immersive experience. Designed for accessibility, our app ensures a seamless experience for all travelers. Embark on a journey of discovery and let us guide you to the wonders of the world, all from the palm of your hand'**
   String get aboutAppDescription;
 
   /// No description provided for @privacyPolicy.
@@ -1020,12 +966,6 @@ abstract class AppLocalizations {
   /// **'Trojice (Duhovi)'**
   String get saintName;
 
-  /// No description provided for @indicator.
-  ///
-  /// In en, this message translates to:
-  /// **'Indicator'**
-  String get indicator;
-
   /// No description provided for @cityFactsTitle.
   ///
   /// In en, this message translates to:
@@ -1050,227 +990,29 @@ abstract class AppLocalizations {
   /// **'Terms of Use'**
   String get termsOfUse;
 
-  /// No description provided for @infoByYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Information Provided by You'**
-  String get infoByYou;
-
-  /// No description provided for @infoByYouContent.
-  ///
-  /// In en, this message translates to:
-  /// **'When you interact with us by contacting us, providing feedback, or completing forms, Vodič Kroz Valjevo may gather additional data like your location, internet connectivity details, and more.'**
-  String get infoByYouContent;
-
-  /// No description provided for @autoCollectedData.
-  ///
-  /// In en, this message translates to:
-  /// **'Information Collected Automatically By Vodič Kroz Valjevo'**
-  String get autoCollectedData;
-
-  /// No description provided for @autoCollectedDataContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Vodič Kroz Valjevo automatically collects data such as your device information when you utilize our Services or Apps.'**
-  String get autoCollectedDataContent;
-
-  /// No description provided for @localStorage.
-  ///
-  /// In en, this message translates to:
-  /// **'Local Storage Notice'**
-  String get localStorage;
-
-  /// No description provided for @localStorageContent.
-  ///
-  /// In en, this message translates to:
-  /// **'To enhance our services and gain insights into your interaction patterns, Vodič Kroz Valjevo utilizes local storage technology. Please note that your settings and preferences are stored directly on your device, as we do not use cookies.'**
-  String get localStorageContent;
-
-  /// No description provided for @useOfInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Use of Information'**
-  String get useOfInfo;
-
-  /// No description provided for @useOfInfoContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Vodič Kroz Valjevo may utilize your information to enhance and provide our Services, monitor your activities, communicate with you, offer customer support, and ensure the security of our Terms and Policy.'**
-  String get useOfInfoContent;
-
-  /// No description provided for @thirdParty.
-  ///
-  /// In en, this message translates to:
-  /// **'Third-Party Access to Your Information'**
-  String get thirdParty;
-
-  /// No description provided for @thirdPartyContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Your data may be shared with third parties as outlined in our Terms and Policy for various reasons, including but not limited to, collaboration with service providers and legal compliance.'**
-  String get thirdPartyContent;
-
-  /// No description provided for @tearmsOfAnd.
-  ///
-  /// In en, this message translates to:
-  /// **'Terms of Use and Privacy Policy of Third Parties'**
-  String get tearmsOfAnd;
-
-  /// No description provided for @tearmsOfAndContent.
-  ///
-  /// In en, this message translates to:
-  /// **'You acknowledge that Vodič Kroz Valjevo utilizes third-party services, which we do not manage or secure, and it\'s your responsibility to review their policies.'**
-  String get tearmsOfAndContent;
-
-  /// No description provided for @ongoingAmend.
-  ///
-  /// In en, this message translates to:
-  /// **'Ongoing Amendments'**
-  String get ongoingAmend;
-
-  /// No description provided for @ongoingAmendContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Vodič Kroz Valjevo reserves the right to modify this Privacy Policy, with changes taking immediate effect upon posting. Continuous use of our Service post-modification implies your agreement to the amendments.'**
-  String get ongoingAmendContent;
-
-  /// No description provided for @contact.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact'**
-  String get contact;
-
-  /// No description provided for @contactContent.
-  ///
-  /// In en, this message translates to:
-  /// **'For any inquiries or concerns regarding this Privacy Policy, please reach out to us via email.'**
-  String get contactContent;
-
   /// No description provided for @mapCredits.
   ///
   /// In en, this message translates to:
   /// **'Map Credits'**
   String get mapCredits;
 
-  /// No description provided for @mapCreditsContent.
+  /// No description provided for @legalPageUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'We acknowledge the contributions of projects like Open Street Map in providing scalable map data.'**
-  String get mapCreditsContent;
+  /// **'The page could not be opened in a web browser. Copy the link to open it another way.'**
+  String get legalPageUnavailable;
 
-  /// No description provided for @lastUpdated.
+  /// No description provided for @copyLink.
   ///
   /// In en, this message translates to:
-  /// **'Last Updated {date}'**
-  String lastUpdated(Object date);
+  /// **'Copy link'**
+  String get copyLink;
 
-  /// No description provided for @termsContent.
+  /// No description provided for @linkCopied.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Vodic Kroz Valjevo, a mobile application developed and maintained by Andjelka Dzida (\'we\', \'us\', or \'our\'). By downloading, accessing, or using our mobile application, you agree to be bound by these Terms of Service (\'Terms\'). If you do not agree to these Terms, please do not use our application.'**
-  String get termsContent;
-
-  /// No description provided for @acceptanceTerms.
-  ///
-  /// In en, this message translates to:
-  /// **'Acceptance of Terms'**
-  String get acceptanceTerms;
-
-  /// No description provided for @acceptanceTermsContent.
-  ///
-  /// In en, this message translates to:
-  /// **'You agree that by accessing or using our app, you are agreeing to these Terms and our Privacy Policy.'**
-  String get acceptanceTermsContent;
-
-  /// No description provided for @termsChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'Changes to Terms of Service'**
-  String get termsChanges;
-
-  /// No description provided for @termsChangesContent.
-  ///
-  /// In en, this message translates to:
-  /// **'We reserve the right to modify these Terms at any time. Your continued use of the app following any changes indicates your acceptance of the new Terms.'**
-  String get termsChangesContent;
-
-  /// No description provided for @privacyContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Our Privacy Policy describes how we handle the information you provide to us when you use our app. By using our app, you agree to the collection and use of information in accordance with our Privacy Policy.'**
-  String get privacyContent;
-
-  /// No description provided for @userConduct.
-  ///
-  /// In en, this message translates to:
-  /// **'User Conduct'**
-  String get userConduct;
-
-  /// No description provided for @userConductContent.
-  ///
-  /// In en, this message translates to:
-  /// **'You agree not to engage in any conduct that is unlawful, infringes on the rights of others, or is otherwise objectionable.'**
-  String get userConductContent;
-
-  /// No description provided for @intellectualProperty.
-  ///
-  /// In en, this message translates to:
-  /// **'Intellectual Property'**
-  String get intellectualProperty;
-
-  /// No description provided for @intellectualPropertyContent.
-  ///
-  /// In en, this message translates to:
-  /// **'The app and its original content, features, and functionality are and will remain the exclusive property of Andjelka Dzida and its licensors.'**
-  String get intellectualPropertyContent;
-
-  /// No description provided for @userGen.
-  ///
-  /// In en, this message translates to:
-  /// **'User-Generated Content'**
-  String get userGen;
-
-  /// No description provided for @userGenContent.
-  ///
-  /// In en, this message translates to:
-  /// **'You may be able to submit content through the app. You retain all rights to your content, but you grant us a non-exclusive, royalty-free license to use, reproduce, modify, and display your content in connection with the app.'**
-  String get userGenContent;
-
-  /// No description provided for @thirdPartServices.
-  ///
-  /// In en, this message translates to:
-  /// **'Third-Party Links and Services'**
-  String get thirdPartServices;
-
-  /// No description provided for @thirdPartServicesContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Our app may contain links to third-party websites or services that are not owned or controlled by us. We are not responsible for the content, privacy policies, or practices of any third-party websites or services.'**
-  String get thirdPartServicesContent;
-
-  /// No description provided for @appChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'Changes to Our App'**
-  String get appChanges;
-
-  /// No description provided for @appChangesContent.
-  ///
-  /// In en, this message translates to:
-  /// **'We reserve the right to modify or discontinue, temporarily or permanently, the app or any service to which it connects, with or without notice and without liability to you.'**
-  String get appChangesContent;
-
-  /// No description provided for @contactUs.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact Us'**
-  String get contactUs;
-
-  /// No description provided for @contactUsContent.
-  ///
-  /// In en, this message translates to:
-  /// **'If you have any questions about these Terms, please contact us at '**
-  String get contactUsContent;
+  /// **'Link copied'**
+  String get linkCopied;
 }
 
 class _AppLocalizationsDelegate
@@ -1316,8 +1058,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

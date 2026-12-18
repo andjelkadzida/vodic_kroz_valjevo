@@ -20,7 +20,11 @@ void main() {
     _MapLayout('normal text', Size(390, 844), 1, true),
     _MapLayout('landscape', Size(640, 360), 2, true),
     _MapLayout('tablet large text', Size(800, 1280), 3, true),
-    _MapLayout('large text', Size(320, 480), 3, false),
+    // The app bar keeps "Stadtkarte" on one row by moving its buttons below
+    // the title, so this phone still has room for the map.
+    _MapLayout('large text', Size(320, 480), 3, true),
+    // Too short for the map beside the guidance: the full view replaces it.
+    _MapLayout('short large text', Size(320, 400), 3, false),
   ];
   for (final layout in layouts) {
     testWidgets('map tile connection guidance works with ${layout.name}',

@@ -9,7 +9,7 @@ import '../../navigation/custom_app_bar.dart';
 import '../shared/guide_details_content.dart';
 
 class SportDetailsPage extends StatelessWidget {
-  const SportDetailsPage({Key? key, required this.sportId}) : super(key: key);
+  const SportDetailsPage({super.key, required this.sportId});
 
   final String sportId;
 
@@ -38,6 +38,7 @@ class SportDetailsPage extends StatelessWidget {
           bottomNavigationBar:
               const CustomBottomNavigationBar(unselectedColor: color),
           body: GuideDetailsContent(
+            contentId: 'sport-description:$sportId',
             images: [
               data['sport_image_path'] as String,
               data['sport_image_path2'] as String,

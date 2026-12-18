@@ -11,12 +11,12 @@ class MenuItem extends StatelessWidget {
   final VoidCallback onTap;
 
   const MenuItem({
-    Key? key,
+    super.key,
     required this.label,
     required this.icon,
     required this.lottieAsset,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

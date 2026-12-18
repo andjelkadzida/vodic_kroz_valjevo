@@ -1,12 +1,12 @@
 ---
 layout: default
 title: Privacy Policy
-description: Vodič kroz Valjevo
+description: VApp - Valjevo Tour Guide
 ---
 
-**Last Updated 20-11-2026**
+**Last Updated 18-12-2026**
 
-This Privacy Policy explains what information the "Vodič kroz Valjevo" app (the "app") handles, why, and what choices you have. The app is developed by Andjelka Dzida ("we", "us").
+This Privacy Policy explains what information the "VApp - Valjevo Tour Guide" app (the "app") handles, why, and what choices you have. The app is developed by Andjelka Dzida ("we", "us").
 
 ## Summary
 

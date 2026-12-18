@@ -1,6 +1,6 @@
 # Security Policy
 
-This policy covers the "Vodič kroz Valjevo" Android and iOS app and the code in
+This policy covers the "VApp - Vodič kroz Valjevo" Android and iOS app and the code in
 this repository.
 
 ## Supported versions

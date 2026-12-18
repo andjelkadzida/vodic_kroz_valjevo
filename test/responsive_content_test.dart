@@ -36,7 +36,6 @@ void main() {
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
   const connectivityEvents =
       MethodChannel('dev.fluttercommunity.plus/connectivity_status');
-  const tts = MethodChannel('flutter_tts');
 
   setUpAll(() async {
     client = FakeParseClient(makeTourFixtures());
@@ -78,7 +77,6 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, (_) async => ['none']);
     messenger.setMockMethodCallHandler(connectivityEvents, (_) async => null);
-    messenger.setMockMethodCallHandler(tts, (_) async => 1);
   });
 
   tearDown(() {
@@ -86,7 +84,6 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, null);
     messenger.setMockMethodCallHandler(connectivityEvents, null);
-    messenger.setMockMethodCallHandler(tts, null);
   });
 
   final screens = <_Screen>[

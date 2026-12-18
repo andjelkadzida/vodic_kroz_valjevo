@@ -8,7 +8,7 @@ import '../../navigation/custom_app_bar.dart';
 import 'restaurant_details.dart';
 
 class Restaurants extends StatelessWidget {
-  const Restaurants({Key? key}) : super(key: key);
+  const Restaurants({super.key});
 
   @override
   Widget build(BuildContext context) {

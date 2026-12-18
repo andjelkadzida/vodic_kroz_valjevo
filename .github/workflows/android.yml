@@ -3,10 +3,13 @@ name: Android build
 # Builds a debug APK. Debug builds are signed with the standard Android debug
 # key, so no keystore or signing secrets are needed.
 #
-# Optional secret (Settings > Secrets and variables > Actions):
-#   ENV_FILE   full contents of the app's .env file, so the APK can load data
-#              from Back4App. Without it, placeholder values are used: the
-#              APK installs and runs, but cannot load remote data.
+# Optional secrets (Settings > Secrets and variables > Actions), one per
+# .env key, so the APK can load data from Back4App:
+#   KEY_APPLICATION_ID     Back4App Application ID
+#   KEY_CLIENT_KEY         Back4App Client key
+#   KEY_PARSE_SERVER_URL   optional; defaults to https://parseapi.back4app.com/
+# Without them, placeholder values are used: the APK installs and runs, but
+# cannot load remote data. Never use the Back4App Master key here.
 
 on:
   push:
@@ -41,21 +44,31 @@ jobs:
           cache: true
 
       # .env is a git-ignored asset declared in pubspec.yaml; the build fails
-      # without it.
+      # without it. It is written from three repository secrets and deleted
+      # at the end of the job.
       - name: Create .env
         env:
-          ENV_FILE: ${{ secrets.ENV_FILE }}
+          APP_ID: ${{ secrets.KEY_APPLICATION_ID }}
+          CLIENT_KEY: ${{ secrets.KEY_CLIENT_KEY }}
+          SERVER_URL: ${{ secrets.KEY_PARSE_SERVER_URL }}
         run: |
-          if [ -n "$ENV_FILE" ]; then
-            printf '%s\n' "$ENV_FILE" > .env
-          else
-            echo "::notice::ENV_FILE secret not set: using placeholder Back4App values."
-            cat > .env <<'EOF'
-          KEY_APPLICATION_ID=ci-placeholder
-          KEY_CLIENT_KEY=ci-placeholder
-          KEY_PARSE_SERVER_URL=https://parseapi.back4app.com/
-          EOF
+          # Pasted secrets often carry stray spaces or line breaks.
+          APP_ID=$(printf '%s' "$APP_ID" | tr -d '[:space:]')
+          CLIENT_KEY=$(printf '%s' "$CLIENT_KEY" | tr -d '[:space:]')
+          SERVER_URL=$(printf '%s' "$SERVER_URL" | tr -d '[:space:]')
+          if [ -z "$APP_ID" ] && [ -z "$CLIENT_KEY" ]; then
+            echo "::notice::Back4App secrets not set: using placeholders; the APK cannot load remote data."
+            APP_ID=ci-placeholder
+            CLIENT_KEY=ci-placeholder
+          elif [ -z "$APP_ID" ] || [ -z "$CLIENT_KEY" ]; then
+            echo "::error::Set both KEY_APPLICATION_ID and KEY_CLIENT_KEY secrets, or neither."
+            exit 1
           fi
+          {
+            echo "KEY_APPLICATION_ID=$APP_ID"
+            echo "KEY_CLIENT_KEY=$CLIENT_KEY"
+            echo "KEY_PARSE_SERVER_URL=${SERVER_URL:-https://parseapi.back4app.com/}"
+          } > .env
 
       - run: flutter pub get
 

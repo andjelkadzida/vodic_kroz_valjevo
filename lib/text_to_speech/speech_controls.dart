@@ -32,6 +32,7 @@ class SpeechControls extends StatefulWidget {
 }
 
 class _SpeechControlsState extends State<SpeechControls> {
+  static final ValueNotifier<int> _submissions = ValueNotifier(0);
   final FluentTts _tts = FluentTts();
   final FocusNode _primaryFocus = FocusNode();
   late final StreamSubscription<SpeechEvent> _events;
@@ -39,6 +40,7 @@ class _SpeechControlsState extends State<SpeechControls> {
   @override
   void initState() {
     super.initState();
+    _submissions.addListener(_onSubmission);
     _events = _tts.events.listen((event) {
       // Words do not change which buttons are shown.
       if (event is! SpeechWord) setState(() {});
@@ -47,15 +49,18 @@ class _SpeechControlsState extends State<SpeechControls> {
 
   @override
   void dispose() {
+    _submissions.removeListener(_onSubmission);
     _events.cancel();
     _primaryFocus.dispose();
     super.dispose();
   }
 
+  void _onSubmission() => setState(() {});
+
   Future<void> _read() async {
     final utterance = _tts.speak(widget.text);
     // Nothing is reported until speech starts.
-    setState(() {});
+    _submissions.value++;
     try {
       await utterance.done;
     } on VoiceUnavailableException catch (error) {

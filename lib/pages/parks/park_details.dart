@@ -38,6 +38,7 @@ class ParkDetailsPage extends StatelessWidget {
           bottomNavigationBar:
               const CustomBottomNavigationBar(unselectedColor: color),
           body: GuideDetailsContent(
+            contentId: 'park-description:$parkId',
             images: [
               data['park_image_path'] as String,
               data['park_image_path2'] as String,

@@ -101,7 +101,8 @@ void main() {
     expect(tester.widget<IconButton>(primary).focusNode!.hasFocus, isTrue);
   });
 
-  testWidgets('other controls can stop speech before it starts', (tester) async {
+  testWidgets('other content with identical text can stop but not pause speech',
+      (tester) async {
     tts.autoStart = false;
     var showFirst = true;
     await tester.pumpWidget(
@@ -116,12 +117,14 @@ void main() {
                 if (showFirst)
                   const SpeechControls(
                     key: ValueKey('first'),
-                    text: 'First',
+                    contentId: 'first',
+                    text: 'Shared text',
                     readLabel: 'Read first',
                   ),
                 const SpeechControls(
                   key: ValueKey('second'),
-                  text: 'Second',
+                  contentId: 'second',
+                  text: 'Shared text',
                   readLabel: 'Read second',
                 ),
                 TextButton(
@@ -145,6 +148,7 @@ void main() {
     await tester.tap(find.text('Hide first'));
     await tester.pump();
     expect(find.byTooltip(messages.stopReading), findsOneWidget);
+    expect(find.byTooltip(messages.pauseReading), findsNothing);
     await tester.tap(find.byTooltip(messages.stopReading));
     await tester.pump();
     expect(find.byTooltip(messages.stopReading), findsNothing);
@@ -211,8 +215,10 @@ void main() {
         home: Scaffold(
           body: Column(
             children: [
-              SpeechControls(text: 'First', readLabel: 'Read first'),
-              SpeechControls(text: 'Second', readLabel: 'Read second'),
+              SpeechControls(
+                  contentId: 'first', text: 'First', readLabel: 'Read first'),
+              SpeechControls(
+                  contentId: 'second', text: 'Second', readLabel: 'Read second'),
             ],
           ),
         ),
@@ -275,7 +281,8 @@ void main() {
         body: StatefulBuilder(builder: (context, setState) {
           update = setState;
           return visible
-              ? const SpeechControls(text: 'Example', readLabel: 'Read')
+              ? const SpeechControls(
+                  contentId: 'example', text: 'Example', readLabel: 'Read')
               : const SizedBox.shrink();
         }),
       ),
@@ -310,8 +317,14 @@ void main() {
           update = setState;
           return visible
               ? const Column(children: [
-                  SpeechControls(text: 'Example', readLabel: 'Read first'),
-                  SpeechControls(text: 'Example', readLabel: 'Read second'),
+                  SpeechControls(
+                      contentId: 'example',
+                      text: 'Example',
+                      readLabel: 'Read first'),
+                  SpeechControls(
+                      contentId: 'example',
+                      text: 'Example',
+                      readLabel: 'Read second'),
                 ])
               : const SizedBox.shrink();
         }),
@@ -360,8 +373,16 @@ void main() {
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => SpeechLanguageScope(child: child!),
-          home: const Scaffold(
-            body: SpeechControls(text: 'Example', readLabel: 'Read'),
+          home: Scaffold(
+            body: Builder(builder: (context) {
+              final messages = AppLocalizations.of(context)!;
+              return SpeechControls(
+                key: ValueKey(messages.localeName),
+                contentId: 'surface',
+                text: messages.surface,
+                readLabel: 'Read',
+              );
+            }),
           ),
         );
     Locale serbian(String script) =>
@@ -370,12 +391,33 @@ void main() {
     await tester.pumpWidget(app(serbian('Latn')));
     await tester.tap(find.byTooltip('Read'));
     await tester.pump(const Duration(milliseconds: 350));
-    expect(speech.isBusy, isTrue);
+    final original = speech.current!;
+    expect(original.text, 'Površina');
 
     await tester.pumpWidget(app(serbian('Cyrl')));
     await tester.pump();
-    expect(speech.isBusy, isTrue);
-    expect(find.byIcon(Icons.stop), findsOneWidget);
+    final controls = find.byType(SpeechControls);
+    final messages = AppLocalizations.of(tester.element(controls))!;
+    expect(tester.widget<SpeechControls>(controls).text, 'Површина');
+    expect(speech.current, same(original));
+    expect(find.byTooltip(messages.stopReading), findsOneWidget);
+    expect(find.byTooltip(messages.pauseReading), findsOneWidget);
+    await tester.tap(find.byTooltip(messages.pauseReading));
+    await tester.pump();
+    expect(find.byTooltip(messages.resumeReading), findsOneWidget);
+    await tester.tap(find.byTooltip(messages.resumeReading));
+    await tester.pump();
+    expect(find.byTooltip(messages.pauseReading), findsOneWidget);
+    expect(speech.current, same(original));
+
+    tts.emit(PlatformEventType.failed, message: 'native playback failure');
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(messages.speechUnavailable), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Read'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(speech.current?.text, 'Површина');
 
     await tester.pumpWidget(app(const Locale('de')));
     await tester.pump();
@@ -399,7 +441,8 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => SpeechLanguageScope(child: child!),
         home: const Scaffold(
-          body: SpeechControls(text: 'Example', readLabel: 'Read'),
+          body: SpeechControls(
+              contentId: 'example', text: 'Example', readLabel: 'Read'),
         ),
       ),
     );
@@ -455,7 +498,8 @@ Future<void> _pumpControls(
         child: child!,
       ),
       home: const Scaffold(
-        body: SpeechControls(text: 'Example', readLabel: 'Read description'),
+        body: SpeechControls(
+            contentId: 'example', text: 'Example', readLabel: 'Read description'),
       ),
     ),
   );

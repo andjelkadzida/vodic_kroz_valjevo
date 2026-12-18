@@ -37,6 +37,7 @@ class SightDetailsPage extends StatelessWidget {
           bottomNavigationBar:
               const CustomBottomNavigationBar(unselectedColor: color),
           body: GuideDetailsContent(
+            contentId: 'sight-description:$sightId',
             images: [
               data['sight_image_path'] as String,
               data['sight_image_path2'] as String,

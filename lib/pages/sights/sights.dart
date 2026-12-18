@@ -197,6 +197,7 @@ class SightListItem extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerRight,
                   child: SpeechControls(
+                    contentId: 'sight-title:${sightData['id']}',
                     text: title,
                     readLabel: localization(context).tapToHearSightName,
                   ),

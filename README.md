@@ -21,7 +21,8 @@ Stop is available while speech starts or plays. Pause is available once the
 utterance is submitted, even before speech starts; Resume continues it when
 paused. If the speech engine cannot pause or resume, the app reports the
 failure. Changing the app language stops speech in the previous language;
-switching between the Serbian Latin and Cyrillic scripts does not interrupt it.
+switching between the Serbian Latin and Cyrillic scripts keeps the current
+narration running and its Pause and Resume controls available.
 Speech uses the installed voice for the selected language. If Serbian is
 unavailable, an installed related-language voice can be used instead; Cyrillic
 text is converted when needed. When no suitable voice is installed, a dialog in

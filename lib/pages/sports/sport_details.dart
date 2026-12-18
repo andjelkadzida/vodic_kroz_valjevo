@@ -38,6 +38,7 @@ class SportDetailsPage extends StatelessWidget {
           bottomNavigationBar:
               const CustomBottomNavigationBar(unselectedColor: color),
           body: GuideDetailsContent(
+            contentId: 'sport-description:$sportId',
             images: [
               data['sport_image_path'] as String,
               data['sport_image_path2'] as String,

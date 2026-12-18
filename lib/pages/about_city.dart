@@ -89,6 +89,7 @@ class _AboutCityContent extends StatelessWidget {
                       title: Text(localization(context).historyOfTheCity),
                       children: [
                         _NarratedText(
+                          contentId: 'city-history',
                           text: data.first['history'] as String,
                           tooltip: localization(context).tapToHearHistory,
                         ),
@@ -103,6 +104,7 @@ class _AboutCityContent extends StatelessWidget {
                               title: Text(legend['title'] as String),
                               children: [
                                 _NarratedText(
+                                  contentId: 'city-legend:${legend['id']}',
                                   text: legend['description'] as String,
                                   tooltip:
                                       localization(context).tapToHearLegend,
@@ -136,29 +138,33 @@ class _CityFacts extends StatelessWidget {
     const populationYear = 2022;
     final facts = <_CityFact>[
       _CityFact(
+        'surface',
         messages.surface,
         messages.citySurfaceValue(surface),
         spokenValue: messages.citySurfaceSpoken(surface),
       ),
       _CityFact(
+        'elevation',
         messages.elevation,
         messages.cityElevationValue(elevation),
         spokenValue: messages.cityElevationSpoken(elevation),
       ),
       _CityFact(
+        'population-density',
         messages.populationDensity,
         messages.cityDensityValue(populationDensity, populationYear),
         spokenValue:
             messages.cityDensitySpoken(populationDensity, populationYear),
       ),
       _CityFact(
+        'population',
         messages.population,
         messages.cityPopulationValue(population, populationYear),
         spokenValue: messages.cityPopulationSpoken(population, populationYear),
       ),
-      _CityFact(messages.district, messages.kolubaraDistrict),
-      _CityFact(messages.cityDay, messages.cityDayDate),
-      _CityFact(messages.saint, messages.saintName),
+      _CityFact('district', messages.district, messages.kolubaraDistrict),
+      _CityFact('city-day', messages.cityDay, messages.cityDayDate),
+      _CityFact('saint', messages.saint, messages.saintName),
     ];
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -247,6 +253,7 @@ class _CityFacts extends StatelessWidget {
       ),
     );
     final controls = SpeechControls(
+      contentId: 'city-fact:${fact.id}',
       text: description,
       readLabel: localization(context).readCityFact(fact.label),
     );
@@ -266,17 +273,23 @@ class _CityFacts extends StatelessWidget {
 }
 
 class _CityFact {
-  const _CityFact(this.label, this.value, {String? spokenValue})
+  const _CityFact(this.id, this.label, this.value, {String? spokenValue})
       : spokenValue = spokenValue ?? value;
 
+  final String id;
   final String label;
   final String value;
   final String spokenValue;
 }
 
 class _NarratedText extends StatelessWidget {
-  const _NarratedText({required this.text, required this.tooltip});
+  const _NarratedText({
+    required this.contentId,
+    required this.text,
+    required this.tooltip,
+  });
 
+  final String contentId;
   final String text;
   final String tooltip;
 
@@ -290,7 +303,11 @@ class _NarratedText extends StatelessWidget {
           Text(text, style: Theme.of(context).textTheme.bodyLarge),
           Align(
             alignment: Alignment.centerRight,
-            child: SpeechControls(text: text, readLabel: tooltip),
+            child: SpeechControls(
+              contentId: contentId,
+              text: text,
+              readLabel: tooltip,
+            ),
           ),
         ],
       ),

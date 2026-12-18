@@ -20,10 +20,13 @@ import 'missing_voice_texts_de.dart';
 class SpeechControls extends StatefulWidget {
   const SpeechControls({
     super.key,
+    required this.contentId,
     required this.text,
     required this.readLabel,
   });
 
+  /// Identifies the narrated item independently of its translated text.
+  final String contentId;
   final String text;
   final String readLabel;
 
@@ -33,6 +36,7 @@ class SpeechControls extends StatefulWidget {
 
 class _SpeechControlsState extends State<SpeechControls> {
   static final Expando<bool> _reported = Expando<bool>();
+  static final Expando<String> _contentIds = Expando<String>();
   static final ValueNotifier<int> _submissions = ValueNotifier(0);
   final FluentTts _tts = FluentTts();
   final FocusNode _primaryFocus = FocusNode();
@@ -53,7 +57,7 @@ class _SpeechControlsState extends State<SpeechControls> {
   @override
   void didUpdateWidget(SpeechControls oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.text != widget.text) _observeCurrent();
+    if (oldWidget.contentId != widget.contentId) _observeCurrent();
   }
 
   @override
@@ -71,6 +75,7 @@ class _SpeechControlsState extends State<SpeechControls> {
 
   Future<void> _read() async {
     final utterance = _tts.speak(widget.text);
+    _contentIds[utterance] = widget.contentId;
     // Nothing is reported until speech starts.
     final observation = _observe(utterance);
     _submissions.value++;
@@ -79,10 +84,13 @@ class _SpeechControlsState extends State<SpeechControls> {
 
   void _observeCurrent() {
     final utterance = _tts.current;
-    if (utterance != null && utterance.text == widget.text) {
+    if (utterance != null && _owns(utterance)) {
       unawaited(_observe(utterance));
     }
   }
+
+  bool _owns(Utterance? utterance) =>
+      utterance != null && _contentIds[utterance] == widget.contentId;
 
   Future<void> _observe(Utterance utterance) async {
     if (identical(_observed, utterance)) return;
@@ -90,13 +98,13 @@ class _SpeechControlsState extends State<SpeechControls> {
     try {
       await utterance.done;
     } catch (error) {
-      if (!mounted || widget.text != utterance.text) return;
+      if (!mounted || !_owns(utterance)) return;
       if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
         // Let an observer on the current route present the dialog first.
         await Future<void>.value();
       }
       if (!mounted ||
-          widget.text != utterance.text ||
+          !_owns(utterance) ||
           _reported[utterance] == true) {
         return;
       }
@@ -209,8 +217,7 @@ class _SpeechControlsState extends State<SpeechControls> {
   @override
   Widget build(BuildContext context) {
     final l10n = localization(context);
-    // Whether the text of this page is the one being read.
-    final isMine = _tts.current?.text == widget.text;
+    final isMine = _owns(_tts.current);
 
     final IconData primaryIcon;
     final String primaryLabel;

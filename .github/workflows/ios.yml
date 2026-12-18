@@ -85,11 +85,19 @@ jobs:
         run: flutter build ios --release --no-codesign
 
       # An IPA is a zip with the app inside a Payload folder; -y keeps the
-      # symbolic links inside the frameworks.
+      # symbolic links inside the frameworks. The app is named after the
+      # Xcode product name (VApp.app), so it is found rather than assumed.
       - name: Package unsigned IPA
         run: |
+          app=$(find build/ios/iphoneos -maxdepth 1 -name '*.app' -print -quit)
+          if [ -z "$app" ]; then
+            echo "::error::No .app found in build/ios/iphoneos."
+            ls -la build/ios/iphoneos || true
+            exit 1
+          fi
+          echo "Packaging $app"
           mkdir -p build/ios/unsigned/Payload
-          cp -R build/ios/iphoneos/Runner.app build/ios/unsigned/Payload/
+          cp -R "$app" build/ios/unsigned/Payload/
           cd build/ios/unsigned
           zip -qry vodic_kroz_valjevo-unsigned.ipa Payload
 

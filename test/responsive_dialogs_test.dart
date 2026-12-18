@@ -273,7 +273,9 @@ void main() {
     expect(dialog, findsNothing);
     expect(gearFocus.hasPrimaryFocus, isTrue);
 
-    tester.view.physicalSize = const Size(800, 360);
+    // Wide enough for "Gaststätten" at 3x beside the buttons: the test font
+    // makes every glyph one em wide, so it needs 660px of title space.
+    tester.view.physicalSize = const Size(1280, 360);
     tester.view.displayFeatures = const [];
     await tester.pumpAndSettle();
     expect(tester.getCenter(gear).dy,

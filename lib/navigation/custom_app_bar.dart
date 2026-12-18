@@ -181,14 +181,18 @@ AppBar customAppBar(BuildContext context, String title, Color color,
   final titleSpace =
       availableWidth - (hasLeading ? leadingWidth : 0) - 2 * titleSpacing;
   final inlineTitleWidth = titleSpace - actions.length * actionSize;
-  // Keep the title and full-size buttons from competing for a narrow pane.
-  final actionsBelowTitle = inlineTitleWidth < 2 * actionSize;
-  final titleWidth = max(1.0, actionsBelowTitle ? titleSpace : inlineTitleWidth);
-  final titleStyle =
+  var titleStyle =
       (Theme.of(context).textTheme.titleLarge ?? const TextStyle()).copyWith(
     color: Colors.white,
     fontSize: 20,
   );
+  final widestWord = _widestWordWidth(context, title, titleStyle);
+  // Keep the title and full-size buttons from competing for a narrow pane,
+  // and move the buttons down before any word would have to break.
+  final actionsBelowTitle =
+      inlineTitleWidth < max(2 * actionSize, widestWord);
+  final titleWidth = max(1.0, actionsBelowTitle ? titleSpace : inlineTitleWidth);
+  titleStyle = _fitWidestWord(context, title, titleStyle, titleWidth);
   final requiredHeight = max(kToolbarHeight,
       measureTextHeight(context, title, titleStyle, titleWidth) + 16);
   final maximumHeight =
@@ -233,6 +237,48 @@ AppBar customAppBar(BuildContext context, String title, Color color,
     iconTheme: iconTheme,
     elevation: (screenSize.width / 150).clamp(0.0, 6.0),
   );
+}
+
+/// Width of the title's widest word, laid out on one line with the user's
+/// text scale.
+double _widestWordWidth(BuildContext context, String title, TextStyle style) {
+  final painter = TextPainter(
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    maxLines: 1,
+  );
+  var widest = 0.0;
+  for (final word in title.split(RegExp(r'\s+'))) {
+    if (word.isEmpty) continue;
+    painter
+      ..text = TextSpan(text: word, style: style)
+      ..layout();
+    widest = max(widest, painter.width);
+  }
+  painter.dispose();
+  return widest;
+}
+
+/// Keeps every word of the title on a single row. Lines still wrap between
+/// words, and the user's text scale is respected; the font only shrinks when
+/// even the full width of the bar is too narrow for the widest word, so a
+/// word such as "Znamenitosti" is never split into "Znamenitos" / "ti".
+TextStyle _fitWidestWord(
+  BuildContext context,
+  String title,
+  TextStyle style,
+  double maxWidth,
+) {
+  var fitted = style;
+  var width = _widestWordWidth(context, title, fitted);
+  // Glyph widths do not scale exactly linearly, so re-measure until it fits.
+  for (var attempt = 0; attempt < 8 && width > maxWidth; attempt++) {
+    final fontSize = fitted.fontSize! * (maxWidth / width) * 0.99;
+    fitted = fitted.copyWith(fontSize: fontSize);
+    width = _widestWordWidth(context, title, fitted);
+  }
+  return fitted;
 }
 
 /// Opens a legal page. When no browser opens it, explains why in a dialog

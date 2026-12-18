@@ -104,6 +104,31 @@ void main() {
       }
     });
 
+    testWidgets('app bar never splits a word on ${scenario.name}',
+        (tester) async {
+      _setViewport(tester, scenario);
+      final controller = ThemeController();
+      addTearDown(controller.dispose);
+      late String titleText;
+      await tester.pumpWidget(ThemeScope(
+        controller: controller,
+        child: _app(
+          scenario,
+          Builder(builder: (context) {
+            titleText = AppLocalizations.of(context)!.sights;
+            return Scaffold(
+              appBar: customAppBar(context, titleText, Colors.blue,
+                  onRefresh: () {}),
+              body: const SizedBox.expand(),
+            );
+          }),
+        ),
+      ));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      _expectNoWordSplit(tester, find.text(titleText));
+    });
+
     testWidgets('language choices remain reachable on ${scenario.name}',
         (tester) async {
       _setViewport(tester, scenario);
@@ -174,6 +199,29 @@ void _expectTextFits(WidgetTester tester, Finder text) {
     textHeightBehavior: richText.textHeightBehavior,
   )..layout(maxWidth: size.width);
   expect(painter.height, lessThanOrEqualTo(size.height + 0.01));
+  painter.dispose();
+}
+
+/// Checks that line breaks fall only between words, never inside one.
+void _expectNoWordSplit(WidgetTester tester, Finder text) {
+  final richText = tester.widget<RichText>(
+    find.descendant(of: text, matching: find.byType(RichText)).first,
+  );
+  final painter = TextPainter(
+    text: richText.text,
+    textDirection: richText.textDirection ?? TextDirection.ltr,
+    textAlign: richText.textAlign,
+    textScaler: richText.textScaler,
+    locale: richText.locale,
+  )..layout(maxWidth: tester.getSize(text).width);
+  final plain = richText.text.toPlainText();
+  for (final match in RegExp(r'\S+').allMatches(plain)) {
+    final first =
+        painter.getLineBoundary(TextPosition(offset: match.start));
+    final last =
+        painter.getLineBoundary(TextPosition(offset: match.end - 1));
+    expect(first, last, reason: '"${match[0]}" was split across lines');
+  }
   painter.dispose();
 }
 

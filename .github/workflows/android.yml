@@ -1,0 +1,126 @@
+name: Android build
+
+# Builds the release App Bundle (for Google Play) and APK.
+#
+# Secrets (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64    upload keystore (.jks), base64-encoded:
+#                              base64 -i upload-keystore.jks | pbcopy   (macOS)
+#                              base64 -w0 upload-keystore.jks           (Linux)
+#   ANDROID_KEYSTORE_PASSWORD  keystore password (storePassword)
+#   ANDROID_KEY_ALIAS          key alias (keyAlias)
+#   ANDROID_KEY_PASSWORD       key password (keyPassword)
+#   ENV_FILE                   full contents of the app's .env file
+#
+# Without the keystore secrets (for example, pull requests from forks), the
+# release build is still checked, but signed with a throwaway key: those
+# artifacts cannot be uploaded to Google Play.
+
+on:
+  push:
+    branches: [ "master" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAS_SIGNING: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
+
+      # .env is a git-ignored asset declared in pubspec.yaml. A signed build
+      # must contain the real values; a test build uses placeholders.
+      - name: Create .env
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          if [ -n "$ENV_FILE" ]; then
+            printf '%s\n' "$ENV_FILE" > .env
+          elif [ "$HAS_SIGNING" = "true" ]; then
+            echo "::error::ENV_FILE secret is missing; a signed build would ship without Back4App keys."
+            exit 1
+          else
+            cat > .env <<'EOF'
+          KEY_APPLICATION_ID=ci-placeholder
+          KEY_CLIENT_KEY=ci-placeholder
+          KEY_PARSE_SERVER_URL=https://parseapi.back4app.com/
+          EOF
+          fi
+
+      # build.gradle reads android/key.properties; storeFile is relative to
+      # android/app. Both files are git-ignored and removed at the end.
+      - name: Set up signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          keystore=android/app/upload-keystore.jks
+          if [ "$HAS_SIGNING" = "true" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          else
+            echo "::notice::No signing secrets: signing with a throwaway key for a test build."
+            KEYSTORE_PASSWORD=$(openssl rand -hex 16)
+            KEY_PASSWORD=$KEYSTORE_PASSWORD
+            KEY_ALIAS=ci
+            keytool -genkeypair -keystore "$keystore" -storetype PKCS12 \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 1 \
+              -dname "CN=CI test build" -noprompt
+          fi
+          {
+            echo "storeFile=upload-keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build App Bundle
+        run: flutter build appbundle --release
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-${{ env.HAS_SIGNING == 'true' && 'release' || 'test-build' }}-${{ github.run_number }}
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/key.properties android/app/upload-keystore.jks .env

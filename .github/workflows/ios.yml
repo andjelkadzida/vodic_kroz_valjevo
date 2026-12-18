@@ -1,30 +1,23 @@
 name: iOS build
 
-# Builds a signed IPA for App Store Connect / TestFlight.
+# Builds the app for release without code signing, and packages it as an
+# unsigned IPA. No Apple certificate or provisioning profile is needed.
+# The IPA cannot be installed or uploaded to App Store Connect as it is; a
+# sideloading tool (for example AltStore or Sideloadly) can sign it with your
+# own Apple ID for testing on a device.
 #
-# The Xcode project signs manually with team 5CLZKYTY8G and the provisioning
-# profile "Valjevo Tour Guide distribution" (bundle ID
-# andjelkadzida.vodicKrozValjevo).
-#
-# Secrets (Settings > Secrets and variables > Actions):
-#   IOS_DISTRIBUTION_CERTIFICATE_BASE64    distribution certificate with its
-#                                          private key, exported from Keychain
-#                                          Access as .p12, base64-encoded:
-#                                          base64 -i certificate.p12 | pbcopy
-#   IOS_DISTRIBUTION_CERTIFICATE_PASSWORD  password chosen when exporting .p12
-#   IOS_PROVISIONING_PROFILE_BASE64        the App Store distribution profile
-#                                          (.mobileprovision), base64-encoded
-#   ENV_FILE                               full contents of the app's .env file
-#
-# Without the signing secrets (for example, pull requests from forks), the
-# app is still compiled for release, without code signing and without an IPA.
+# Optional secrets (Settings > Secrets and variables > Actions), one per
+# .env key, so the app can load data from Back4App:
+#   KEY_APPLICATION_ID     Back4App Application ID
+#   KEY_CLIENT_KEY         Back4App Client key
+#   KEY_PARSE_SERVER_URL   optional; defaults to https://parseapi.back4app.com/
+# Without them, placeholder values are used: the app builds, but cannot load
+# remote data. Never use the Back4App Master key here.
 
 on:
   push:
-    branches: [ "master" ]
-    tags: [ "v*" ]
+    branches: [master]
   pull_request:
-    branches: [ "master" ]
   workflow_dispatch:
 
 concurrency:
@@ -36,22 +29,16 @@ permissions:
 
 jobs:
   build:
+    name: Build unsigned IPA
     runs-on: macos-latest
-    timeout-minutes: 60
-    env:
-      HAS_SIGNING: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 != '' && secrets.IOS_PROVISIONING_PROFILE_BASE64 != '' }}
-      BUNDLE_ID: andjelkadzida.vodicKrozValjevo
-      TEAM_ID: 5CLZKYTY8G
-
+    timeout-minutes: 45
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
 
       - name: Show Xcode version
         run: xcodebuild -version
 
-      - name: Set up Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
           cache: true
@@ -63,117 +50,56 @@ jobs:
           flutter config --enable-swift-package-manager \
             || echo "Swift Package Manager is already enabled by default."
 
-      # .env is a git-ignored asset declared in pubspec.yaml. A signed build
-      # must contain the real values; a test build uses placeholders.
+      # .env is a git-ignored asset declared in pubspec.yaml; the build fails
+      # without it. It is written from three repository secrets and deleted
+      # at the end of the job.
       - name: Create .env
         env:
-          ENV_FILE: ${{ secrets.ENV_FILE }}
+          APP_ID: ${{ secrets.KEY_APPLICATION_ID }}
+          CLIENT_KEY: ${{ secrets.KEY_CLIENT_KEY }}
+          SERVER_URL: ${{ secrets.KEY_PARSE_SERVER_URL }}
         run: |
-          if [ -n "$ENV_FILE" ]; then
-            printf '%s\n' "$ENV_FILE" > .env
-          elif [ "$HAS_SIGNING" = "true" ]; then
-            echo "::error::ENV_FILE secret is missing; a signed build would ship without Back4App keys."
+          # Pasted secrets often carry stray spaces or line breaks.
+          APP_ID=$(printf '%s' "$APP_ID" | tr -d '[:space:]')
+          CLIENT_KEY=$(printf '%s' "$CLIENT_KEY" | tr -d '[:space:]')
+          SERVER_URL=$(printf '%s' "$SERVER_URL" | tr -d '[:space:]')
+          if [ -z "$APP_ID" ] && [ -z "$CLIENT_KEY" ]; then
+            echo "::notice::Back4App secrets not set: using placeholders; the app cannot load remote data."
+            APP_ID=ci-placeholder
+            CLIENT_KEY=ci-placeholder
+          elif [ -z "$APP_ID" ] || [ -z "$CLIENT_KEY" ]; then
+            echo "::error::Set both KEY_APPLICATION_ID and KEY_CLIENT_KEY secrets, or neither."
             exit 1
-          else
-            cat > .env <<'EOF'
-          KEY_APPLICATION_ID=ci-placeholder
-          KEY_CLIENT_KEY=ci-placeholder
-          KEY_PARSE_SERVER_URL=https://parseapi.back4app.com/
-          EOF
           fi
+          {
+            echo "KEY_APPLICATION_ID=$APP_ID"
+            echo "KEY_CLIENT_KEY=$CLIENT_KEY"
+            echo "KEY_PARSE_SERVER_URL=${SERVER_URL:-https://parseapi.back4app.com/}"
+          } > .env
 
-      - name: Install signing certificate and profile
-        if: env.HAS_SIGNING == 'true'
-        env:
-          CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
-          CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
-          PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
-        run: |
-          keychain="$RUNNER_TEMP/signing.keychain-db"
-          keychain_password=$(openssl rand -hex 24)
-          certificate="$RUNNER_TEMP/certificate.p12"
-          profile="$RUNNER_TEMP/profile.mobileprovision"
+      - run: flutter pub get
 
-          # A temporary keychain, deleted at the end of the job.
-          security create-keychain -p "$keychain_password" "$keychain"
-          security set-keychain-settings -lut 21600 "$keychain"
-          security unlock-keychain -p "$keychain_password" "$keychain"
-          printf '%s' "$CERTIFICATE_BASE64" | base64 --decode > "$certificate"
-          security import "$certificate" -P "$CERTIFICATE_PASSWORD" \
-            -A -t cert -f pkcs12 -k "$keychain"
-          security set-key-partition-list -S apple-tool:,apple: \
-            -k "$keychain_password" "$keychain" > /dev/null
-          # Put it first in the search list, keeping the existing keychains.
-          security list-keychains -d user \
-            | xargs security list-keychains -d user -s "$keychain"
-          rm -f "$certificate"
-
-          # Install the profile where both older and newer Xcode look.
-          printf '%s' "$PROFILE_BASE64" | base64 --decode > "$profile"
-          security cms -D -i "$profile" > "$RUNNER_TEMP/profile.plist"
-          uuid=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
-          name=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
-          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" \
-                     "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
-            mkdir -p "$dir"
-            cp "$profile" "$dir/$uuid.mobileprovision"
-          done
-          echo "PROFILE_UUID=$uuid" >> "$GITHUB_ENV"
-          echo "Installed provisioning profile: $name ($uuid)"
-
-          # Export options for an App Store Connect IPA, using this profile.
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key>
-            <string>app-store-connect</string>
-            <key>teamID</key>
-            <string>$TEAM_ID</string>
-            <key>signingStyle</key>
-            <string>manual</string>
-            <key>provisioningProfiles</key>
-            <dict>
-              <key>$BUNDLE_ID</key>
-              <string>$name</string>
-            </dict>
-            <key>uploadSymbols</key>
-            <true/>
-          </dict>
-          </plist>
-          EOF
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build IPA
-        if: env.HAS_SIGNING == 'true'
-        run: |
-          flutter build ipa --release \
-            --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
-
+      # Release, not debug: an iOS debug build only starts when launched
+      # from Xcode or `flutter run`.
       - name: Build without code signing
-        if: env.HAS_SIGNING != 'true'
-        run: |
-          echo "::notice::No signing secrets: compiling without code signing; no IPA is produced."
-          flutter build ios --release --no-codesign
+        run: flutter build ios --release --no-codesign
 
-      - name: Upload IPA
-        if: env.HAS_SIGNING == 'true'
-        uses: actions/upload-artifact@v7
+      # An IPA is a zip with the app inside a Payload folder; -y keeps the
+      # symbolic links inside the frameworks.
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ios/unsigned/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/unsigned/Payload/
+          cd build/ios/unsigned
+          zip -qry vodic_kroz_valjevo-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v7
         with:
-          name: ios-release-${{ github.run_number }}
-          path: build/ios/ipa/*.ipa
+          name: vodic-kroz-valjevo-unsigned-ipa-${{ github.run_number }}
+          path: build/ios/unsigned/vodic_kroz_valjevo-unsigned.ipa
           if-no-files-found: error
           retention-days: 14
 
-      - name: Remove signing files
+      - name: Remove .env
         if: always()
-        run: |
-          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
-          rm -f "$RUNNER_TEMP"/profile.* "$RUNNER_TEMP/ExportOptions.plist" .env
-          if [ -n "${PROFILE_UUID:-}" ]; then
-            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision" \
-                  "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
-          fi
+        run: rm -f .env

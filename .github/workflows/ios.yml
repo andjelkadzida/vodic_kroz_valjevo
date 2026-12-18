@@ -1,0 +1,105 @@
+name: iOS build
+
+# Builds the app for release without code signing, and packages it as an
+# unsigned IPA. No Apple certificate or provisioning profile is needed.
+# The IPA cannot be installed or uploaded to App Store Connect as it is; a
+# sideloading tool (for example AltStore or Sideloadly) can sign it with your
+# own Apple ID for testing on a device.
+#
+# Optional secrets (Settings > Secrets and variables > Actions), one per
+# .env key, so the app can load data from Back4App:
+#   KEY_APPLICATION_ID     Back4App Application ID
+#   KEY_CLIENT_KEY         Back4App Client key
+#   KEY_PARSE_SERVER_URL   optional; defaults to https://parseapi.back4app.com/
+# Without them, placeholder values are used: the app builds, but cannot load
+# remote data. Never use the Back4App Master key here.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
+
+      # The Xcode project uses Swift Package Manager for plugins (no Podfile).
+      # Newer Flutter versions enable it by default and may drop the switch.
+      - name: Enable Swift Package Manager
+        run: |
+          flutter config --enable-swift-package-manager \
+            || echo "Swift Package Manager is already enabled by default."
+
+      # .env is a git-ignored asset declared in pubspec.yaml; the build fails
+      # without it. It is written from three repository secrets and deleted
+      # at the end of the job.
+      - name: Create .env
+        env:
+          APP_ID: ${{ secrets.KEY_APPLICATION_ID }}
+          CLIENT_KEY: ${{ secrets.KEY_CLIENT_KEY }}
+          SERVER_URL: ${{ secrets.KEY_PARSE_SERVER_URL }}
+        run: |
+          # Pasted secrets often carry stray spaces or line breaks.
+          APP_ID=$(printf '%s' "$APP_ID" | tr -d '[:space:]')
+          CLIENT_KEY=$(printf '%s' "$CLIENT_KEY" | tr -d '[:space:]')
+          SERVER_URL=$(printf '%s' "$SERVER_URL" | tr -d '[:space:]')
+          if [ -z "$APP_ID" ] && [ -z "$CLIENT_KEY" ]; then
+            echo "::notice::Back4App secrets not set: using placeholders; the app cannot load remote data."
+            APP_ID=ci-placeholder
+            CLIENT_KEY=ci-placeholder
+          elif [ -z "$APP_ID" ] || [ -z "$CLIENT_KEY" ]; then
+            echo "::error::Set both KEY_APPLICATION_ID and KEY_CLIENT_KEY secrets, or neither."
+            exit 1
+          fi
+          {
+            echo "KEY_APPLICATION_ID=$APP_ID"
+            echo "KEY_CLIENT_KEY=$CLIENT_KEY"
+            echo "KEY_PARSE_SERVER_URL=${SERVER_URL:-https://parseapi.back4app.com/}"
+          } > .env
+
+      - run: flutter pub get
+
+      # Release, not debug: an iOS debug build only starts when launched
+      # from Xcode or `flutter run`.
+      - name: Build without code signing
+        run: flutter build ios --release --no-codesign
+
+      # An IPA is a zip with the app inside a Payload folder; -y keeps the
+      # symbolic links inside the frameworks.
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ios/unsigned/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/unsigned/Payload/
+          cd build/ios/unsigned
+          zip -qry vodic_kroz_valjevo-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vodic-kroz-valjevo-unsigned-ipa-${{ github.run_number }}
+          path: build/ios/unsigned/vodic_kroz_valjevo-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Remove .env
+        if: always()
+        run: rm -f .env

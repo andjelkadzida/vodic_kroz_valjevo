@@ -323,13 +323,20 @@ void main() {
     await tester.pump();
     update(() => visible = true);
     await tester.pump();
-    tts.voicesCompleter!.complete([]);
+    tts.voicesCompleter!.complete(const [
+      Voice(id: 'en', name: 'English', locale: 'en'),
+    ]);
     await tester.pump();
     await tester.pump();
-    expect(find.text(germanMissingVoiceTexts.title), findsOneWidget);
+    final dialogTitle = find.text(
+      germanMissingVoiceTexts.title,
+      skipOffstage: false,
+    );
+    expect(dialogTitle, findsOneWidget);
+    expect(tts.requests, isEmpty);
     await tester.tap(find.text(germanMissingVoiceTexts.cancel));
     await tester.pumpAndSettle();
-    expect(find.text(germanMissingVoiceTexts.title), findsNothing);
+    expect(dialogTitle, findsNothing);
   });
 
   testWidgets('a rejected pause shows the localized failure', (tester) async {

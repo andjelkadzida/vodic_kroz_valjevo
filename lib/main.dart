@@ -36,14 +36,24 @@ Future<bool> initializeApplication() async {
   final back4App = await loadBack4AppConfig();
 
   await Future.wait([
-    FluentTts().configureAudio(
-      otherAudio: OtherAudio.mix,
-      iosSession: const IosAudioSession(
-        category: IosAudioCategory.playback,
-        options: {IosAudioOption.mixWithOthers},
-        mode: IosAudioMode.voicePrompt,
-      ),
-    ),
+    () async {
+      try {
+        await FluentTts().configureAudio(
+          otherAudio: OtherAudio.mix,
+          iosSession: const IosAudioSession(
+            category: IosAudioCategory.playback,
+            options: {IosAudioOption.mixWithOthers},
+            mode: IosAudioMode.voicePrompt,
+          ),
+        );
+      } catch (error, stackTrace) {
+        FlutterError.reportError(FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'Configuring speech audio',
+        ));
+      }
+    }(),
     Parse().initialize(
       back4App.applicationId,
       back4App.serverUrl.toString(),

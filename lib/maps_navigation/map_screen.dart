@@ -15,6 +15,7 @@ class MapScreen {
 
     await MapLauncher.directions(
       LocationCoords(destinationLatitude, destinationLongitude),
+      mode: TravelMode.walking,
     ).show();
   }
 }

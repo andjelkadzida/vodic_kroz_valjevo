@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' show SemanticsAction;
 
+import 'package:fluent_tts/fluent_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,9 +20,9 @@ import 'package:vodic_kroz_valjevo/pages/shared/tour_photo_gallery.dart';
 import 'package:vodic_kroz_valjevo/pages/sights/sight_details_page.dart';
 import 'package:vodic_kroz_valjevo/pages/sport_and_recreation.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
-import 'package:vodic_kroz_valjevo/text_to_speech/text_to_speech_config.dart';
 
 import 'support/fake_parse_client.dart';
+import 'support/fake_tts_platform.dart';
 import 'support/tour_fixtures.dart';
 
 void main() {
@@ -29,9 +30,10 @@ void main() {
   late FakeParseClient client;
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
   const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
-  const tts = MethodChannel('flutter_tts');
+  final tts = FakeTtsPlatform();
 
   setUpAll(() async {
+    TtsPlatform.instance = tts;
     client = FakeParseClient(makeTourFixtures());
     await Parse().initialize(
       'test-application',
@@ -51,6 +53,7 @@ void main() {
   });
 
   setUp(() async {
+    FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
     for (final collection in TourCollection.values) {
       TourDataService.instance.refresh(collection);
@@ -59,24 +62,15 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, (_) async => ['none']);
     messenger.setMockMethodCallHandler(events, (_) async => null);
-    messenger.setMockMethodCallHandler(tts, (call) async {
-      if (call.method == 'speak') {
-        TextToSpeechConfig.instance.flutterTts.startHandler?.call();
-      } else if (call.method == 'pause') {
-        TextToSpeechConfig.instance.flutterTts.pauseHandler?.call();
-      }
-      return 1;
-    });
-    await TextToSpeechConfig.instance.stopSpeaking();
+    await FluentTts().stop();
   });
 
   tearDown(() async {
-    await TextToSpeechConfig.instance.stopSpeaking();
+    await FluentTts().stop();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, null);
     messenger.setMockMethodCallHandler(events, null);
-    messenger.setMockMethodCallHandler(tts, null);
   });
 
   testWidgets('photo controls navigate, zoom, move, and reset without gestures',

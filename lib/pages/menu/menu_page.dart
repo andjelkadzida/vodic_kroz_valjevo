@@ -14,7 +14,7 @@ import '../sport_and_recreation.dart';
 import 'menu_item.dart';
 
 class MenuPage extends StatelessWidget {
-  const MenuPage({Key? key}) : super(key: key);
+  const MenuPage({super.key});
 
   @override
   Widget build(BuildContext context) {

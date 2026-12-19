@@ -15,7 +15,7 @@ import 'parks/park_details.dart';
 import 'sports/sport_details.dart';
 
 class SportsAndRecreation extends StatelessWidget {
-  const SportsAndRecreation({Key? key}) : super(key: key);
+  const SportsAndRecreation({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -153,13 +153,13 @@ class _RecreationCarousel extends StatelessWidget {
 
 class _PagedRecreationCards extends StatefulWidget {
   const _PagedRecreationCards({
-    Key? key,
+    super.key,
     required this.data,
     required this.isPark,
     required this.fraction,
     required this.cardHeight,
     required this.cacheWidth,
-  }) : super(key: key);
+  });
 
   final List<Map<String, dynamic>> data;
   final bool isPark;

@@ -20,8 +20,7 @@ class NavItem {
 
 class CustomBottomNavigationBar extends StatefulWidget {
   final Color unselectedColor;
-  const CustomBottomNavigationBar({Key? key, required this.unselectedColor})
-      : super(key: key);
+  const CustomBottomNavigationBar({super.key, required this.unselectedColor});
 
   @override
   CustomBottomNavigationBarState createState() =>

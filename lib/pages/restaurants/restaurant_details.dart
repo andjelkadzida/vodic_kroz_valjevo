@@ -9,8 +9,7 @@ import '../../navigation/custom_app_bar.dart';
 import '../shared/hospitality_details_content.dart';
 
 class RestaurantDetailsPage extends StatelessWidget {
-  const RestaurantDetailsPage({Key? key, required this.restaurantId})
-      : super(key: key);
+  const RestaurantDetailsPage({super.key, required this.restaurantId});
 
   final String restaurantId;
 

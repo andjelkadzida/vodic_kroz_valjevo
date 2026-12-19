@@ -1,3 +1,4 @@
+import 'package:fluent_tts/fluent_tts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +12,7 @@ import 'helper/theme_controller.dart';
 import 'localization/locale_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/home_page.dart';
-import 'text_to_speech/text_to_speech_config.dart';
+import 'text_to_speech/speech_language_scope.dart';
 
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates =
     <LocalizationsDelegate<dynamic>>[
@@ -35,7 +36,24 @@ Future<bool> initializeApplication() async {
   final back4App = await loadBack4AppConfig();
 
   await Future.wait([
-    TextToSpeechConfig.instance.setEngine(),
+    () async {
+      try {
+        await FluentTts().configureAudio(
+          otherAudio: OtherAudio.mix,
+          iosSession: const IosAudioSession(
+            category: IosAudioCategory.playback,
+            options: {IosAudioOption.mixWithOthers},
+            mode: IosAudioMode.voicePrompt,
+          ),
+        );
+      } catch (error, stackTrace) {
+        FlutterError.reportError(FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'Configuring speech audio',
+        ));
+      }
+    }(),
     Parse().initialize(
       back4App.applicationId,
       back4App.serverUrl.toString(),
@@ -48,8 +66,7 @@ Future<bool> initializeApplication() async {
 
 class ApplicationBootstrap extends StatefulWidget {
   const ApplicationBootstrap(
-      {Key? key, this.initialize = initializeApplication})
-      : super(key: key);
+      {super.key, this.initialize = initializeApplication});
 
   final Future<bool> Function() initialize;
 
@@ -211,10 +228,10 @@ class VodicKrozValjevo extends StatefulWidget {
   final ThemeController? themeController;
 
   const VodicKrozValjevo({
-    Key? key,
+    super.key,
     required this.isFirstRun,
     this.themeController,
-  }) : super(key: key);
+  });
 
   @override
   State<VodicKrozValjevo> createState() => _VodicKrozValjevo();
@@ -260,7 +277,8 @@ class _VodicKrozValjevo extends State<VodicKrozValjevo> {
             localizationsDelegates: appLocalizationsDelegates,
             locale: _localeController.locale,
             debugShowCheckedModeBanner: false,
-            builder: (context, child) => FoldableLayout(child: child!),
+            builder: (context, child) =>
+                SpeechLanguageScope(child: FoldableLayout(child: child!)),
             theme: appTheme(Brightness.light),
             darkTheme: appTheme(Brightness.dark),
             themeMode: _themeController.mode,

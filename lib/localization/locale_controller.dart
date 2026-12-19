@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../text_to_speech/text_to_speech_config.dart';
 import 'supported_languages.dart';
 
 class LocaleController extends ChangeNotifier {
@@ -29,7 +28,6 @@ class LocaleController extends ChangeNotifier {
     if (_locale == value) return;
     _locale = value;
     notifyListeners();
-    TextToSpeechConfig.instance.setLanguage(value.languageCode);
   }
 
   @override
@@ -41,10 +39,10 @@ class LocaleController extends ChangeNotifier {
 
 class LocaleScope extends InheritedNotifier<LocaleController> {
   const LocaleScope({
-    Key? key,
+    super.key,
     required LocaleController controller,
-    required Widget child,
-  }) : super(key: key, notifier: controller, child: child);
+    required super.child,
+  }) : super(notifier: controller);
 
   static LocaleController of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<LocaleScope>();

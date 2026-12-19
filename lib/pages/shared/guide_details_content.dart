@@ -7,18 +7,20 @@ import 'tour_photo_gallery.dart';
 
 class GuideDetailsContent extends StatelessWidget {
   const GuideDetailsContent({
-    Key? key,
+    super.key,
     required this.images,
     required this.imageLabel,
+    required this.contentId,
     required this.description,
     required this.readTooltip,
     required this.accentColor,
     this.onNavigate,
     this.navigationHint,
-  }) : super(key: key);
+  });
 
   final List<String> images;
   final String imageLabel;
+  final String contentId;
   final String description;
   final String readTooltip;
   final Color accentColor;
@@ -88,6 +90,7 @@ class GuideDetailsContent extends StatelessWidget {
                             ),
                           ),
                           SpeechControls(
+                            contentId: contentId,
                             text: description,
                             readLabel: readTooltip,
                           ),

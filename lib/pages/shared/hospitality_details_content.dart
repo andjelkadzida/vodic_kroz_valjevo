@@ -7,7 +7,7 @@ import 'tour_photo_gallery.dart';
 
 class HospitalityDetailsContent extends StatelessWidget {
   const HospitalityDetailsContent({
-    Key? key,
+    super.key,
     required this.title,
     required this.images,
     required this.imageLabel,
@@ -16,7 +16,7 @@ class HospitalityDetailsContent extends StatelessWidget {
     required this.onNavigate,
     this.website,
     this.stars,
-  }) : super(key: key);
+  });
 
   final String title;
   final List<String> images;

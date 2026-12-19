@@ -1,12 +1,16 @@
+import 'dart:async';
+
+import 'package:fluent_tts/fluent_tts.dart';
+import 'package:fluent_tts/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../localization/supported_languages.dart';
-import 'text_to_speech_config.dart';
+import 'missing_voice_texts_de.dart';
 
 /// Displays text-to-speech controls for the current page.
 ///
-/// State of reading is shared across the entire application, so the buttons on each
-/// page refresh themselves automatically:
+/// fluent_tts holds the state of reading for the entire application, so the
+/// buttons on each page follow it:
 ///  - nothing is being read:                 [play]
 ///  - this text is starting:                 [pause] [stop]
 ///  - the text of this page is being read:   [pause] [stop]
@@ -15,11 +19,14 @@ import 'text_to_speech_config.dart';
 ///  - the text of another page is paused:    [play this] [stop]
 class SpeechControls extends StatefulWidget {
   const SpeechControls({
-    Key? key,
+    super.key,
+    required this.contentId,
     required this.text,
     required this.readLabel,
-  }) : super(key: key);
+  });
 
+  /// Identifies the narrated item independently of its translated text.
+  final String contentId;
   final String text;
   final String readLabel;
 
@@ -28,36 +35,156 @@ class SpeechControls extends StatefulWidget {
 }
 
 class _SpeechControlsState extends State<SpeechControls> {
+  static final Expando<bool> _reported = Expando<bool>();
+  static final Expando<String> _contentIds = Expando<String>();
+  static final ValueNotifier<int> _submissions = ValueNotifier(0);
+  final FluentTts _tts = FluentTts();
   final FocusNode _primaryFocus = FocusNode();
-  late int _lastPlaybackErrorRevision;
+  late final StreamSubscription<SpeechEvent> _events;
+  Utterance? _observed;
 
   @override
   void initState() {
     super.initState();
-    final speech = TextToSpeechConfig.instance;
-    _lastPlaybackErrorRevision = speech.playbackErrorRevision;
-    speech.addListener(_handlePlaybackChange);
+    _submissions.addListener(_onSubmission);
+    _events = _tts.events.listen((event) {
+      // Words do not change which buttons are shown.
+      if (event is! SpeechWord) setState(() {});
+    });
+    _observeCurrent();
+  }
+
+  @override
+  void didUpdateWidget(SpeechControls oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.contentId != widget.contentId) _observeCurrent();
   }
 
   @override
   void dispose() {
-    TextToSpeechConfig.instance.removeListener(_handlePlaybackChange);
+    _submissions.removeListener(_onSubmission);
+    _events.cancel();
     _primaryFocus.dispose();
     super.dispose();
   }
 
-  void _handlePlaybackChange() {
-    final speech = TextToSpeechConfig.instance;
-    if (_lastPlaybackErrorRevision == speech.playbackErrorRevision) return;
-    _lastPlaybackErrorRevision = speech.playbackErrorRevision;
-    if (speech.playbackErrorText != widget.text) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _showFailure(context);
-    });
+  void _onSubmission() {
+    _observeCurrent();
+    setState(() {});
   }
 
-  void _showFailure(BuildContext context) {
-    if (!context.mounted) return;
+  Future<void> _read() async {
+    final utterance = _tts.speak(widget.text);
+    _contentIds[utterance] = widget.contentId;
+    // Nothing is reported until speech starts.
+    final observation = _observe(utterance);
+    _submissions.value++;
+    await observation;
+  }
+
+  void _observeCurrent() {
+    final utterance = _tts.current;
+    if (utterance != null && _owns(utterance)) {
+      unawaited(_observe(utterance));
+    }
+  }
+
+  bool _owns(Utterance? utterance) =>
+      utterance != null && _contentIds[utterance] == widget.contentId;
+
+  Future<void> _observe(Utterance utterance) async {
+    if (identical(_observed, utterance)) return;
+    _observed = utterance;
+    try {
+      await utterance.done;
+    } catch (error) {
+      if (!mounted || !_owns(utterance)) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+        // Let an observer on the current route present the dialog first.
+        await Future<void>.value();
+      }
+      if (!mounted ||
+          !_owns(utterance) ||
+          _reported[utterance] == true) {
+        return;
+      }
+      _reported[utterance] = true;
+      if (error is VoiceUnavailableException) {
+        await _showMissingVoice(error);
+      } else {
+        debugPrint('Text-to-speech failed: $error');
+        _showFailure();
+      }
+    }
+  }
+
+  Future<void> _setPaused(bool paused) async {
+    final utterance = _tts.current;
+    final changed = await (paused ? _tts.pause() : _tts.resume());
+    // False also means that the utterance ended or is already in that state.
+    if (!changed &&
+        mounted &&
+        utterance != null &&
+        identical(_tts.current, utterance) &&
+        _tts.isPaused != paused) {
+      _showFailure();
+    }
+  }
+
+  Future<void> _stop() {
+    // Stop disappears, so its focus goes to the primary action.
+    _primaryFocus.requestFocus();
+    return _tts.stop();
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    try {
+      await action();
+    } catch (error) {
+      debugPrint('Text-to-speech failed: $error');
+      if (mounted) _showFailure();
+    }
+  }
+
+  Future<void> _showMissingVoice(VoiceUnavailableException error) {
+    final locale = Localizations.localeOf(context);
+    return showMissingVoiceDialog(
+      context,
+      error,
+      texts: locale.languageCode == 'de'
+          ? germanMissingVoiceTexts
+          : MissingVoiceTexts.forLocale(locale),
+      builder: (dialogContext, content) => AlertDialog(
+        scrollable: true,
+        title: Text(content.title),
+        content: Text('${content.message}\n\n${content.hint}'),
+        actions: [
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            onPressed: () => Navigator.of(dialogContext)
+                .pop(MissingVoiceChoice.cancel),
+            child: Text(content.cancelLabel),
+          ),
+          if (content.relatedLabel != null)
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => Navigator.of(dialogContext)
+                  .pop(MissingVoiceChoice.useRelated),
+              child: Text(content.relatedLabel!),
+            ),
+          TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            autofocus: true,
+            onPressed: () => Navigator.of(dialogContext)
+                .pop(MissingVoiceChoice.install),
+            child: Text(content.installLabel),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showFailure() {
     ScaffoldMessenger.of(context)
       ..removeCurrentSnackBar()
       ..showSnackBar(
@@ -71,27 +198,17 @@ class _SpeechControlsState extends State<SpeechControls> {
       );
   }
 
-  Future<void> _run(
-      BuildContext context, Future<void> Function() action) async {
-    try {
-      await action();
-    } catch (error) {
-      debugPrint('Text-to-speech failed: ${error.runtimeType}');
-      if (context.mounted) _showFailure(context);
-    }
-  }
-
   Widget _button({
     required IconData icon,
     required String label,
-    required VoidCallback onPressed,
+    required Future<void> Function() action,
     FocusNode? focusNode,
   }) {
     return IconButton(
       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       visualDensity: VisualDensity.standard,
       tooltip: label,
-      onPressed: onPressed,
+      onPressed: () => _run(action),
       focusNode: focusNode,
       icon: Icon(icon, semanticLabel: label),
     );
@@ -99,55 +216,44 @@ class _SpeechControlsState extends State<SpeechControls> {
 
   @override
   Widget build(BuildContext context) {
-    final speech = TextToSpeechConfig.instance;
+    final l10n = localization(context);
+    final isMine = _owns(_tts.current);
 
-    return ListenableBuilder(
-      listenable: speech,
-      builder: (context, _) {
-        final l10n = localization(context);
-        // Whether the text of this page is active.
-        final isMine = speech.isCurrent(widget.text);
+    final IconData primaryIcon;
+    final String primaryLabel;
+    final Future<void> Function() primaryAction;
+    if (!isMine) {
+      primaryIcon = Icons.play_arrow;
+      primaryLabel = widget.readLabel;
+      primaryAction = _read;
+    } else if (_tts.isPaused) {
+      primaryIcon = Icons.play_arrow;
+      primaryLabel = l10n.resumeReading;
+      primaryAction = () => _setPaused(false);
+    } else {
+      primaryIcon = Icons.pause;
+      primaryLabel = l10n.pauseReading;
+      primaryAction = () => _setPaused(true);
+    }
 
-        IconData primaryIcon;
-        String primaryLabel;
-        VoidCallback primaryAction;
-        if (isMine && speech.isPaused) {
-          primaryIcon = Icons.play_arrow;
-          primaryLabel = l10n.resumeReading;
-          primaryAction = () => _run(context, speech.resumeSpeaking);
-        } else if (isMine && (speech.isPlaying || speech.isStarting)) {
-          primaryIcon = Icons.pause;
-          primaryLabel = l10n.pauseReading;
-          primaryAction = () => _run(context, speech.pauseSpeaking);
-        } else {
-          primaryIcon = Icons.play_arrow;
-          primaryLabel = widget.readLabel;
-          primaryAction = () => _run(context, () => speech.speak(widget.text));
-        }
-
-        return Wrap(
-          children: [
-            // Keep the primary action mounted so it retains focus as playback
-            // changes between Read, Pause, and Resume.
-            _button(
-              icon: primaryIcon,
-              label: primaryLabel,
-              focusNode: _primaryFocus,
-              onPressed: primaryAction,
-            ),
-            // Stop: for any active text, from this or another page.
-            if (speech.isActive)
-              _button(
-                icon: Icons.stop,
-                label: l10n.stopReading,
-                onPressed: () => _run(context, () async {
-                  if (mounted) _primaryFocus.requestFocus();
-                  await speech.stopSpeaking();
-                }),
-              ),
-          ],
-        );
-      },
+    return Wrap(
+      children: [
+        // Keep the primary action mounted so it retains focus as playback
+        // changes between Read, Pause, and Resume.
+        _button(
+          icon: primaryIcon,
+          label: primaryLabel,
+          focusNode: _primaryFocus,
+          action: primaryAction,
+        ),
+        // Stop: for any active text, from this or another page.
+        if (_tts.isBusy)
+          _button(
+            icon: Icons.stop,
+            label: l10n.stopReading,
+            action: _stop,
+          ),
+      ],
     );
   }
 }

@@ -38,8 +38,7 @@ class LanguageButton extends StatelessWidget {
   final bool calledFromNavBar;
 
   const LanguageButton(
-      {Key? key, required this.language, this.calledFromNavBar = false})
-      : super(key: key);
+      {super.key, required this.language, this.calledFromNavBar = false});
 
   Future<void> _select(BuildContext context) async {
     await LocaleScope.of(context).select(language.key);

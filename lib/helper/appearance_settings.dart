@@ -36,7 +36,7 @@ Future<void> showSettingsDialog(BuildContext context) => showDialog<void>(
     );
 
 class AppearanceSettings extends StatefulWidget {
-  const AppearanceSettings({Key? key}) : super(key: key);
+  const AppearanceSettings({super.key});
 
   @override
   State<AppearanceSettings> createState() => _AppearanceSettingsState();

@@ -12,7 +12,7 @@ import 'hotels/hotels.dart';
 import 'restaurants/restaurants.dart';
 
 class HotelsAndRestaurants extends StatelessWidget {
-  const HotelsAndRestaurants({Key? key}) : super(key: key);
+  const HotelsAndRestaurants({super.key});
 
   @override
   Widget build(BuildContext context) {

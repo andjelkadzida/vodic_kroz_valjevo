@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -9,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Valjevo tour guide';
+  String get appTitle => 'VApp - Valjevo tour guide';
 
   @override
   String get homePage => 'Home';
@@ -19,11 +20,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sights => 'Sights';
-
-  @override
-  String sightName(Object name) {
-    return 'Name of the sight: $name';
-  }
 
   @override
   String get sportRecreation => 'Sport & recreation';
@@ -48,9 +44,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get german => 'German';
-
-  @override
-  String get museum => 'Museum';
 
   @override
   String get languageMenu => 'Language menu';
@@ -173,22 +166,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get closeDialog => 'Close dialog';
-
-  @override
   String get details => 'Details';
 
   @override
   String get hotelImage => 'Hotel image';
 
   @override
-  String get hotelName => 'Hotel name: ';
-
-  @override
   String get restaurants => 'Restaurants';
-
-  @override
-  String get restaurantName => 'Restaurant name: ';
 
   @override
   String get restaurantImage => 'Restaurant image';
@@ -352,12 +336,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get operatingSystem => 'Operating System';
 
   @override
-  String get selectOS => 'Please select an operating system';
-
-  @override
-  String get selectOSLabel => 'Press to select the operating system.';
-
-  @override
   String get deviceModel => 'Device Model';
 
   @override
@@ -395,9 +373,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bugDescriptionLabel => 'Bug description input field';
 
   @override
-  String get osLabel => 'Operating system dropdown';
-
-  @override
   String get fileUploadLabel => 'File upload button';
 
   @override
@@ -418,9 +393,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoSource => 'Source of the photos';
-
-  @override
-  String get copyrightOfImages => 'Copyright of the photos';
 
   @override
   String get noInternetConnection => 'No Internet Connection!';
@@ -446,7 +418,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutAppDescription =>
-      'Explore effortlessly with our Tour Guide App, your pocket-sized travel expert. Dive into the essence of each destination with detailed guides on sights, hotels, restaurants, parks, and sports facilities. Navigate with ease and listen to rich narratives about your surroundings, making every journey an immersive experience. Designed for accessibility, our app ensures a seamless experience for all travelers. Embark on a journey of discovery and let us guide you to the wonders of the world, all from the palm of your hand';
+      'Explore effortlessly with VApp - Valjevo Tour Guide, your pocket-sized travel expert. Dive into the essence of each destination with detailed guides on sights, hotels, restaurants, parks, and sports facilities. Navigate with ease and listen to rich narratives about your surroundings, making every journey an immersive experience. Designed for accessibility, our app ensures a seamless experience for all travelers. Embark on a journey of discovery and let us guide you to the wonders of the world, all from the palm of your hand';
 
   @override
   String get privacyPolicy => 'Privacy Policy';
@@ -559,9 +531,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saintName => 'Trojice (Duhovi)';
 
   @override
-  String get indicator => 'Indicator';
-
-  @override
   String get cityFactsTitle => 'Key facts about Valjevo';
 
   @override
@@ -574,135 +543,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get termsOfUse => 'Terms of Use';
 
   @override
-  String get infoByYou => 'Information Provided by You';
-
-  @override
-  String get infoByYouContent =>
-      'When you interact with us by contacting us, providing feedback, or completing forms, Vodič Kroz Valjevo may gather additional data like your location, internet connectivity details, and more.';
-
-  @override
-  String get autoCollectedData =>
-      'Information Collected Automatically By Vodič Kroz Valjevo';
-
-  @override
-  String get autoCollectedDataContent =>
-      'Vodič Kroz Valjevo automatically collects data such as your device information when you utilize our Services or Apps.';
-
-  @override
-  String get localStorage => 'Local Storage Notice';
-
-  @override
-  String get localStorageContent =>
-      'To enhance our services and gain insights into your interaction patterns, Vodič Kroz Valjevo utilizes local storage technology. Please note that your settings and preferences are stored directly on your device, as we do not use cookies.';
-
-  @override
-  String get useOfInfo => 'Use of Information';
-
-  @override
-  String get useOfInfoContent =>
-      'Vodič Kroz Valjevo may utilize your information to enhance and provide our Services, monitor your activities, communicate with you, offer customer support, and ensure the security of our Terms and Policy.';
-
-  @override
-  String get thirdParty => 'Third-Party Access to Your Information';
-
-  @override
-  String get thirdPartyContent =>
-      'Your data may be shared with third parties as outlined in our Terms and Policy for various reasons, including but not limited to, collaboration with service providers and legal compliance.';
-
-  @override
-  String get tearmsOfAnd => 'Terms of Use and Privacy Policy of Third Parties';
-
-  @override
-  String get tearmsOfAndContent =>
-      'You acknowledge that Vodič Kroz Valjevo utilizes third-party services, which we do not manage or secure, and it\'s your responsibility to review their policies.';
-
-  @override
-  String get ongoingAmend => 'Ongoing Amendments';
-
-  @override
-  String get ongoingAmendContent =>
-      'Vodič Kroz Valjevo reserves the right to modify this Privacy Policy, with changes taking immediate effect upon posting. Continuous use of our Service post-modification implies your agreement to the amendments.';
-
-  @override
-  String get contact => 'Contact';
-
-  @override
-  String get contactContent =>
-      'For any inquiries or concerns regarding this Privacy Policy, please reach out to us via email.';
-
-  @override
   String get mapCredits => 'Map Credits';
 
   @override
-  String get mapCreditsContent =>
-      'We acknowledge the contributions of projects like Open Street Map in providing scalable map data.';
+  String get legalPageUnavailable =>
+      'The page could not be opened in a web browser. Copy the link to open it another way.';
 
   @override
-  String lastUpdated(Object date) {
-    return 'Last Updated $date';
-  }
+  String get copyLink => 'Copy link';
 
   @override
-  String get termsContent =>
-      'Welcome to Vodic Kroz Valjevo, a mobile application developed and maintained by Andjelka Dzida (\'we\', \'us\', or \'our\'). By downloading, accessing, or using our mobile application, you agree to be bound by these Terms of Service (\'Terms\'). If you do not agree to these Terms, please do not use our application.';
-
-  @override
-  String get acceptanceTerms => 'Acceptance of Terms';
-
-  @override
-  String get acceptanceTermsContent =>
-      'You agree that by accessing or using our app, you are agreeing to these Terms and our Privacy Policy.';
-
-  @override
-  String get termsChanges => 'Changes to Terms of Service';
-
-  @override
-  String get termsChangesContent =>
-      'We reserve the right to modify these Terms at any time. Your continued use of the app following any changes indicates your acceptance of the new Terms.';
-
-  @override
-  String get privacyContent =>
-      'Our Privacy Policy describes how we handle the information you provide to us when you use our app. By using our app, you agree to the collection and use of information in accordance with our Privacy Policy.';
-
-  @override
-  String get userConduct => 'User Conduct';
-
-  @override
-  String get userConductContent =>
-      'You agree not to engage in any conduct that is unlawful, infringes on the rights of others, or is otherwise objectionable.';
-
-  @override
-  String get intellectualProperty => 'Intellectual Property';
-
-  @override
-  String get intellectualPropertyContent =>
-      'The app and its original content, features, and functionality are and will remain the exclusive property of Andjelka Dzida and its licensors.';
-
-  @override
-  String get userGen => 'User-Generated Content';
-
-  @override
-  String get userGenContent =>
-      'You may be able to submit content through the app. You retain all rights to your content, but you grant us a non-exclusive, royalty-free license to use, reproduce, modify, and display your content in connection with the app.';
-
-  @override
-  String get thirdPartServices => 'Third-Party Links and Services';
-
-  @override
-  String get thirdPartServicesContent =>
-      'Our app may contain links to third-party websites or services that are not owned or controlled by us. We are not responsible for the content, privacy policies, or practices of any third-party websites or services.';
-
-  @override
-  String get appChanges => 'Changes to Our App';
-
-  @override
-  String get appChangesContent =>
-      'We reserve the right to modify or discontinue, temporarily or permanently, the app or any service to which it connects, with or without notice and without liability to you.';
-
-  @override
-  String get contactUs => 'Contact Us';
-
-  @override
-  String get contactUsContent =>
-      'If you have any questions about these Terms, please contact us at ';
+  String get linkCopied => 'Link copied';
 }

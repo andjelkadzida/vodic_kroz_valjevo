@@ -20,7 +20,7 @@ import '../navigation/navigation_helper.dart';
 const _mapAttribution = '© OpenStreetMap';
 
 class MapPage extends StatelessWidget {
-  const MapPage({Key? key, this.tileProvider}) : super(key: key);
+  const MapPage({super.key, this.tileProvider});
 
   final TileProvider? tileProvider;
 

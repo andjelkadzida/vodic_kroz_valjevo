@@ -54,10 +54,10 @@ class ThemeController extends ChangeNotifier {
 
 class ThemeScope extends InheritedNotifier<ThemeController> {
   const ThemeScope({
-    Key? key,
+    super.key,
     required ThemeController controller,
-    required Widget child,
-  }) : super(key: key, notifier: controller, child: child);
+    required super.child,
+  }) : super(notifier: controller);
 
   static ThemeController? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ThemeScope>()?.notifier;

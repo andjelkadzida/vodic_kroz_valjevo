@@ -1,11 +1,11 @@
 ---
 layout: default
 title: Terms of Use
-description: Vodič kroz Valjevo
+description: VApp - Valjevo Tour Guide
 permalink: /
 ---
 
-**Last Updated 01-11-2026**
+**Last Updated 18-12-2026**
 
 ## Acceptance of Terms
 

@@ -7,7 +7,7 @@ import '../localization/supported_languages.dart';
 
 class RemoteDataBuilder<T> extends StatefulWidget {
   const RemoteDataBuilder({
-    Key? key,
+    super.key,
     required this.queryKey,
     required this.load,
     required this.onData,
@@ -15,7 +15,7 @@ class RemoteDataBuilder<T> extends StatefulWidget {
     this.refreshSignal,
     this.onRetry,
     this.networkStatus,
-  }) : super(key: key);
+  });
 
   final Object queryKey;
   final Future<T> Function() load;

@@ -6,10 +6,7 @@ import '../core/preference_keys.dart';
 export 'l10n_extension.dart';
 
 /// The values saved for each language choice.
-///
-/// Never change them: they are already stored on users' phones, and a new
-/// value would reset their language. They are the same as in earlier versions
-/// ('Latn', 'Cyrl', 'en', 'de').
+/// Never change them: they are already stored on users' phones, and a new value would reset their language. They are the same as in earlier versions ('Latn', 'Cyrl', 'en', 'de').
 abstract final class LanguageKeys {
   static const String serbianLatin = 'Latn';
   static const String serbianCyrillic = 'Cyrl';
@@ -17,8 +14,7 @@ abstract final class LanguageKeys {
   static const String german = 'de';
 }
 
-// The locales the app can run in. Country codes are plain region codes
-// (RS, US, DE), and only Serbian carries a script code.
+// The locales the app can run in. Country codes are plain region codes (RS, US, DE), and only Serbian carries a script code.
 const Locale serbianLatinLocale = Locale.fromSubtags(
   languageCode: 'sr',
   scriptCode: 'Latn',

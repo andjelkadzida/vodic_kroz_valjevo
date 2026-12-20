@@ -7,8 +7,8 @@ import 'support/test_app.dart';
 
 void main() {
   const expectedNames = [
-    'Srpski (latinica)',
-    'Српски (ћирилица)',
+    'Srpski (Latinica)',
+    'Српски (Ћирилица)',
     'English',
     'Deutsch',
   ];

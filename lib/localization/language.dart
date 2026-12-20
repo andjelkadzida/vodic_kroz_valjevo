@@ -25,12 +25,10 @@ class Language {
   /// The real locale this entry stands for.
   Locale get locale => localeForKey(key);
 
-  /// Each language is listed in its own name, not translated into the
-  /// current one, so someone who lands in the wrong language can still find
-  /// theirs.
+  /// Each language is listed in its own name, not translated into the current one, so someone who lands in the wrong language can still find theirs.
   static const List<Language> nativeLanguages = <Language>[
-    Language(1, '🇷🇸', 'Srpski (latinica)', LanguageKeys.serbianLatin),
-    Language(2, '🇷🇸', 'Српски (ћирилица)', LanguageKeys.serbianCyrillic),
+    Language(1, '🇷🇸', 'Srpski (Latinica)', LanguageKeys.serbianLatin),
+    Language(2, '🇷🇸', 'Српски (Ћирилица)', LanguageKeys.serbianCyrillic),
     Language(3, '🇺🇸', 'English', LanguageKeys.english),
     Language(4, '🇩🇪', 'Deutsch', LanguageKeys.german),
   ];
@@ -52,8 +50,7 @@ class LanguageButton extends StatelessWidget {
     await LocaleScope.of(context).select(language.key);
     HapticFeedback.selectionClick();
     if (!context.mounted) return;
-    // Always close the sheet. On first run, the page that opened it goes on
-    // to the menu, so the sheet is not left open underneath.
+    // Always close the sheet. On first run, the page that opened it goes on to the menu, so the sheet is not left open underneath.
     Navigator.pop(context, true);
     if (calledFromNavBar) HapticFeedback.mediumImpact();
   }
@@ -114,8 +111,7 @@ Future<void> showLanguageMenuIfNeeded(BuildContext context) async {
   navigateTo(context, const MenuPage(), route: AppRoutes.menu);
 }
 
-/// Completes with true when a language was chosen, or null when the sheet
-/// was dismissed.
+/// Completes with true when a language was chosen, or null when the sheet was dismissed.
 Future<bool?> showLanguageMenu(
   BuildContext context, {
   bool calledFromNavBar = false,

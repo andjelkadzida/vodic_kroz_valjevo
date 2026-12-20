@@ -25,8 +25,7 @@ const MissingVoiceTexts germanMissingVoiceTexts = MissingVoiceTexts(
     'cnr': 'Montenegrinisch',
   },
   installHints: {
-    'ios':
-        'Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen',
+    'ios': 'Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen',
     'android':
         'Einstellungen → System → Sprachen → Sprachausgabe → Einstellungen '
         'des bevorzugten Moduls → Sprachdaten installieren',

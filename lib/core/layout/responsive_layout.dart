@@ -15,10 +15,12 @@ class FoldableLayout extends StatelessWidget {
       Offset.zero & media.size,
       DisplayFeatureSubScreen.avoidBounds(media),
     );
-    final screen = screens.reduce((largest, candidate) =>
-        candidate.width * candidate.height > largest.width * largest.height
-            ? candidate
-            : largest);
+    final screen = screens.reduce(
+      (largest, candidate) =>
+          candidate.width * candidate.height > largest.width * largest.height
+          ? candidate
+          : largest,
+    );
     final right = media.size.width - screen.right;
     final bottom = media.size.height - screen.bottom;
     final screenMedia = media.removeDisplayFeatures(screen);
@@ -38,11 +40,13 @@ class FoldableLayout extends StatelessWidget {
               math.max(0, gestures.bottom - bottom),
             ),
             displayFeatures: screenMedia.displayFeatures
-                .map((feature) => DisplayFeature(
-                      bounds: feature.bounds.shift(-screen.topLeft),
-                      type: feature.type,
-                      state: feature.state,
-                    ))
+                .map(
+                  (feature) => DisplayFeature(
+                    bounds: feature.bounds.shift(-screen.topLeft),
+                    type: feature.type,
+                    state: feature.state,
+                  ),
+                )
                 .toList(),
           ),
           child: child,

@@ -49,7 +49,8 @@ Future<Back4AppConfig> loadBack4AppConfig({AssetBundle? bundle}) async {
       }
       if (parser.getSurroundingQuoteCharacter(value) != value[0]) {
         throw FormatException(
-            'Unsupported quoted .env value on line $lineNumber.');
+          'Unsupported quoted .env value on line $lineNumber.',
+        );
       }
     }
 
@@ -60,14 +61,16 @@ Future<Back4AppConfig> loadBack4AppConfig({AssetBundle? bundle}) async {
             (!match.group(0)!.endsWith('}') ||
                 !_variableNamePattern.hasMatch(match.group(2)!))) {
           throw FormatException(
-              'Invalid .env variable reference on line $lineNumber.');
+            'Invalid .env variable reference on line $lineNumber.',
+          );
         }
       }
       for (final match in _referencePattern.allMatches(interpolated)) {
         if (match.group(1) == null &&
             !environment.containsKey(match.group(2))) {
           throw FormatException(
-              'Undefined .env variable reference on line $lineNumber.');
+            'Undefined .env variable reference on line $lineNumber.',
+          );
         }
       }
     }

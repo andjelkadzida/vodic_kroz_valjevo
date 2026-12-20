@@ -63,5 +63,5 @@ Color onAccentColor(BuildContext context) =>
 /// Darkens full-screen photo backgrounds in the dark interface.
 ColorFilter? photoBackgroundFilter(BuildContext context) =>
     isDarkInterface(context)
-        ? const ColorFilter.mode(photoTextScrim, BlendMode.srcOver)
-        : null;
+    ? const ColorFilter.mode(photoTextScrim, BlendMode.srcOver)
+    : null;

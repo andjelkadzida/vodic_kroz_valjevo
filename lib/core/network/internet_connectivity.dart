@@ -11,9 +11,9 @@ Future<bool> checkInitialInternetConnection() async {
 }
 
 /// Emits network-interface changes, which may not detect captive portals.
-Stream<bool> hasInternetConnection(
-        {Stream<List<ConnectivityResult>>? changes}) =>
-    (changes ?? Connectivity().onConnectivityChanged).map(_isConnected);
+Stream<bool> hasInternetConnection({
+  Stream<List<ConnectivityResult>>? changes,
+}) => (changes ?? Connectivity().onConnectivityChanged).map(_isConnected);
 
 bool _isConnected(List<ConnectivityResult> results) =>
     results.any((result) => result != ConnectivityResult.none);
@@ -34,8 +34,8 @@ class NetworkStatusMonitor extends ChangeNotifier with WidgetsBindingObserver {
   NetworkStatusMonitor({
     Future<bool> Function()? checkConnection,
     Stream<bool> Function()? connectionChanges,
-  })  : _checkConnection = checkConnection ?? checkInitialInternetConnection,
-        _connectionChanges = connectionChanges ?? hasInternetConnection;
+  }) : _checkConnection = checkConnection ?? checkInitialInternetConnection,
+       _connectionChanges = connectionChanges ?? hasInternetConnection;
 
   static final NetworkStatusMonitor instance = NetworkStatusMonitor();
 
@@ -112,8 +112,8 @@ class NetworkStatusMonitor extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _update(bool connected) => _setStatus(
-        connected ? NetworkStatus.connected : NetworkStatus.disconnected,
-      );
+    connected ? NetworkStatus.connected : NetworkStatus.disconnected,
+  );
 
   void _setStatus(NetworkStatus status) {
     if (_status == status) return;
@@ -129,9 +129,11 @@ class NetworkStatusMonitor extends ChangeNotifier with WidgetsBindingObserver {
     final subscription = _subscription;
     _subscription = null;
     if (subscription != null) {
-      unawaited(subscription.cancel().catchError((Object error) {
-        debugPrint('Connectivity monitoring stopped: ${error.runtimeType}');
-      }));
+      unawaited(
+        subscription.cancel().catchError((Object error) {
+          debugPrint('Connectivity monitoring stopped: ${error.runtimeType}');
+        }),
+      );
     }
     _status = NetworkStatus.unknown;
   }

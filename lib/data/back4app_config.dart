@@ -16,10 +16,10 @@ class Back4AppConfig {
   final Uri serverUrl;
 
   Map<String, String> toEnvironment() => {
-        'KEY_APPLICATION_ID': applicationId,
-        'KEY_CLIENT_KEY': clientKey,
-        'KEY_PARSE_SERVER_URL': serverUrl.toString(),
-      };
+    'KEY_APPLICATION_ID': applicationId,
+    'KEY_CLIENT_KEY': clientKey,
+    'KEY_PARSE_SERVER_URL': serverUrl.toString(),
+  };
 
   factory Back4AppConfig.fromEnvironment(Map<String, String> environment) {
     if (environment.keys.any((key) => !environmentKeys.contains(key))) {
@@ -35,7 +35,8 @@ class Back4AppConfig {
     }
 
     final serverUrl = Uri.tryParse(requiredValue('KEY_PARSE_SERVER_URL'));
-    final isLoopback = serverUrl != null &&
+    final isLoopback =
+        serverUrl != null &&
         (serverUrl.host == 'localhost' ||
             serverUrl.host == '127.0.0.1' ||
             serverUrl.host == '::1');

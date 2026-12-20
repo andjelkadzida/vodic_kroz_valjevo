@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../layout/dimensions.dart';
 import '../../localization/language.dart';
 import '../../localization/supported_languages.dart';
 import '../../features/map/map_page.dart';
@@ -152,8 +153,8 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
               items: navItems.map((NavItem navItem) {
                 return BottomNavigationBarItem(
                   icon: SizedBox(
-                    width: 48,
-                    height: 48,
+                    width: AppDimensions.minTapTarget,
+                    height: AppDimensions.minTapTarget,
                     child: Icon(
                       navItems.indexOf(navItem) == currentIndex
                           ? navItem.selectedIcon

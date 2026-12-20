@@ -1,13 +1,13 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
 import 'bug_report_device_info.dart';
+import 'bug_report_form.dart';
+import 'bug_report_sender.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/network/connection_problem_view.dart';
@@ -16,14 +16,7 @@ import '../../localization/supported_languages.dart';
 import '../../core/navigation/bottom_navigation.dart';
 import '../../core/navigation/custom_app_bar.dart';
 
-typedef BugReportSender = Future<void> Function(
-  String title,
-  String description,
-  String? operatingSystem,
-  PlatformFile? file, {
-  required String? deviceModel,
-  required String? operatingSystemVersion,
-});
+export 'bug_report_sender.dart';
 
 typedef BugReportFilePicker = Future<FilePickerResult?> Function();
 
@@ -49,7 +42,7 @@ class BugReportPage extends StatefulWidget {
 class BugReportPageState extends State<BugReportPage> {
   static const _accentColor = AppColors.navy;
 
-  Color get _adaptiveAccent => adaptiveAccentColor(context, _accentColor);
+  Color get _adaptiveAccent => bugReportAccent(context);
 
   final _formKey = GlobalKey<FormState>();
   final _titleFocus = FocusNode();
@@ -258,112 +251,19 @@ class BugReportPageState extends State<BugReportPage> {
       );
   }
 
-  InputDecoration _inputDecoration({String? hintText, bool readOnly = false}) {
-    final dark = isDarkInterface(context);
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFF637084)),
-    );
-    return InputDecoration(
-      filled: true,
-      fillColor: readOnly
-          ? (dark ? const Color(0xFF2A2F36) : const Color(0xFFF2F4F7))
-          : surfaceColor(context),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      border: border,
-      enabledBorder: border,
-      focusedBorder: border.copyWith(
-        borderSide: BorderSide(color: _adaptiveAccent, width: 2),
-      ),
-      hintText: hintText,
-      hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-        color: dark ? const Color(0xFFB3BDC7) : const Color(0xFF344054),
-      ),
-    );
-  }
-
-  Widget _labeledField({
-    required String label,
-    required String semanticsLabel,
-    required Widget child,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ExcludeSemantics(
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.bodyLarge
-                ?.copyWith(fontWeight: FontWeight.w600),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Semantics(label: semanticsLabel, child: child),
-      ],
-    );
-  }
-
   Widget _readOnlyField(String label, TextEditingController controller) {
     final unavailable = !_isDeviceInfoLoading && controller.text.isEmpty;
-    return _labeledField(
+    return BugReportLabeledField(
       label: label,
       semanticsLabel: label,
       child: TextFormField(
         controller: controller,
         readOnly: true,
         maxLines: null,
-        decoration: _inputDecoration(
+        decoration: bugReportInputDecoration(
+          context,
           readOnly: true,
           hintText: unavailable ? context.l10n.deviceInfoNotAvailable : null,
-        ),
-      ),
-    );
-  }
-
-  Widget _reportSection({
-    required IconData icon,
-    required String title,
-    required List<Widget> children,
-  }) {
-    return Card(
-      margin: EdgeInsets.zero,
-      color: surfaceColor(context),
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: isDarkInterface(context)
-              ? const Color(0xFF4A5663)
-              : const Color(0xFFD4DCE4),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ExcludeSemantics(child: Icon(icon, color: _adaptiveAccent)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: _adaptiveAccent,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            ...children,
-          ],
         ),
       ),
     );
@@ -398,17 +298,17 @@ class BugReportPageState extends State<BugReportPage> {
           ),
         ),
         const SizedBox(height: 16),
-        _reportSection(
+        BugReportSection(
           icon: Icons.edit_note_outlined,
           title: messages.bugReportDetails,
           children: [
-            _labeledField(
+            BugReportLabeledField(
               label: messages.bugTitle,
               semanticsLabel: messages.bugTitleLabel,
               child: TextFormField(
                 focusNode: _titleFocus,
                 controller: _titleController,
-                decoration: _inputDecoration(),
+                decoration: bugReportInputDecoration(context),
                 errorBuilder: _buildValidationError,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
@@ -420,13 +320,13 @@ class BugReportPageState extends State<BugReportPage> {
               ),
             ),
             const SizedBox(height: 16),
-            _labeledField(
+            BugReportLabeledField(
               label: messages.bugDescription,
               semanticsLabel: messages.bugDescriptionLabel,
               child: TextFormField(
                 focusNode: _descriptionFocus,
                 controller: _descriptionController,
-                decoration: _inputDecoration(),
+                decoration: bugReportInputDecoration(context),
                 errorBuilder: _buildValidationError,
                 textCapitalization: TextCapitalization.sentences,
                 validator: (value) => value == null || value.trim().isEmpty
@@ -439,7 +339,7 @@ class BugReportPageState extends State<BugReportPage> {
           ],
         ),
         const SizedBox(height: 16),
-        _reportSection(
+        BugReportSection(
           icon: Icons.devices_outlined,
           title: messages.bugReportDeviceDetails,
           children: [
@@ -472,7 +372,7 @@ class BugReportPageState extends State<BugReportPage> {
           ],
         ),
         const SizedBox(height: 16),
-        _reportSection(
+        BugReportSection(
           icon: Icons.attach_file,
           title: messages.bugReportAttachment,
           children: [
@@ -568,7 +468,7 @@ class BugReportPageState extends State<BugReportPage> {
       ),
       backgroundColor: isDarkInterface(context)
           ? darkScaffoldColor
-          : const Color(0xFFF4F6F8),
+          : bugReportBackgroundLight,
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
@@ -611,54 +511,4 @@ class BugReportPageState extends State<BugReportPage> {
       ),
     );
   }
-}
-
-Future<void> sendBugReport(
-  String title,
-  String description,
-  String? operatingSystem,
-  PlatformFile? file, {
-  required String? deviceModel,
-  required String? operatingSystemVersion,
-}) async {
-  final path = file?.path;
-  if (file != null && (path == null || path.isEmpty)) {
-    throw const FormatException('The selected file has no local path.');
-  }
-  final model = deviceModel?.trim();
-  final version = operatingSystemVersion?.trim();
-  final system = operatingSystem?.trim();
-  if ((system != null && system.isEmpty) ||
-      (model != null && model.isEmpty) ||
-      (version != null && version.isEmpty)) {
-    throw ArgumentError('Device details cannot be blank when provided.');
-  }
-  final bugReport = ParseObject('BugReport')
-    ..set('title', title)
-    ..set('description', description);
-  if (system != null) bugReport.set('operatingSystem', system);
-  if (model != null) bugReport.set('deviceModel', model);
-  if (version != null) bugReport.set('operatingSystemVersion', version);
-  if (file != null) {
-    bugReport.set('file', ParseFile(File(path!)));
-  }
-  final response = await bugReport.save();
-  if (!response.success) {
-    throw BugReportException(response.error?.code);
-  }
-}
-
-class BugReportException implements Exception, PossibleConnectionFailure {
-  const BugReportException(this.code);
-
-  final int? code;
-
-  @override
-  bool get mayBeConnectionFailure =>
-      code == null ||
-      code == ParseError.otherCause ||
-      code == ParseError.connectionFailed;
-
-  @override
-  String toString() => 'Bug report submission failed (code: $code).';
 }

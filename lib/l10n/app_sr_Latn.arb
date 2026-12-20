@@ -123,7 +123,7 @@
     "speechUnavailable": "Čitanje nije dostupno. Proverite podešavanja govora na uređaju.",
     "sportFields": "Sportski tereni",
     "sportRecreation": "Sport i rekreacija",
-    "starCount": "{numberOfStars, plural, =1{1 zvezdica} other{{numberOfStars} zvezdice}}",
+    "starCount": "{numberOfStars, plural, one{{numberOfStars} zvezdica} few{{numberOfStars} zvezdice} other{{numberOfStars} zvezdica}}",
     "startNavigation": "Pokreni navigaciju",
     "stopReading": "Zaustavi čitanje",
     "submissionFailed": "Nije uspelo slanje izveštaja o grešci...",

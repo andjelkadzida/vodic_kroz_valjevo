@@ -468,8 +468,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       numberOfStars,
       locale: localeName,
-      other: '$numberOfStars zvezdice',
-      one: '1 zvezdica',
+      other: '$numberOfStars zvezdica',
+      few: '$numberOfStars zvezdice',
+      one: '$numberOfStars zvezdica',
     );
     return '$_temp0';
   }
@@ -1032,8 +1033,9 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
     String _temp0 = intl.Intl.pluralLogic(
       numberOfStars,
       locale: localeName,
-      other: '$numberOfStars звездице',
-      one: '1 звездица',
+      other: '$numberOfStars звездица',
+      few: '$numberOfStars звездице',
+      one: '$numberOfStars звездица',
     );
     return '$_temp0';
   }
@@ -1596,8 +1598,9 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
     String _temp0 = intl.Intl.pluralLogic(
       numberOfStars,
       locale: localeName,
-      other: '$numberOfStars zvezdice',
-      one: '1 zvezdica',
+      other: '$numberOfStars zvezdica',
+      few: '$numberOfStars zvezdice',
+      one: '$numberOfStars zvezdica',
     );
     return '$_temp0';
   }

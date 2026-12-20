@@ -6,17 +6,17 @@ class DataMapper {
   static String className(TourCollection collection) {
     switch (collection) {
       case TourCollection.sights:
-        return 'SightsPage';
+        return 'Sights';
       case TourCollection.sports:
         return 'Sports';
       case TourCollection.parks:
         return 'Parks';
       case TourCollection.hotels:
-        return 'HotelsPage';
+        return 'Hotels';
       case TourCollection.restaurants:
-        return 'RestaurantsPage';
+        return 'Restaurants';
       case TourCollection.aboutCity:
-        return 'AboutCityPage';
+        return 'AboutCity';
     }
   }
 
@@ -104,7 +104,7 @@ class DataMapper {
         _requiredString(result, 'restaurant_images_resource', name);
         break;
       case TourCollection.aboutCity:
-        throw StateError('AboutCityPage was already handled.');
+        throw StateError('AboutCity was already handled.');
     }
     for (final key in imageKeys) {
       _requiredString(result, key, name);

@@ -11,6 +11,7 @@ import '../../core/navigation/custom_app_bar.dart';
 import '../../core/navigation/navigation_helper.dart';
 import 'hotels_page.dart';
 import 'restaurants_page.dart';
+import '../../core/navigation/app_routes.dart';
 
 class HospitalityPage extends StatelessWidget {
   const HospitalityPage({super.key});
@@ -62,14 +63,22 @@ class HospitalityPage extends StatelessWidget {
                             label: context.l10n.hotels,
                             icon: Icons.hotel,
                             onTap: () =>
-                                navigateTo(context, const HotelsPage()),
+                                navigateTo(
+                                  context,
+                                  const HotelsPage(),
+                                  route: AppRoutes.hotels,
+                                ),
                           ),
                           _buildItem(
                             context,
                             label: context.l10n.restaurants,
                             icon: Icons.restaurant,
                             onTap: () =>
-                                navigateTo(context, const RestaurantsPage()),
+                                navigateTo(
+                                  context,
+                                  const RestaurantsPage(),
+                                  route: AppRoutes.restaurants,
+                                ),
                           ),
                         ],
                       ),

@@ -8,6 +8,7 @@ import '../../features/map/map_page.dart';
 import '../../features/bug_report/bug_report_page.dart';
 import '../../features/menu/menu_page.dart';
 import 'navigation_helper.dart';
+import 'app_routes.dart';
 
 class NavItem {
   final IconData icon;
@@ -36,9 +37,9 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
   /// opens a sheet rather than a page, so neither is ever the current item.
   int _currentIndex(BuildContext context) {
     switch (ModalRoute.of(context)?.settings.name) {
-      case 'MapPage':
+      case AppRoutes.map:
         return 1;
-      case 'BugReportPage':
+      case AppRoutes.bugReport:
         return 4;
       default:
         return 2;
@@ -57,16 +58,20 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
         navigateHome(context);
         break;
       case 1:
-        navigateToTab(context, const MapPage());
+        navigateToTab(context, const MapPage(), route: AppRoutes.map);
         break;
       case 2:
-        navigateToTab(context, const MenuPage());
+        navigateToTab(context, const MenuPage(), route: AppRoutes.menu);
         break;
       case 3:
         showLanguageMenu(context, calledFromNavBar: true);
         break;
       case 4:
-        navigateToTab(context, const BugReportPage());
+        navigateToTab(
+          context,
+          const BugReportPage(),
+          route: AppRoutes.bugReport,
+        );
         break;
       default:
         break;

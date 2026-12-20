@@ -42,13 +42,13 @@ void main() {
     client = FakeParseClient(makeTourFixtures());
     for (final locale in DataMapper.supportedLocales) {
       final language = locale == 'sr_Cyrl' ? 'Ћирилица' : 'Translated';
-      client.records['SightsPage']!.first['title_$locale'] =
+      client.records['Sights']!.first['title_$locale'] =
           '$language historical landmark with a deliberately long descriptive name';
       client.records['Sports']!.first['title_$locale'] =
           '$language sport and recreation field';
       client.records['Parks']!.first['title_$locale'] =
           '$language park and nature reserve';
-      client.records['AboutCityPage']!.first['legend_title_$locale'] =
+      client.records['AboutCity']!.first['legend_title_$locale'] =
           '$language local legend with a deliberately long descriptive title';
     }
     await Parse().initialize(
@@ -345,7 +345,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       final longTitle =
           client
-                  .records['AboutCityPage']!
+                  .records['AboutCity']!
                   .first['legend_title_${messages.localeName}']
               as String;
       final legend = find.text(longTitle);

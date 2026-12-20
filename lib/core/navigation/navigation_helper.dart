@@ -20,26 +20,18 @@ PageRoute<void> _pageRoute(
   );
 }
 
-void navigateTo(BuildContext context, Widget page) {
-  String routeName = page.runtimeType.toString();
-
-  // Check if the current route is the same as the target route
-  bool isCurrentRouteTarget = false;
-  if (Navigator.canPop(context)) {
-    final currentRoute = ModalRoute.of(context);
-    if (currentRoute?.settings.name == routeName) {
-      isCurrentRouteTarget = true;
-    }
+/// Opens [page] on top of the current one, named [route] (see AppRoutes).
+/// Does nothing when the page with that name is already shown.
+void navigateTo(BuildContext context, Widget page, {required String route}) {
+  if (Navigator.canPop(context) &&
+      ModalRoute.of(context)?.settings.name == route) {
+    return;
   }
-
-  // Only navigate if the current route is not the target route
-  if (!isCurrentRouteTarget) {
-    HapticFeedback.mediumImpact();
-    Navigator.push(
-      context,
-      _pageRoute(context, page, settings: RouteSettings(name: routeName)),
-    );
-  }
+  HapticFeedback.mediumImpact();
+  Navigator.push(
+    context,
+    _pageRoute(context, page, settings: RouteSettings(name: route)),
+  );
 }
 
 // Returns to the home page, the app's first route, closing every page above it, so bottom-bar navigation never piles up pages.
@@ -51,12 +43,15 @@ void navigateHome(BuildContext context) {
 }
 
 // Opens a bottom-bar destination without growing the history: it replaces every page above the home page, so Back from it leads home. Opening the destination that is already shown does nothing.
-void navigateToTab(BuildContext context, Widget page) {
-  final routeName = page.runtimeType.toString();
-  if (ModalRoute.of(context)?.settings.name == routeName) return;
+void navigateToTab(
+  BuildContext context,
+  Widget page, {
+  required String route,
+}) {
+  if (ModalRoute.of(context)?.settings.name == route) return;
   HapticFeedback.mediumImpact();
   Navigator.of(context).pushAndRemoveUntil(
-    _pageRoute(context, page, settings: RouteSettings(name: routeName)),
+    _pageRoute(context, page, settings: RouteSettings(name: route)),
     (route) => route.isFirst,
   );
 }

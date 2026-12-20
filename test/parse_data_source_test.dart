@@ -69,7 +69,7 @@ void main() {
         ['0', '5', '10'],
       );
       for (final request in client.requests) {
-        expect(request.path, '/parse/classes/SightsPage');
+        expect(request.path, '/parse/classes/Sights');
         expect(request.queryParameters['limit'], '5');
         expect(request.queryParameters['order'], 'createdAt,objectId');
       }
@@ -84,7 +84,7 @@ void main() {
       expect(client.requests.length, requestsBeforeDetail);
       await TourDataService(ParseDataService(client: client))
           .get(TourCollection.sights, 'Sights1', 'de');
-      expect(client.requests.last.path, '/parse/classes/SightsPage/Sights1');
+      expect(client.requests.last.path, '/parse/classes/Sights/Sights1');
     },
   );
 
@@ -109,16 +109,16 @@ void main() {
 
   test('distinguishes empty classes from denied or missing records', () async {
     final source = ParseDataService(client: client);
-    client.emptyClasses.add('HotelsPage');
-    expect(await source.fetchAll('HotelsPage'), isEmpty);
+    client.emptyClasses.add('Hotels');
+    expect(await source.fetchAll('Hotels'), isEmpty);
 
-    client.forbiddenClass = 'RestaurantsPage';
+    client.forbiddenClass = 'Restaurants';
     await expectLater(
-      source.fetchAll('RestaurantsPage'),
+      source.fetchAll('Restaurants'),
       throwsA(isA<Back4AppDataException>().having((e) => e.code, 'code', 119)),
     );
     await expectLater(
-      source.fetchById('SightsPage', 'missing'),
+      source.fetchById('Sights', 'missing'),
       throwsA(isA<Back4AppDataException>().having((e) => e.code, 'code', 101)),
     );
   });
@@ -144,7 +144,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SightDetailsPage), findsOneWidget);
-    expect(client.requests.last.path, '/parse/classes/SightsPage');
+    expect(client.requests.last.path, '/parse/classes/Sights');
     expect(
       find.text(fixtures[TourCollection.sights]!.first['description_de']),
       findsOneWidget,
@@ -152,7 +152,7 @@ void main() {
   });
 
   testWidgets('refresh reloads updated Back4App data', (tester) async {
-    final first = client.records['SightsPage']!.first;
+    final first = client.records['Sights']!.first;
     final original = first['title_en'];
     addTearDown(() => first['title_en'] = original);
     await tester.pumpWidget(
@@ -235,7 +235,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
 
-    expect(client.requests.last.path, '/parse/classes/AboutCityPage');
+    expect(client.requests.last.path, '/parse/classes/AboutCity');
     final context = tester.element(find.byType(AboutCityPage));
     final localizations = AppLocalizations.of(context)!;
     final historyHeader = find.text(localizations.historyOfTheCity);

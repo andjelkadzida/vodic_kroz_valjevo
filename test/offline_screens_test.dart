@@ -206,7 +206,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump();
       expect(
-        find.text(client.records['SightsPage']!.first['title_en']),
+        find.text(client.records['Sights']!.first['title_en']),
         findsOneWidget,
       );
       expect(find.text(messages.noInternetConnection), findsNothing);

@@ -9,6 +9,7 @@ import '../features/menu/menu_page.dart';
 import '../core/navigation/navigation_helper.dart';
 import 'locale_controller.dart';
 import 'supported_languages.dart';
+import '../core/navigation/app_routes.dart';
 
 class Language {
   final int id;
@@ -110,7 +111,7 @@ Future<void> showLanguageMenuIfNeeded(BuildContext context) async {
     final selected = await showLanguageMenu(context);
     if (selected != true || !context.mounted) return;
   }
-  navigateTo(context, const MenuPage());
+  navigateTo(context, const MenuPage(), route: AppRoutes.menu);
 }
 
 /// Completes with true when a language was chosen, or null when the sheet

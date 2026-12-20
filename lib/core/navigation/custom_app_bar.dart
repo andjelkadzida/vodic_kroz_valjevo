@@ -1,13 +1,14 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
 import '../theme/appearance_settings.dart';
 import '../links/external_link.dart';
 import '../layout/responsive_layout.dart';
+import '../layout/dimensions.dart';
 import '../theme/theme_controller.dart';
-import '../../localization/supported_languages.dart';
+import '../../localization/l10n_extension.dart';
+
 import '../links/legal_links.dart';
 
 AppBar customAppBar(

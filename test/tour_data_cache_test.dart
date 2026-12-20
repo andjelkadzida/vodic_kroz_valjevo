@@ -27,19 +27,19 @@ void main() {
         'Sights1',
         'sr_Cyrl',
       );
-      expect(source.listCalls['SightsPage'], 1);
+      expect(source.listCalls['Sights'], 1);
       expect(source.detailCalls, 0);
       expect(
         english.first['title'],
-        source.rows['SightsPage']!.first['title_en'],
+        source.rows['Sights']!.first['title_en'],
       );
       expect(
         german.first['title'],
-        source.rows['SightsPage']!.first['title_de'],
+        source.rows['Sights']!.first['title_de'],
       );
       expect(
         detail['title'],
-        source.rows['SightsPage']!.first['title_sr_Cyrl'],
+        source.rows['Sights']!.first['title_sr_Cyrl'],
       );
     },
   );
@@ -51,13 +51,13 @@ void main() {
       source.offline = true;
       now = now.add(const Duration(minutes: 4, seconds: 59));
       expect(await service.list(TourCollection.sights, 'en'), isNotEmpty);
-      expect(source.listCalls['SightsPage'], 1);
+      expect(source.listCalls['Sights'], 1);
       now = now.add(const Duration(seconds: 1));
       await expectLater(
         service.list(TourCollection.sights, 'en'),
         throwsStateError,
       );
-      expect(source.listCalls['SightsPage'], 2);
+      expect(source.listCalls['Sights'], 2);
     },
   );
 
@@ -72,7 +72,7 @@ void main() {
       await service.list(TourCollection.sights, 'en');
       await service.list(TourCollection.parks, 'en');
       expect(signals, 1);
-      expect(source.listCalls['SightsPage'], 2);
+      expect(source.listCalls['Sights'], 2);
       expect(source.listCalls['Parks'], 1);
     },
   );
@@ -82,8 +82,8 @@ void main() {
     source.listResponses.add(pending.future);
     final first = service.list(TourCollection.sights, 'en');
     final second = service.list(TourCollection.sights, 'de');
-    expect(source.listCalls['SightsPage'], 1);
-    pending.complete(source.rows['SightsPage']!);
+    expect(source.listCalls['Sights'], 1);
+    pending.complete(source.rows['Sights']!);
     expect(await first, isNotEmpty);
     expect(await second, isNotEmpty);
 
@@ -95,7 +95,7 @@ void main() {
     );
     source.offline = false;
     expect(await service.list(TourCollection.sights, 'en'), isNotEmpty);
-    expect(source.listCalls['SightsPage'], 3);
+    expect(source.listCalls['Sights'], 3);
   });
 
   test(
@@ -105,10 +105,10 @@ void main() {
       source.listResponses.add(oldRequest.future);
       final old = service.list(TourCollection.sights, 'en');
       service.refresh(TourCollection.sights);
-      source.rows['SightsPage']!.first['title_en'] = 'updated';
+      source.rows['Sights']!.first['title_en'] = 'updated';
       final fresh = await service.list(TourCollection.sights, 'en');
       oldRequest.complete([
-        {...source.rows['SightsPage']!.first, 'title_en': 'outdated'},
+        {...source.rows['Sights']!.first, 'title_en': 'outdated'},
       ]);
       expect((await old).first['title'], 'outdated');
       expect(fresh.first['title'], 'updated');
@@ -116,7 +116,7 @@ void main() {
         (await service.list(TourCollection.sights, 'en')).first['title'],
         'updated',
       );
-      expect(source.listCalls['SightsPage'], 2);
+      expect(source.listCalls['Sights'], 2);
     },
   );
 
@@ -144,14 +144,14 @@ void main() {
   test(
     'invalid records are discarded so a retry can fetch corrected data',
     () async {
-      final original = source.rows['HotelsPage']!.first.remove('title_de');
+      final original = source.rows['Hotels']!.first.remove('title_de');
       await expectLater(
         service.list(TourCollection.hotels, 'de'),
         throwsFormatException,
       );
-      source.rows['HotelsPage']!.first['title_de'] = original;
+      source.rows['Hotels']!.first['title_de'] = original;
       expect(await service.list(TourCollection.hotels, 'de'), isNotEmpty);
-      expect(source.listCalls['HotelsPage'], 2);
+      expect(source.listCalls['Hotels'], 2);
     },
   );
 }

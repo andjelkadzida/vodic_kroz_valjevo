@@ -13,6 +13,7 @@ import '../hospitality/hospitality_page.dart';
 import '../sights/sights_page.dart';
 import '../recreation/recreation_page.dart';
 import 'menu_item.dart';
+import '../../core/navigation/app_routes.dart';
 
 class MenuPage extends StatelessWidget {
   const MenuPage({super.key});
@@ -55,25 +56,41 @@ class MenuPage extends StatelessWidget {
                   label: context.l10n.aboutCity,
                   icon: Icons.travel_explore,
                   lottieAsset: animation,
-                  onTap: () => navigateTo(context, const AboutCityPage()),
+                  onTap: () => navigateTo(
+                    context,
+                    const AboutCityPage(),
+                    route: AppRoutes.aboutCity,
+                  ),
                 ),
                 MenuItem(
                   label: context.l10n.sights,
                   icon: Icons.location_city,
                   lottieAsset: animation,
-                  onTap: () => navigateTo(context, SightsPage()),
+                  onTap: () => navigateTo(
+                    context,
+                    SightsPage(),
+                    route: AppRoutes.sights,
+                  ),
                 ),
                 MenuItem(
                   label: context.l10n.sportRecreation,
                   icon: Icons.sports_gymnastics,
                   lottieAsset: animation,
-                  onTap: () => navigateTo(context, const RecreationPage()),
+                  onTap: () => navigateTo(
+                    context,
+                    const RecreationPage(),
+                    route: AppRoutes.recreation,
+                  ),
                 ),
                 MenuItem(
                   label: context.l10n.restaurantsAndHotels,
                   icon: Icons.restaurant_menu,
                   lottieAsset: animation,
-                  onTap: () => navigateTo(context, const HospitalityPage()),
+                  onTap: () => navigateTo(
+                    context,
+                    const HospitalityPage(),
+                    route: AppRoutes.hospitality,
+                  ),
                 ),
               ];
               return SingleChildScrollView(

@@ -137,7 +137,7 @@ void main() {
         tester.getSize(cards.at(0)).width,
         closeTo(tester.getSize(cards.at(1)).width, 0.01),
         reason:
-            'the HotelsPage and RestaurantsPage cards must be the same width',
+            'the Hotels and Restaurants cards must be the same width',
       );
     });
   }

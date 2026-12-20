@@ -18,7 +18,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutAppDescription =>
-      'Erkunden Sie mühelos mit VApp - Valjevo-Reiseführer, Ihrem Taschenreiseexperten. Tauchen Sie ein in das Wesen jedes Ziels mit detaillierten Führern zu Sehenswürdigkeiten, HotelsPage, RestaurantsPage, Parks und Sportanlagen. Navigieren Sie mit Leichtigkeit und hören Sie sich reiche Erzählungen über Ihre Umgebung an, die jede Reise zu einem immersiven Erlebnis machen. Unsere App ist für Barrierefreiheit konzipiert und gewährleistet ein nahtloses Erlebnis für alle Reisenden. Begeben Sie sich auf eine Entdeckungsreise und lassen Sie sich von uns zu den Wundern der Welt führen, alles aus der Handfläche.';
+      'Erkunden Sie mühelos mit VApp - Valjevo-Reiseführer, Ihrem Taschenreiseexperten. Tauchen Sie ein in das Wesen jedes Ziels mit detaillierten Führern zu Sehenswürdigkeiten, Hotels, Restaurants, Parks und Sportanlagen. Navigieren Sie mit Leichtigkeit und hören Sie sich reiche Erzählungen über Ihre Umgebung an, die jede Reise zu einem immersiven Erlebnis machen. Unsere App ist für Barrierefreiheit konzipiert und gewährleistet ein nahtloses Erlebnis für alle Reisenden. Begeben Sie sich auf eine Entdeckungsreise und lassen Sie sich von uns zu den Wundern der Welt führen, alles aus der Handfläche.';
 
   @override
   String get aboutAppLocalization =>
@@ -233,7 +233,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get hotelImage => 'Hotelbild';
 
   @override
-  String get hotels => 'HotelsPage';
+  String get hotels => 'Hotels';
 
   @override
   String image(Object name) {
@@ -414,10 +414,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get restaurantImage => 'Restaurantbild';
 
   @override
-  String get restaurants => 'RestaurantsPage';
+  String get restaurants => 'Restaurants';
 
   @override
-  String get restaurantsAndHotels => 'HotelsPage & RestaurantsPage';
+  String get restaurantsAndHotels => 'Hotels & Restaurants';
 
   @override
   String get resumeReading => 'Vorlesen fortsetzen';

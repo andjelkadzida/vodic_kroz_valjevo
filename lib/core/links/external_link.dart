@@ -6,14 +6,12 @@ import '../../localization/supported_languages.dart';
 import '../layout/dimensions.dart';
 
 /// Opens [url] in an external app, such as a browser.
-///
 /// Completes with false when no app could open [url], and may throw a
 /// platform exception: [openExternalLink] handles both.
 Future<bool> launchExternalUrl(String url) =>
     launchUrlString(url, mode: LaunchMode.externalApplication);
 
 /// Opens [url] outside the app.
-///
 /// First asks the user to confirm leaving the app, showing where the link
 /// goes. When no app then opens it, a dialog explains this and lets the user
 /// copy the link to open it another way, so a tap never fails silently.

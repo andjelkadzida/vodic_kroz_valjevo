@@ -16,6 +16,7 @@ import '../../core/navigation/custom_app_bar.dart';
 import '../../core/navigation/navigation_helper.dart';
 import '../../text_to_speech/speech_controls.dart';
 import 'sight_details_page.dart';
+import '../../core/navigation/app_routes.dart';
 
 class SightsPage extends StatelessWidget {
   SightsPage({super.key});
@@ -162,6 +163,7 @@ class SightListItem extends StatelessWidget {
     void showDetails() => navigateTo(
       context,
       SightDetailsPage(sightId: sightData['id'] as String),
+      route: AppRoutes.sightDetails,
     );
 
     return Card(

@@ -314,7 +314,7 @@ void main() {
       final messages = AppLocalizations.of(context)!;
       await tester.tap(find.text(messages.listView));
       await tester.pump();
-      final title = client.records['HotelsPage']!.first['title_en'] as String;
+      final title = client.records['Hotels']!.first['title_en'] as String;
       expect(find.text(title), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -361,7 +361,7 @@ void main() {
     await tester.tap(listChoice);
     await tester.pump();
     expect(
-      find.text(client.records['HotelsPage']!.first['title_de']),
+      find.text(client.records['Hotels']!.first['title_de']),
       findsOneWidget,
     );
   });

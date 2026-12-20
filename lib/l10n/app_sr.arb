@@ -87,7 +87,7 @@
     "imageOfSight": "Slika znamenitosti {name}",
     "tapToHearSightName": "Dodirnite da biste čuli naziv znamenitosti",
     "historyOfTheCity": "Istorija grada",
-    "song": "Kad dođes u bilo koji grad\n\nA u bilo koji grad se dolazi vrlo kasno\n\nKad dođes vrlo kasno u bilo koji grad\n\nAko taj grad slučajno bude Valjevo...",
+    "song": "Kad dođeš u bilo koji grad\n\nA u bilo koji grad se dolazi vrlo kasno\n\nKad dođeš vrlo kasno u bilo koji grad\n\nAko taj grad slučajno bude Valjevo...",
     "bugReport": "Formular za prijavu grešaka",
     "bugReportIntro": "Opišite problem kako bismo unapredili aplikaciju.",
     "bugReportDetails": "Opišite problem",
@@ -146,9 +146,6 @@
     "cityFactsTitle": "Osnovni podaci o Valjevu",
     "openAboutDialog": "Otvori dijalog o programu.",
     "cityDayDate": "20. mart",
-
-
-
     "termsOfUse": "Uslovi korišćenja",
     "mapCredits": "Zasluge za mape",
     "legalPageUnavailable": "Stranica nije mogla da se otvori u veb pregledaču. Kopirajte link da biste je otvorili na drugi način.",

@@ -1,14 +1,14 @@
 import 'package:vodic_kroz_valjevo/data/data_mapper.dart';
 
-typedef TourFixtureData = Map<DataCollection, List<Map<String, dynamic>>>;
+typedef TourFixtureData = Map<Back4AppClass, List<Map<String, dynamic>>>;
 
 const fixtureCounts = {
-  DataCollection.sights: 12,
-  DataCollection.sports: 3,
-  DataCollection.parks: 3,
-  DataCollection.hotels: 3,
-  DataCollection.restaurants: 5,
-  DataCollection.aboutCity: 4,
+  Back4AppClass.sights: 12,
+  Back4AppClass.sports: 3,
+  Back4AppClass.parks: 3,
+  Back4AppClass.hotels: 3,
+  Back4AppClass.restaurants: 5,
+  Back4AppClass.aboutCity: 4,
 };
 
 TourFixtureData makeTourFixtures() => {
@@ -19,20 +19,20 @@ TourFixtureData makeTourFixtures() => {
     ),
 };
 
-Map<String, dynamic> _record(DataCollection collection, int id) {
+Map<String, dynamic> _record(Back4AppClass collection, int id) {
   final name = DataMapper.className(collection);
   final data = <String, dynamic>{'id': id};
   for (final locale in DataMapper.supportedLocales) {
     final language = _language(locale);
-    if (collection == DataCollection.aboutCity) {
+    if (collection == Back4AppClass.aboutCity) {
       data['legend_title_$locale'] = '$name $id $language title';
       data['legend_description_$locale'] = '$name $id $language description';
       data['history_$locale'] = '$name $language history';
     } else {
       data['title_$locale'] = '$name $id $language title';
-      if (collection == DataCollection.sights ||
-          collection == DataCollection.sports ||
-          collection == DataCollection.parks) {
+      if (collection == Back4AppClass.sights ||
+          collection == Back4AppClass.sports ||
+          collection == Back4AppClass.parks) {
         data['description_$locale'] = '$name $id $language description';
       }
     }
@@ -43,35 +43,35 @@ Map<String, dynamic> _record(DataCollection collection, int id) {
     'images/backgroundAndCoverImages/homeImage.jpg',
     'images/backgroundAndCoverImages/background.jpg',
   ];
-  if (collection == DataCollection.aboutCity) {
+  if (collection == Back4AppClass.aboutCity) {
     data['about_city_image_path'] = images.first;
     return data;
   }
   data['latitude'] = 44.0 + id / 100;
   data['longitude'] = 19.0 + id / 100;
   switch (collection) {
-    case DataCollection.sights:
+    case Back4AppClass.sights:
       data.addAll({
         'sight_image_path': images[0],
         'sight_image_path2': images[1],
         'sight_image_path3': images[2],
       });
       break;
-    case DataCollection.sports:
+    case Back4AppClass.sports:
       data.addAll({
         'sport_image_path': images[0],
         'sport_image_path2': images[1],
         'sport_image_path3': images[2],
       });
       break;
-    case DataCollection.parks:
+    case Back4AppClass.parks:
       data.addAll({
         'park_image_path': images[0],
         'park_image_path2': images[1],
         'park_image_path3': images[2],
       });
       break;
-    case DataCollection.hotels:
+    case Back4AppClass.hotels:
       data.addAll({
         'hotel_image_path': images[0],
         'hotel_image_path2': images[1],
@@ -79,14 +79,14 @@ Map<String, dynamic> _record(DataCollection collection, int id) {
         'noStars': 3,
       });
       break;
-    case DataCollection.restaurants:
+    case Back4AppClass.restaurants:
       data.addAll({
         'restaurant_image_path': images[0],
         'restaurant_image_path2': images[1],
         'restaurant_images_resource': 'https://example.test/restaurant',
       });
       break;
-    case DataCollection.aboutCity:
+    case Back4AppClass.aboutCity:
       break;
   }
   return data;

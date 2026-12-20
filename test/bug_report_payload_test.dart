@@ -14,27 +14,15 @@ import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
 
+import 'support/platform_mocks.dart';
+import 'support/test_parse.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final client = _RecordingParseClient();
-  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
 
   setUpAll(() async {
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: ({
-        required bool sendSessionId,
-        SecurityContext? securityContext,
-      }) => client,
-    );
+    await initTestParse(client);
   });
 
   setUp(() {
@@ -42,13 +30,7 @@ void main() {
     client.payloads.clear();
     client.uploads.clear();
     client.statusCode = 201;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(connectivity, (_) async => ['wifi']);
-  });
-
-  tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(connectivity, null);
+    mockConnectivity();
   });
 
   test('saves the requested fields in the Back4App BugReport class', () async {

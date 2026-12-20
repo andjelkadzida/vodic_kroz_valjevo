@@ -31,8 +31,7 @@ class SightsPage extends StatelessWidget {
         context,
         context.l10n.sights,
         AppColors.sights,
-        onRefresh: () =>
-            TourDataService.instance.refresh(DataCollection.sights),
+        onRefresh: () => TourDataService.instance.refresh(Back4AppClass.sights),
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: AppColors.sights,
@@ -53,14 +52,14 @@ class SightsPage extends StatelessWidget {
           child: RemoteDataBuilder<List<Map<String, dynamic>>>(
             queryKey: languageCode,
             load: () => TourDataService.instance.list(
-              DataCollection.sights,
+              Back4AppClass.sights,
               languageCode,
             ),
             refreshSignal: TourDataService.instance.refreshSignal(
-              DataCollection.sights,
+              Back4AppClass.sights,
             ),
             onRetry: () =>
-                TourDataService.instance.refresh(DataCollection.sights),
+                TourDataService.instance.refresh(Back4AppClass.sights),
             onData: (data) => buildSightsList(data, context),
           ),
         ),

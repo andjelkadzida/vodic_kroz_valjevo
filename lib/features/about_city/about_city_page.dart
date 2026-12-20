@@ -24,7 +24,7 @@ class AboutCityPage extends StatelessWidget {
         context.l10n.aboutCity,
         color,
         onRefresh: () =>
-            TourDataService.instance.refresh(DataCollection.aboutCity),
+            TourDataService.instance.refresh(Back4AppClass.aboutCity),
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: color,
@@ -35,14 +35,14 @@ class AboutCityPage extends StatelessWidget {
         child: RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
           load: () => TourDataService.instance.list(
-            DataCollection.aboutCity,
+            Back4AppClass.aboutCity,
             languageCode,
           ),
           refreshSignal: TourDataService.instance.refreshSignal(
-            DataCollection.aboutCity,
+            Back4AppClass.aboutCity,
           ),
           onRetry: () =>
-              TourDataService.instance.refresh(DataCollection.aboutCity),
+              TourDataService.instance.refresh(Back4AppClass.aboutCity),
           onData: (data) => _AboutCityContent(data: data),
         ),
       ),

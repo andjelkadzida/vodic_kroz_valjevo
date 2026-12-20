@@ -7,7 +7,7 @@ import 'tour_fixtures.dart';
 
 class FakeParseClient extends ParseClient {
   FakeParseClient(TourFixtureData fixtures) {
-    for (final collection in DataCollection.values) {
+    for (final collection in Back4AppClass.values) {
       final name = DataMapper.className(collection);
       records[name] = fixtures[collection]!.map((row) {
         return {

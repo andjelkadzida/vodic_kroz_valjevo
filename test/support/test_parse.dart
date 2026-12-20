@@ -25,7 +25,7 @@ Future<void> initTestParse(ParseClient client) {
 
 /// Forgets every cached place, so each test loads its data fresh.
 void resetPlaceData() {
-  for (final collection in DataCollection.values) {
+  for (final collection in Back4AppClass.values) {
     TourDataService.instance.refresh(collection);
   }
 }

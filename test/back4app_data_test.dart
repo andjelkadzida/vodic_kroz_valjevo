@@ -16,7 +16,7 @@ void main() {
   });
 
   test('maps all categories and localized fields', () {
-    for (final collection in DataCollection.values) {
+    for (final collection in Back4AppClass.values) {
       final records = fixtures[collection]!;
       expect(records.length, fixtureCounts[collection]);
       for (final record in records) {
@@ -25,7 +25,7 @@ void main() {
         for (final locale in DataMapper.supportedLocales) {
           final data = DataMapper.forLocale(collection, remote, locale);
           expect(data['id'], objectId);
-          if (collection == DataCollection.aboutCity) {
+          if (collection == Back4AppClass.aboutCity) {
             expect(data['title'], record['legend_title_$locale']);
             expect(data['description'], record['legend_description_$locale']);
             expect(data['history'], record['history_$locale']);
@@ -33,12 +33,12 @@ void main() {
             expect(data['title'], record['title_$locale']);
             expect(data['latitude'], isA<double>());
             expect(data['longitude'], isA<double>());
-            if (collection == DataCollection.sights ||
-                collection == DataCollection.sports ||
-                collection == DataCollection.parks) {
+            if (collection == Back4AppClass.sights ||
+                collection == Back4AppClass.sports ||
+                collection == Back4AppClass.parks) {
               expect(data['description'], record['description_$locale']);
             }
-            if (collection == DataCollection.hotels) {
+            if (collection == Back4AppClass.hotels) {
               expect(data['noStars'], isA<int>());
             }
           }
@@ -53,7 +53,7 @@ void main() {
       final source = _FakeDataService(fixtures);
       final service = TourDataService(source);
 
-      for (final collection in DataCollection.values) {
+      for (final collection in Back4AppClass.values) {
         final name = DataMapper.className(collection);
         final list = await service.list(collection, 'sr_Cyrl');
         expect(source.lastClass, name);
@@ -63,46 +63,40 @@ void main() {
         final detail = await service.get(collection, 'object1', 'de');
         expect(source.lastClass, name);
         expect(source.lastObjectId, isNull);
-        final titleKey = collection == DataCollection.aboutCity
+        final titleKey = collection == Back4AppClass.aboutCity
             ? 'legend_title_de'
             : 'title_de';
         expect(detail['title'], fixtures[collection]!.first[titleKey]);
       }
       final coldSource = _FakeDataService(fixtures);
       await TourDataService(coldSource)
-          .get(DataCollection.sights, 'object1', 'en');
+          .get(Back4AppClass.sights, 'object1', 'en');
       expect(coldSource.lastObjectId, 'object1');
     },
   );
 
   test('rejects missing translations, invalid coordinates and star counts', () {
-    final sight = {
-      ...fixtures[DataCollection.sights]!.first,
-      'objectId': 'one',
-    };
+    final sight = {...fixtures[Back4AppClass.sights]!.first, 'objectId': 'one'};
     sight.remove('description_de');
     expect(
-      () => DataMapper.forLocale(DataCollection.sights, sight, 'de'),
+      () => DataMapper.forLocale(Back4AppClass.sights, sight, 'de'),
       throwsFormatException,
     );
 
-    final hotel = {
-      ...fixtures[DataCollection.hotels]!.first,
-      'objectId': 'one',
-    };
+    final hotel = {...fixtures[Back4AppClass.hotels]!.first, 'objectId': 'one'};
     hotel['latitude'] = 999;
     expect(
-      () => DataMapper.forLocale(DataCollection.hotels, hotel, 'en'),
+      () => DataMapper.forLocale(Back4AppClass.hotels, hotel, 'en'),
       throwsFormatException,
     );
     hotel['latitude'] = 44;
     hotel['noStars'] = 'three';
     expect(
-      () => DataMapper.forLocale(DataCollection.hotels, hotel, 'en'),
+      () => DataMapper.forLocale(Back4AppClass.hotels, hotel, 'en'),
       throwsFormatException,
     );
     expect(
-      () => DataMapper.forLocale(DataCollection.hotels, hotel, 'fr'),
+      () => DataMapper.forLocale(Back4AppClass.hotels, hotel, 'fr'),
       throwsArgumentError,
     );
   });
@@ -200,7 +194,7 @@ class _FakeDataService implements DataService {
   @override
   Future<List<Map<String, dynamic>>> fetchAll(String className) async {
     lastClass = className;
-    final collection = DataCollection.values.firstWhere(
+    final collection = Back4AppClass.values.firstWhere(
       (value) => DataMapper.className(value) == className,
     );
     return fixtures[collection]!

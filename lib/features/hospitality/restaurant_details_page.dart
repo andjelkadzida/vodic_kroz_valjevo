@@ -15,7 +15,7 @@ class RestaurantDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PlaceDetailsPage(
-      collection: DataCollection.restaurants,
+      collection: Back4AppClass.restaurants,
       id: restaurantId,
       color: AppColors.navy,
       buildBody: (context, data) => HospitalityDetailsContent(

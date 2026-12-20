@@ -19,23 +19,19 @@ class HotelsPage extends StatelessWidget {
         context,
         context.l10n.hotels,
         AppColors.navy,
-        onRefresh: () =>
-            TourDataService.instance.refresh(DataCollection.hotels),
+        onRefresh: () => TourDataService.instance.refresh(Back4AppClass.hotels),
       ),
       body: SafeArea(
         top: false,
         bottom: false,
         child: RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
-          load: () => TourDataService.instance.list(
-            DataCollection.hotels,
-            languageCode,
-          ),
+          load: () =>
+              TourDataService.instance.list(Back4AppClass.hotels, languageCode),
           refreshSignal: TourDataService.instance.refreshSignal(
-            DataCollection.hotels,
+            Back4AppClass.hotels,
           ),
-          onRetry: () =>
-              TourDataService.instance.refresh(DataCollection.hotels),
+          onRetry: () => TourDataService.instance.refresh(Back4AppClass.hotels),
           onData: (data) => buildWithMarkers(
             context,
             data,

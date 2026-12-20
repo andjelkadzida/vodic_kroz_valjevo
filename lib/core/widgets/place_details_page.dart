@@ -20,7 +20,7 @@ class PlaceDetailsPage extends StatelessWidget {
   });
 
   /// Which Back4App collection the record comes from.
-  final DataCollection collection;
+  final Back4AppClass collection;
 
   /// The record's objectId.
   final String id;

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:fluent_tts/fluent_tts.dart';
@@ -6,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
@@ -18,58 +16,34 @@ import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/fake_tts_platform.dart';
+import 'support/platform_mocks.dart';
+import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final tts = FakeTtsPlatform();
-  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
-  const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
   final calls = tts.calls;
   var connectivityChecks = 0;
 
   setUpAll(() async {
     TtsPlatform.instance = tts;
     final client = FakeParseClient(makeTourFixtures());
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: ({
-        required bool sendSessionId,
-        SecurityContext? securityContext,
-      }) => client,
-    );
+    await initTestParse(client);
   });
 
   setUp(() async {
     FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
-    TourDataService.instance.refresh(DataCollection.aboutCity);
+    TourDataService.instance.refresh(Back4AppClass.aboutCity);
     tts.failSpeak = false;
     connectivityChecks = 0;
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, (_) async {
+    mockConnectivityFrom(() {
       connectivityChecks++;
-      return ['none'];
+      return false;
     });
-    messenger.setMockMethodCallHandler(events, (_) async => null);
     await FluentTts().stop();
     calls.clear();
-  });
-
-  tearDown(() {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, null);
-    messenger.setMockMethodCallHandler(events, null);
   });
 
   const languages = <_LanguageCase>[

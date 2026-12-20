@@ -1,13 +1,10 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
@@ -24,32 +21,18 @@ import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
+import 'support/platform_mocks.dart';
+import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
-  const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
   late _OfflineParseClient client;
   var connected = false;
 
   setUpAll(() async {
     client = _OfflineParseClient(makeTourFixtures());
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: ({
-        required bool sendSessionId,
-        SecurityContext? securityContext,
-      }) => client,
-    );
+    await initTestParse(client);
   });
 
   setUp(() {
@@ -57,23 +40,8 @@ void main() {
     client.offline = true;
     client.requests.clear();
     SharedPreferences.setMockInitialValues({});
-    for (final collection in DataCollection.values) {
-      TourDataService.instance.refresh(collection);
-    }
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(
-      connectivity,
-      (_) async => [connected ? 'wifi' : 'none'],
-    );
-    messenger.setMockMethodCallHandler(events, (_) async => null);
-  });
-
-  tearDown(() {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, null);
-    messenger.setMockMethodCallHandler(events, null);
+    resetPlaceData();
+    mockConnectivityFrom(() => connected);
   });
 
   final screens = <_Screen>[

@@ -5,19 +5,19 @@ import 'package:vodic_kroz_valjevo/data/data_mapper.dart';
 // server exactly, so they are written out here on purpose: renaming a Dart
 // class must never change them.
 const _back4AppClassNames = {
-  DataCollection.sights: 'Sights',
-  DataCollection.sports: 'Sports',
-  DataCollection.parks: 'Parks',
-  DataCollection.hotels: 'Hotels',
-  DataCollection.restaurants: 'Restaurants',
-  DataCollection.aboutCity: 'AboutCity',
+  Back4AppClass.sights: 'Sights',
+  Back4AppClass.sports: 'Sports',
+  Back4AppClass.parks: 'Parks',
+  Back4AppClass.hotels: 'Hotels',
+  Back4AppClass.restaurants: 'Restaurants',
+  Back4AppClass.aboutCity: 'AboutCity',
 };
 
 void main() {
   test('every collection uses its Back4App class name', () {
     expect(
       _back4AppClassNames.keys.toSet(),
-      DataCollection.values.toSet(),
+      Back4AppClass.values.toSet(),
       reason: 'Add the Back4App class name of every new collection here',
     );
     for (final entry in _back4AppClassNames.entries) {

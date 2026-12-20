@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:fluent_tts/fluent_tts.dart';
@@ -6,10 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
-import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
@@ -23,54 +20,31 @@ import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/fake_tts_platform.dart';
+import 'support/platform_mocks.dart';
+import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeParseClient client;
-  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
-  const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
   final tts = FakeTtsPlatform();
 
   setUpAll(() async {
     TtsPlatform.instance = tts;
     client = FakeParseClient(makeTourFixtures());
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: ({
-        required bool sendSessionId,
-        SecurityContext? securityContext,
-      }) => client,
-    );
+    await initTestParse(client);
   });
 
   setUp(() async {
     FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
-    for (final collection in DataCollection.values) {
-      TourDataService.instance.refresh(collection);
-    }
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, (_) async => ['none']);
-    messenger.setMockMethodCallHandler(events, (_) async => null);
+    resetPlaceData();
+    mockConnectivity(online: false);
     await FluentTts().stop();
   });
 
   tearDown(() async {
     await FluentTts().stop();
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, null);
-    messenger.setMockMethodCallHandler(events, null);
   });
 
   testWidgets(

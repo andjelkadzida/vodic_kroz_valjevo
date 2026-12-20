@@ -15,7 +15,7 @@ class SportDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PlaceDetailsPage(
-      collection: DataCollection.sports,
+      collection: Back4AppClass.sports,
       id: sportId,
       color: AppColors.recreation,
       buildBody: (context, data) {

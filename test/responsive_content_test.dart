@@ -1,11 +1,9 @@
-import 'dart:io';
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
@@ -28,15 +26,13 @@ import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
+import 'support/platform_mocks.dart';
+import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeParseClient client;
-  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
-  const connectivityEvents = MethodChannel(
-    'dev.fluttercommunity.plus/connectivity_status',
-  );
 
   setUpAll(() async {
     client = FakeParseClient(makeTourFixtures());
@@ -51,40 +47,14 @@ void main() {
       client.records['AboutCity']!.first['legend_title_$locale'] =
           '$language local legend with a deliberately long descriptive title';
     }
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: ({
-        required bool sendSessionId,
-        SecurityContext? securityContext,
-      }) => client,
-    );
+    await initTestParse(client);
   });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    for (final collection in DataCollection.values) {
-      TourDataService.instance.refresh(collection);
-    }
+    resetPlaceData();
     client.requests.clear();
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, (_) async => ['none']);
-    messenger.setMockMethodCallHandler(connectivityEvents, (_) async => null);
-  });
-
-  tearDown(() {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, null);
-    messenger.setMockMethodCallHandler(connectivityEvents, null);
+    mockConnectivity(online: false);
   });
 
   final screens = <_Screen>[
@@ -373,8 +343,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 480);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(connectivity, (_) async => ['wifi']);
+    mockConnectivity();
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: appLocalizationsDelegates,

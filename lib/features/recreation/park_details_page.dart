@@ -15,7 +15,7 @@ class ParkDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PlaceDetailsPage(
-      collection: DataCollection.parks,
+      collection: Back4AppClass.parks,
       id: parkId,
       color: AppColors.recreation,
       // Park names end with a part in brackets, which the app bar leaves out.

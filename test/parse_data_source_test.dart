@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
@@ -16,6 +13,7 @@ import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
+import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
 void main() {
@@ -26,27 +24,11 @@ void main() {
   setUpAll(() async {
     fixtures = makeTourFixtures();
     client = FakeParseClient(fixtures);
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: ({
-        required bool sendSessionId,
-        SecurityContext? securityContext,
-      }) => client,
-    );
+    await initTestParse(client);
   });
 
   setUp(() {
-    for (final collection in DataCollection.values) {
-      TourDataService.instance.refresh(collection);
-    }
+    resetPlaceData();
     client.requests.clear();
     client.forbiddenClass = null;
     client.emptyClasses.clear();
@@ -58,11 +40,11 @@ void main() {
       final service = TourDataService(
         ParseDataService(client: client, pageSize: 5),
       );
-      final sights = await service.list(DataCollection.sights, 'en');
+      final sights = await service.list(Back4AppClass.sights, 'en');
       expect(sights.length, 12);
       expect(
         sights.first['title'],
-        fixtures[DataCollection.sights]!.first['title_en'],
+        fixtures[Back4AppClass.sights]!.first['title_en'],
       );
       expect(
         client.requests.map((uri) => uri.queryParameters['skip']).toList(),
@@ -75,15 +57,15 @@ void main() {
       }
 
       final requestsBeforeDetail = client.requests.length;
-      final detail = await service.get(DataCollection.sights, 'Sights1', 'de');
+      final detail = await service.get(Back4AppClass.sights, 'Sights1', 'de');
       expect(detail['id'], 'Sights1');
       expect(
         detail['title'],
-        fixtures[DataCollection.sights]!.first['title_de'],
+        fixtures[Back4AppClass.sights]!.first['title_de'],
       );
       expect(client.requests.length, requestsBeforeDetail);
       await TourDataService(ParseDataService(client: client))
-          .get(DataCollection.sights, 'Sights1', 'de');
+          .get(Back4AppClass.sights, 'Sights1', 'de');
       expect(client.requests.last.path, '/parse/classes/Sights/Sights1');
     },
   );
@@ -92,12 +74,12 @@ void main() {
     'uses the correct remote class for all collections and languages',
     () async {
       final service = TourDataService(ParseDataService(client: client));
-      for (final collection in DataCollection.values) {
+      for (final collection in Back4AppClass.values) {
         final name = DataMapper.className(collection);
         for (final locale in DataMapper.supportedLocales) {
           final records = await service.list(collection, locale);
           expect(records.length, fixtures[collection]!.length);
-          final titleKey = collection == DataCollection.aboutCity
+          final titleKey = collection == Back4AppClass.aboutCity
               ? 'legend_title_$locale'
               : 'title_$locale';
           expect(records.first['title'], fixtures[collection]!.first[titleKey]);
@@ -136,7 +118,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final title = fixtures[DataCollection.sights]!.first['title_de'] as String;
+    final title = fixtures[Back4AppClass.sights]!.first['title_de'] as String;
     expect(find.text(title), findsOneWidget);
     await tester.tap(find.text(title));
     await tester.pump();
@@ -146,7 +128,7 @@ void main() {
     expect(find.byType(SightDetailsPage), findsOneWidget);
     expect(client.requests.last.path, '/parse/classes/Sights');
     expect(
-      find.text(fixtures[DataCollection.sights]!.first['description_de']),
+      find.text(fixtures[Back4AppClass.sights]!.first['description_de']),
       findsOneWidget,
     );
   });
@@ -177,10 +159,10 @@ void main() {
   });
 
   for (final collection in [
-    DataCollection.parks,
-    DataCollection.sports,
-    DataCollection.hotels,
-    DataCollection.restaurants,
+    Back4AppClass.parks,
+    Back4AppClass.sports,
+    Back4AppClass.hotels,
+    Back4AppClass.restaurants,
   ]) {
     testWidgets(
       'reads ${DataMapper.className(collection)} details in Cyrillic',
@@ -207,8 +189,8 @@ void main() {
           find.text(fixtures[collection]!.first['title_sr_Cyrl']),
           findsWidgets,
         );
-        if (collection == DataCollection.parks ||
-            collection == DataCollection.sports) {
+        if (collection == Back4AppClass.parks ||
+            collection == Back4AppClass.sports) {
           expect(
             find.text(fixtures[collection]!.first['description_sr_Cyrl']),
             findsOneWidget,
@@ -245,7 +227,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
     expect(
-      find.text(fixtures[DataCollection.aboutCity]!.first['history_sr_Latn']),
+      find.text(fixtures[Back4AppClass.aboutCity]!.first['history_sr_Latn']),
       findsOneWidget,
     );
 
@@ -263,7 +245,7 @@ void main() {
     await tester.pump();
     expect(
       find.text(
-        fixtures[DataCollection.aboutCity]!.first['legend_title_sr_Latn'],
+        fixtures[Back4AppClass.aboutCity]!.first['legend_title_sr_Latn'],
       ),
       findsOneWidget,
     );
@@ -289,28 +271,28 @@ void main() {
       containsAll(['/parse/classes/Parks', '/parse/classes/Sports']),
     );
     expect(
-      find.text(fixtures[DataCollection.parks]!.first['title_en']),
+      find.text(fixtures[Back4AppClass.parks]!.first['title_en']),
       findsOneWidget,
     );
     expect(
-      find.text(fixtures[DataCollection.sports]!.first['title_en']),
+      find.text(fixtures[Back4AppClass.sports]!.first['title_en']),
       findsOneWidget,
     );
   });
 }
 
-Widget _detailsPage(DataCollection collection, String objectId) {
+Widget _detailsPage(Back4AppClass collection, String objectId) {
   switch (collection) {
-    case DataCollection.parks:
+    case Back4AppClass.parks:
       return ParkDetailsPage(parkId: objectId);
-    case DataCollection.sports:
+    case Back4AppClass.sports:
       return SportDetailsPage(sportId: objectId);
-    case DataCollection.hotels:
+    case Back4AppClass.hotels:
       return HotelDetailsPage(hotelId: objectId);
-    case DataCollection.restaurants:
+    case Back4AppClass.restaurants:
       return RestaurantDetailsPage(restaurantId: objectId);
-    case DataCollection.sights:
-    case DataCollection.aboutCity:
+    case Back4AppClass.sights:
+    case Back4AppClass.aboutCity:
       throw ArgumentError.value(collection, 'collection');
   }
 }

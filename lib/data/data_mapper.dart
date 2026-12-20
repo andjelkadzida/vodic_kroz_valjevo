@@ -1,27 +1,27 @@
-enum DataCollection { sights, sports, parks, hotels, restaurants, aboutCity }
+enum Back4AppClass { sights, sports, parks, hotels, restaurants, aboutCity }
 
 class DataMapper {
   static const supportedLocales = ['en', 'de', 'sr', 'sr_Cyrl', 'sr_Latn'];
 
-  static String className(DataCollection collection) {
+  static String className(Back4AppClass collection) {
     switch (collection) {
-      case DataCollection.sights:
+      case Back4AppClass.sights:
         return 'Sights';
-      case DataCollection.sports:
+      case Back4AppClass.sports:
         return 'Sports';
-      case DataCollection.parks:
+      case Back4AppClass.parks:
         return 'Parks';
-      case DataCollection.hotels:
+      case Back4AppClass.hotels:
         return 'Hotels';
-      case DataCollection.restaurants:
+      case Back4AppClass.restaurants:
         return 'Restaurants';
-      case DataCollection.aboutCity:
+      case Back4AppClass.aboutCity:
         return 'AboutCity';
     }
   }
 
   static Map<String, dynamic> forLocale(
-    DataCollection collection,
+    Back4AppClass collection,
     Map<String, dynamic> record,
     String locale,
   ) {
@@ -34,7 +34,7 @@ class DataMapper {
     final objectId = _requiredString(result, 'objectId', name);
     result['id'] = objectId;
 
-    if (collection == DataCollection.aboutCity) {
+    if (collection == Back4AppClass.aboutCity) {
       result['title'] = _requiredString(result, 'legend_title_$locale', name);
       result['description'] = _requiredString(
         result,
@@ -51,7 +51,7 @@ class DataMapper {
 
     final imageKeys = <String>[];
     switch (collection) {
-      case DataCollection.sights:
+      case Back4AppClass.sights:
         imageKeys.addAll([
           'sight_image_path',
           'sight_image_path2',
@@ -63,7 +63,7 @@ class DataMapper {
           name,
         );
         break;
-      case DataCollection.sports:
+      case Back4AppClass.sports:
         imageKeys.addAll([
           'sport_image_path',
           'sport_image_path2',
@@ -75,7 +75,7 @@ class DataMapper {
           name,
         );
         break;
-      case DataCollection.parks:
+      case Back4AppClass.parks:
         imageKeys.addAll([
           'park_image_path',
           'park_image_path2',
@@ -87,7 +87,7 @@ class DataMapper {
           name,
         );
         break;
-      case DataCollection.hotels:
+      case Back4AppClass.hotels:
         imageKeys.addAll(['hotel_image_path', 'hotel_image_path2']);
         _requiredString(result, 'website', name);
         final stars = result['noStars'];
@@ -99,11 +99,11 @@ class DataMapper {
         }
         result['noStars'] = stars.toInt();
         break;
-      case DataCollection.restaurants:
+      case Back4AppClass.restaurants:
         imageKeys.addAll(['restaurant_image_path', 'restaurant_image_path2']);
         _requiredString(result, 'restaurant_images_resource', name);
         break;
-      case DataCollection.aboutCity:
+      case Back4AppClass.aboutCity:
         throw StateError('AboutCity was already handled.');
     }
     for (final key in imageKeys) {

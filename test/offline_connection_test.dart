@@ -43,23 +43,28 @@ void main() {
     messenger.setMockMethodCallHandler(events, null);
   });
 
-  testWidgets('a pending offline request offers settings and retries online',
-      (tester) async {
+  testWidgets('a pending offline request offers settings and retries online', (
+    tester,
+  ) async {
     final network = _FakeNetwork(false);
     final firstRequest = Completer<String>();
     var requests = 0;
     try {
-      await tester.pumpWidget(_app(
-        RemoteDataBuilder<String>(
-          queryKey: 'offline',
-          networkStatus: network.monitor,
-          load: () {
-            requests++;
-            return requests == 1 ? firstRequest.future : Future.value('Loaded');
-          },
-          onData: (data) => Text(data),
+      await tester.pumpWidget(
+        _app(
+          RemoteDataBuilder<String>(
+            queryKey: 'offline',
+            networkStatus: network.monitor,
+            load: () {
+              requests++;
+              return requests == 1
+                  ? firstRequest.future
+                  : Future.value('Loaded');
+            },
+            onData: (data) => Text(data),
+          ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump();
       final context = tester.element(find.byType(RemoteDataBuilder<String>));
@@ -89,53 +94,56 @@ void main() {
   });
 
   testWidgets(
-      'offline settings and retry work with keyboard and screen readers',
-      (tester) async {
-    final semantics = tester.ensureSemantics();
-    var retries = 0;
-    try {
-      await tester.pumpWidget(_app(
-        ConnectionProblemView(
-          disconnected: true,
-          onRetry: () => retries++,
-        ),
-      ));
-      final context = tester.element(find.byType(ConnectionProblemView));
-      final messages = AppLocalizations.of(context)!;
-      final settingsButton = find.text(messages.openSettings);
-      Focus.of(tester.element(settingsButton)).requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      expect(settingsCalls, hasLength(1));
+    'offline settings and retry work with keyboard and screen readers',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      var retries = 0;
+      try {
+        await tester.pumpWidget(
+          _app(
+            ConnectionProblemView(disconnected: true, onRetry: () => retries++),
+          ),
+        );
+        final context = tester.element(find.byType(ConnectionProblemView));
+        final messages = AppLocalizations.of(context)!;
+        final settingsButton = find.text(messages.openSettings);
+        Focus.of(tester.element(settingsButton)).requestFocus();
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(settingsCalls, hasLength(1));
 
-      final retry = find.text(messages.retryConnection);
-      final retryNode = tester.getSemantics(retry);
-      tester.semantics.tap(find.semantics.byLabel(retryNode.label));
-      await tester.pump();
-      expect(retries, 1);
-    } finally {
-      semantics.dispose();
-    }
-  });
+        final retry = find.text(messages.retryConnection);
+        final retryNode = tester.getSemantics(retry);
+        tester.semantics.tap(find.semantics.byLabel(retryNode.label));
+        await tester.pump();
+        expect(retries, 1);
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
 
-  testWidgets('cached data remains visible offline and is not reloaded',
-      (tester) async {
+  testWidgets('cached data remains visible offline and is not reloaded', (
+    tester,
+  ) async {
     final network = _FakeNetwork(false);
     final cached = Completer<String>();
     var requests = 0;
     try {
-      await tester.pumpWidget(_app(
-        RemoteDataBuilder<String>(
-          queryKey: 'cached',
-          networkStatus: network.monitor,
-          load: () {
-            requests++;
-            return cached.future;
-          },
-          onData: (data) => Text(data),
+      await tester.pumpWidget(
+        _app(
+          RemoteDataBuilder<String>(
+            queryKey: 'cached',
+            networkStatus: network.monitor,
+            load: () {
+              requests++;
+              return cached.future;
+            },
+            onData: (data) => Text(data),
+          ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump();
       final context = tester.element(find.byType(RemoteDataBuilder<String>));
@@ -154,8 +162,9 @@ void main() {
     }
   });
 
-  testWidgets('shared refresh is triggered only once when reconnecting',
-      (tester) async {
+  testWidgets('shared refresh is triggered only once when reconnecting', (
+    tester,
+  ) async {
     final network = _FakeNetwork(false);
     final signal = ValueNotifier<int>(0);
     final first = Completer<String>();
@@ -178,22 +187,28 @@ void main() {
         );
 
     try {
-      await tester.pumpWidget(_app(Column(
-        children: [
-          Expanded(
-            child: request(() {
-              firstLoads++;
-              return firstLoads == 1 ? first.future : Future.value('First');
-            }, 'first'),
+      await tester.pumpWidget(
+        _app(
+          Column(
+            children: [
+              Expanded(
+                child: request(() {
+                  firstLoads++;
+                  return firstLoads == 1 ? first.future : Future.value('First');
+                }, 'first'),
+              ),
+              Expanded(
+                child: request(() {
+                  secondLoads++;
+                  return secondLoads == 1
+                      ? second.future
+                      : Future.value('Second');
+                }, 'second'),
+              ),
+            ],
           ),
-          Expanded(
-            child: request(() {
-              secondLoads++;
-              return secondLoads == 1 ? second.future : Future.value('Second');
-            }, 'second'),
-          ),
-        ],
-      )));
+        ),
+      );
       await tester.pump();
       await tester.pump();
       network.update(true);
@@ -218,18 +233,21 @@ void main() {
     const FormatException('invalid record'),
     const Back4AppDataException('forbidden', code: 119),
   ]) {
-    testWidgets('a non-network error remains distinct while offline: $error',
-        (tester) async {
+    testWidgets('a non-network error remains distinct while offline: $error', (
+      tester,
+    ) async {
       final network = _FakeNetwork(false);
       try {
-        await tester.pumpWidget(_app(
-          RemoteDataBuilder<String>(
-            queryKey: error,
-            networkStatus: network.monitor,
-            load: () async => throw error,
-            onData: (data) => Text(data),
+        await tester.pumpWidget(
+          _app(
+            RemoteDataBuilder<String>(
+              queryKey: error,
+              networkStatus: network.monitor,
+              load: () async => throw error,
+              onData: (data) => Text(data),
+            ),
           ),
-        ));
+        );
         await tester.pump();
         await tester.pump();
         final context = tester.element(find.byType(RemoteDataBuilder<String>));
@@ -243,46 +261,54 @@ void main() {
     });
   }
 
-  testWidgets('a connection failure on Wi-Fi offers guidance without guessing',
-      (tester) async {
-    final network = _FakeNetwork(true);
-    try {
-      await tester.pumpWidget(_app(
-        RemoteDataBuilder<String>(
-          queryKey: 'connection',
-          networkStatus: network.monitor,
-          load: () async => throw const SocketException('unreachable'),
-          onData: (data) => Text(data),
-        ),
-      ));
-      await tester.pump();
-      await tester.pump();
-      final context = tester.element(find.byType(RemoteDataBuilder<String>));
-      final messages = AppLocalizations.of(context)!;
-      expect(find.text(messages.connectionProblem), findsOneWidget);
-      expect(find.text(messages.noInternetConnection), findsNothing);
-      expect(find.text(messages.openSettings), findsOneWidget);
-    } finally {
-      await _disposeNetwork(tester, network);
-    }
-  });
+  testWidgets(
+    'a connection failure on Wi-Fi offers guidance without guessing',
+    (tester) async {
+      final network = _FakeNetwork(true);
+      try {
+        await tester.pumpWidget(
+          _app(
+            RemoteDataBuilder<String>(
+              queryKey: 'connection',
+              networkStatus: network.monitor,
+              load: () async => throw const SocketException('unreachable'),
+              onData: (data) => Text(data),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        final context = tester.element(find.byType(RemoteDataBuilder<String>));
+        final messages = AppLocalizations.of(context)!;
+        expect(find.text(messages.connectionProblem), findsOneWidget);
+        expect(find.text(messages.noInternetConnection), findsNothing);
+        expect(find.text(messages.openSettings), findsOneWidget);
+      } finally {
+        await _disposeNetwork(tester, network);
+      }
+    },
+  );
 
-  testWidgets('empty cached data remains a no-data state while offline',
-      (tester) async {
+  testWidgets('empty cached data remains a no-data state while offline', (
+    tester,
+  ) async {
     final network = _FakeNetwork(false);
     try {
-      await tester.pumpWidget(_app(
-        RemoteDataBuilder<List<String>>(
-          queryKey: 'empty',
-          networkStatus: network.monitor,
-          load: () async => [],
-          onData: (_) => const Text('unexpected'),
+      await tester.pumpWidget(
+        _app(
+          RemoteDataBuilder<List<String>>(
+            queryKey: 'empty',
+            networkStatus: network.monitor,
+            load: () async => [],
+            onData: (_) => const Text('unexpected'),
+          ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump();
-      final context =
-          tester.element(find.byType(RemoteDataBuilder<List<String>>));
+      final context = tester.element(
+        find.byType(RemoteDataBuilder<List<String>>),
+      );
       final messages = AppLocalizations.of(context)!;
       expect(find.text(messages.noDataAvailable), findsOneWidget);
       expect(find.text(messages.noInternetConnection), findsNothing);
@@ -291,18 +317,21 @@ void main() {
     }
   });
 
-  testWidgets('image network failures offer settings and retry on reconnect',
-      (tester) async {
+  testWidgets('image network failures offer settings and retry on reconnect', (
+    tester,
+  ) async {
     final network = _FakeNetwork(false);
     var retries = 0;
     try {
-      await tester.pumpWidget(_app(
-        TourImageFailure(
-          error: const SocketException('offline'),
-          networkStatus: network.monitor,
-          onRetry: () => retries++,
+      await tester.pumpWidget(
+        _app(
+          TourImageFailure(
+            error: const SocketException('offline'),
+            networkStatus: network.monitor,
+            onRetry: () => retries++,
+          ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump();
       final context = tester.element(find.byType(TourImageFailure));
@@ -317,8 +346,9 @@ void main() {
     }
   });
 
-  testWidgets('compact offline image settings work at large text sizes',
-      (tester) async {
+  testWidgets('compact offline image settings work at large text sizes', (
+    tester,
+  ) async {
     final network = _FakeNetwork(false);
     final semantics = tester.ensureSemantics();
     var openedDetails = false;
@@ -328,30 +358,34 @@ void main() {
       tester.view.physicalSize = const Size(320, 480);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
-      await tester.pumpWidget(_app(
-        Center(
-          child: SizedBox(
-            width: 140,
-            height: 150,
-            child: Semantics(
-              label: 'Open item',
-              button: true,
-              child: InkWell(
-                onTap: () => openedDetails = true,
-                child: TourImageFailure(
-                  error: const SocketException('offline'),
-                  compact: true,
-                  networkStatus: network.monitor,
-                  onRetry: () {},
+      await tester.pumpWidget(
+        _app(
+          Center(
+            child: SizedBox(
+              width: 140,
+              height: 150,
+              child: Semantics(
+                label: 'Open item',
+                button: true,
+                child: InkWell(
+                  onTap: () => openedDetails = true,
+                  child: TourImageFailure(
+                    error: const SocketException('offline'),
+                    compact: true,
+                    networkStatus: network.monitor,
+                    onRetry: () {},
+                  ),
                 ),
               ),
             ),
           ),
+          locale: const Locale.fromSubtags(
+            languageCode: 'sr',
+            scriptCode: 'Cyrl',
+          ),
+          textScale: 3,
         ),
-        locale:
-            const Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
-        textScale: 3,
-      ));
+      );
       await tester.pump();
       await tester.pump();
       final context = tester.element(find.byType(TourImageFailure));
@@ -359,13 +393,16 @@ void main() {
       expect(find.text(messages.noInternetConnection), findsOneWidget);
       expect(find.text(messages.networkSettingsIosHint), findsOneWidget);
       final settingsButton = find.text(messages.openSettings);
-      await Scrollable.ensureVisible(tester.element(settingsButton),
-          alignment: 0.5);
+      await Scrollable.ensureVisible(
+        tester.element(settingsButton),
+        alignment: 0.5,
+      );
       await tester.pump();
       expect(
         settingsButton.hitTestable(),
         findsOneWidget,
-        reason: 'settings=${tester.getRect(settingsButton)}, '
+        reason:
+            'settings=${tester.getRect(settingsButton)}, '
             'image=${tester.getRect(find.byType(TourImageFailure))}',
       );
       await tester.tap(settingsButton);
@@ -381,16 +418,19 @@ void main() {
     }
   });
 
-  testWidgets('failed settings launch is reported in the selected language',
-      (tester) async {
+  testWidgets('failed settings launch is reported in the selected language', (
+    tester,
+  ) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(settingsChannel, (_) async {
-      throw PlatformException(code: 'unavailable');
-    });
-    await tester.pumpWidget(_app(
-      const ConnectionProblemView(disconnected: true),
-      locale: const Locale('de'),
-    ));
+          throw PlatformException(code: 'unavailable');
+        });
+    await tester.pumpWidget(
+      _app(
+        const ConnectionProblemView(disconnected: true),
+        locale: const Locale('de'),
+      ),
+    );
     final context = tester.element(find.byType(ConnectionProblemView));
     final messages = AppLocalizations.of(context)!;
     await tester.tap(find.text(messages.openSettings));
@@ -400,14 +440,15 @@ void main() {
     expect(find.text(messages.ok), findsOneWidget);
   });
 
-  testWidgets('settings errors after leaving the screen do not open a dialog',
-      (tester) async {
+  testWidgets('settings errors after leaving the screen do not open a dialog', (
+    tester,
+  ) async {
     final request = Completer<Object?>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(settingsChannel, (_) => request.future);
-    await tester.pumpWidget(_app(
-      const ConnectionProblemView(disconnected: true),
-    ));
+    await tester.pumpWidget(
+      _app(const ConnectionProblemView(disconnected: true)),
+    );
     final context = tester.element(find.byType(ConnectionProblemView));
     final messages = AppLocalizations.of(context)!;
     await tester.tap(find.text(messages.openSettings));
@@ -418,24 +459,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('settings failure remains visible at large iOS text',
-      (tester) async {
+  testWidgets('settings failure remains visible at large iOS text', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(settingsChannel, (_) async {
-      throw PlatformException(code: 'unavailable');
-    });
+          throw PlatformException(code: 'unavailable');
+        });
     try {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(320, 480);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
-      await tester.pumpWidget(_app(
-        const ConnectionProblemView(disconnected: true),
-        locale: const Locale('de'),
-        textScale: 3,
-      ));
+      await tester.pumpWidget(
+        _app(
+          const ConnectionProblemView(disconnected: true),
+          locale: const Locale('de'),
+          textScale: 3,
+        ),
+      );
       final context = tester.element(find.byType(ConnectionProblemView));
       final messages = AppLocalizations.of(context)!;
       final settingsButton = find.text(messages.openSettings);
@@ -453,8 +497,10 @@ void main() {
         ),
         findsOneWidget,
       );
-      final close =
-          find.descendant(of: dialog, matching: find.text(messages.ok));
+      final close = find.descendant(
+        of: dialog,
+        matching: find.text(messages.ok),
+      );
       await tester.ensureVisible(close);
       await tester.pump();
       expect(close.hitTestable(), findsOneWidget);
@@ -466,21 +512,26 @@ void main() {
     }
   });
 
-  testWidgets('an image retry failure is reported without pretending success',
-      (tester) async {
+  testWidgets('an image retry failure is reported without pretending success', (
+    tester,
+  ) async {
     var evicted = false;
-    await tester.pumpWidget(_app(
-      Builder(builder: (context) {
-        return ElevatedButton(
-          onPressed: () => retryImageProviders(
-            context: context,
-            providers: () => [_FailingEvictImageProvider()],
-            onEvicted: () => evicted = true,
-          ),
-          child: const Text('Retry image'),
-        );
-      }),
-    ));
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) {
+            return ElevatedButton(
+              onPressed: () => retryImageProviders(
+                context: context,
+                providers: () => [_FailingEvictImageProvider()],
+                onEvicted: () => evicted = true,
+              ),
+              child: const Text('Retry image'),
+            );
+          },
+        ),
+      ),
+    );
     final context = tester.element(find.byType(ElevatedButton));
     final messages = AppLocalizations.of(context)!;
     await tester.tap(find.text('Retry image'));
@@ -491,22 +542,27 @@ void main() {
     expect(evicted, isFalse);
   });
 
-  testWidgets('image retry errors after leaving the screen are handled',
-      (tester) async {
+  testWidgets('image retry errors after leaving the screen are handled', (
+    tester,
+  ) async {
     final key = Completer<_PendingEvictImageProvider>();
     final provider = _PendingEvictImageProvider(key.future);
-    await tester.pumpWidget(_app(
-      Builder(builder: (context) {
-        return ElevatedButton(
-          onPressed: () => retryImageProviders(
-            context: context,
-            providers: () => [provider],
-            onEvicted: () => fail('The failed retry must not succeed'),
-          ),
-          child: const Text('Retry image'),
-        );
-      }),
-    ));
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) {
+            return ElevatedButton(
+              onPressed: () => retryImageProviders(
+                context: context,
+                providers: () => [provider],
+                onEvicted: () => fail('The failed retry must not succeed'),
+              ),
+              child: const Text('Retry image'),
+            );
+          },
+        ),
+      ),
+    );
     await tester.tap(find.text('Retry image'));
     await tester.pump();
     await tester.pumpWidget(const SizedBox.shrink());
@@ -515,8 +571,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('iOS guidance and actions remain accessible at large text',
-      (tester) async {
+  testWidgets('iOS guidance and actions remain accessible at large text', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     try {
@@ -524,11 +581,13 @@ void main() {
       tester.view.physicalSize = const Size(320, 480);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetPhysicalSize);
-      await tester.pumpWidget(_app(
-        ConnectionProblemView(disconnected: true, onRetry: () {}),
-        locale: const Locale('de'),
-        textScale: 3,
-      ));
+      await tester.pumpWidget(
+        _app(
+          ConnectionProblemView(disconnected: true, onRetry: () {}),
+          locale: const Locale('de'),
+          textScale: 3,
+        ),
+      );
       await tester.pump();
       final context = tester.element(find.byType(ConnectionProblemView));
       final messages = AppLocalizations.of(context)!;
@@ -547,11 +606,14 @@ void main() {
     }
   });
 
-  testWidgets('a startup network failure shows offline guidance',
-      (tester) async {
-    await tester.pumpWidget(ApplicationBootstrap(
-      initialize: () async => throw const SocketException('offline'),
-    ));
+  testWidgets('a startup network failure shows offline guidance', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ApplicationBootstrap(
+        initialize: () async => throw const SocketException('offline'),
+      ),
+    );
     await tester.pump();
     await tester.pump();
     final context = tester.element(find.byType(Scaffold));
@@ -561,23 +623,28 @@ void main() {
     expect(find.text(messages.errorLoadingData), findsNothing);
   });
 
-  testWidgets('startup retries a network failure when connectivity returns',
-      (tester) async {
+  testWidgets('startup retries a network failure when connectivity returns', (
+    tester,
+  ) async {
     var connected = false;
     var attempts = 0;
     final retry = Completer<bool>();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-            connectivity, (_) async => [connected ? 'wifi' : 'none']);
-    await tester.pumpWidget(ApplicationBootstrap(
-      initialize: () {
-        attempts++;
-        if (attempts == 1) {
-          return Future.error(const SocketException('offline'));
-        }
-        return retry.future;
-      },
-    ));
+          connectivity,
+          (_) async => [connected ? 'wifi' : 'none'],
+        );
+    await tester.pumpWidget(
+      ApplicationBootstrap(
+        initialize: () {
+          attempts++;
+          if (attempts == 1) {
+            return Future.error(const SocketException('offline'));
+          }
+          return retry.future;
+        },
+      ),
+    );
     await tester.pump();
     await tester.pump();
     final context = tester.element(find.byType(Scaffold));
@@ -612,32 +679,35 @@ void main() {
     _OfflineLocale(
       Locale('sr'),
       'Nema internet konekcije!',
-      'Otvorite podešavanja',
+      'Otvori podešavanja',
       'Pokušaj ponovo',
     ),
     _OfflineLocale(
       Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
       'Nema internet konekcije!',
-      'Otvorite podešavanja',
+      'Otvori podešavanja',
       'Pokušaj ponovo',
     ),
     _OfflineLocale(
       Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
       'Нема интернет конекције!',
-      'Отворите подешавања',
+      'Отвори подешавања',
       'Покушај поново',
     ),
   ];
 
   for (final locale in locales) {
-    testWidgets('offline controls are localized for ${locale.locale}',
-        (tester) async {
+    testWidgets('offline controls are localized for ${locale.locale}', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       try {
-        await tester.pumpWidget(_app(
-          ConnectionProblemView(disconnected: true, onRetry: () {}),
-          locale: locale.locale,
-        ));
+        await tester.pumpWidget(
+          _app(
+            ConnectionProblemView(disconnected: true, onRetry: () {}),
+            locale: locale.locale,
+          ),
+        );
         await tester.pump();
         expect(find.text(locale.message), findsOneWidget);
         final settingsButton = find.text(locale.settings);
@@ -646,10 +716,14 @@ void main() {
         expect(retryButton, findsOneWidget);
         final settingsNode = tester.getSemantics(settingsButton);
         final retryNode = tester.getSemantics(retryButton);
-        expect(settingsNode.getSemanticsData().hasAction(SemanticsAction.tap),
-            isTrue);
-        expect(retryNode.getSemanticsData().hasAction(SemanticsAction.tap),
-            isTrue);
+        expect(
+          settingsNode.getSemanticsData().hasAction(SemanticsAction.tap),
+          isTrue,
+        );
+        expect(
+          retryNode.getSemanticsData().hasAction(SemanticsAction.tap),
+          isTrue,
+        );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -661,21 +735,23 @@ void main() {
   }
 }
 
-Widget _app(Widget body,
-        {Locale locale = const Locale('en'), double textScale = 1}) =>
-    MaterialApp(
-      locale: locale,
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(textScale),
-          disableAnimations: true,
-        ),
-        child: child!,
-      ),
-      home: Scaffold(body: body),
-    );
+Widget _app(
+  Widget body, {
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+}) => MaterialApp(
+  locale: locale,
+  localizationsDelegates: appLocalizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(
+      textScaler: TextScaler.linear(textScale),
+      disableAnimations: true,
+    ),
+    child: child!,
+  ),
+  home: Scaffold(body: body),
+);
 
 class _FakeNetwork {
   _FakeNetwork(this.connected) {
@@ -686,8 +762,9 @@ class _FakeNetwork {
   }
 
   bool connected;
-  final StreamController<bool> events =
-      StreamController<bool>.broadcast(sync: true);
+  final StreamController<bool> events = StreamController<bool>.broadcast(
+    sync: true,
+  );
   late final NetworkStatusMonitor monitor;
 
   void update(bool value) {
@@ -709,8 +786,8 @@ class _FailingEvictImageProvider
     extends ImageProvider<_FailingEvictImageProvider> {
   @override
   Future<_FailingEvictImageProvider> obtainKey(
-          ImageConfiguration configuration) =>
-      Future.error(StateError('Unable to evict the image'));
+    ImageConfiguration configuration,
+  ) => Future.error(StateError('Unable to evict the image'));
 }
 
 class _PendingEvictImageProvider
@@ -721,8 +798,8 @@ class _PendingEvictImageProvider
 
   @override
   Future<_PendingEvictImageProvider> obtainKey(
-          ImageConfiguration configuration) =>
-      key;
+    ImageConfiguration configuration,
+  ) => key;
 }
 
 Future<void> _disposeNetwork(WidgetTester tester, _FakeNetwork network) async {

@@ -6,10 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/data/data_service.dart';
-import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
 import 'package:vodic_kroz_valjevo/features/home/home_page.dart';
@@ -27,6 +25,7 @@ import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
 import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
@@ -183,10 +182,11 @@ void main() {
   for (final screen in screens) {
     for (final scenario in scenarios) {
       testWidgets('${screen.name} fits ${scenario.name}', (tester) async {
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = scenario.size;
-        tester.view.displayFeatures = scenario.features;
-        addTearDown(tester.view.resetDisplayFeatures);
+        setTestViewport(
+          tester,
+          scenario.size,
+          displayFeatures: scenario.features,
+        );
         if (scenario.horizontalInset > 0) {
           tester.view.padding = FakeViewPadding(
             left: scenario.horizontalInset,
@@ -194,21 +194,13 @@ void main() {
           );
           addTearDown(tester.view.resetPadding);
         }
-        addTearDown(tester.view.resetDevicePixelRatio);
-        addTearDown(tester.view.resetPhysicalSize);
         try {
           await tester.pumpWidget(
-            MaterialApp(
+            testApp(
+              screen.build(),
               locale: scenario.locale,
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(scenario.textScale)),
-                child: FoldableLayout(child: child!),
-              ),
-              home: screen.build(),
+              textScale: scenario.textScale,
+              foldable: true,
             ),
           );
           await tester.pump();
@@ -260,21 +252,12 @@ void main() {
     testWidgets('city details remain readable on ${scenario.name}', (
       tester,
     ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = scenario.size;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+      setTestViewport(tester, scenario.size);
       await tester.pumpWidget(
-        MaterialApp(
+        testApp(
+          const AboutCityPage(),
           locale: scenario.locale,
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
-            child: child!,
-          ),
-          home: const AboutCityPage(),
+          textScale: scenario.textScale,
         ),
       );
       await tester.pump();
@@ -339,22 +322,10 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(320, 480);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
+    setTestViewport(tester, const Size(320, 480));
     mockConnectivity();
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: const TextScaler.linear(3)),
-          child: child!,
-        ),
-        home: MapPage(tileProvider: _AssetTileProvider()),
-      ),
+      testApp(MapPage(tileProvider: _AssetTileProvider()), textScale: 3),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

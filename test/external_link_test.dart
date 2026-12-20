@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vodic_kroz_valjevo/core/links/external_link.dart';
-import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
+
+import 'support/test_app.dart';
 
 const _url = 'https://example.com/hotels/a-long-hotel-name-with-many-words';
 
@@ -20,27 +20,13 @@ Future<AppLocalizations> _pumpLink(
   ThemeMode themeMode = ThemeMode.light,
 }) async {
   if (size != null) {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = size;
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
+    setTestViewport(tester, size);
   }
   tester.view.displayFeatures = displayFeatures;
   addTearDown(tester.view.resetDisplayFeatures);
   await tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: ThemeData(brightness: Brightness.light),
-      darkTheme: ThemeData(brightness: Brightness.dark),
-      themeMode: themeMode,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: FoldableLayout(child: child!),
-      ),
-      home: Builder(
+    testApp(
+      Builder(
         builder: (context) => Scaffold(
           body: Center(
             child: TextButton(
@@ -50,6 +36,12 @@ Future<AppLocalizations> _pumpLink(
           ),
         ),
       ),
+      locale: locale,
+      textScale: textScale,
+      foldable: true,
+      theme: ThemeData(brightness: Brightness.light),
+      darkTheme: ThemeData(brightness: Brightness.dark),
+      themeMode: themeMode,
     ),
   );
   await tester.tap(find.text('Website'));

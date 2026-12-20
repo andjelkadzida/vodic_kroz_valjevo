@@ -14,8 +14,9 @@ import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart'
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_device_info.dart';
 import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
+
+import 'support/test_app.dart';
 
 void main() {
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
@@ -881,10 +882,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
       online = false;
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 480);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+      setTestViewport(tester, const Size(320, 480));
       try {
         await _pumpForm(tester, textScale: 3);
         await _fillForm(tester);
@@ -914,11 +912,8 @@ void main() {
   testWidgets('can scroll to validation and submit with the keyboard open', (
     tester,
   ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(640, 360);
+    setTestViewport(tester, const Size(640, 360));
     tester.view.viewInsets = const FakeViewPadding(bottom: 120);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetViewInsets);
     await _pumpForm(tester, textScale: 2);
     await _submit(tester);
@@ -949,10 +944,7 @@ void main() {
       'read-only device details remain accessible with large text in $locale',
       (tester) async {
         final semantics = tester.ensureSemantics();
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(320, 480);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        addTearDown(tester.view.resetPhysicalSize);
+        setTestViewport(tester, const Size(320, 480));
         try {
           await _pumpForm(
             tester,
@@ -1088,10 +1080,7 @@ void main() {
 
   testWidgets('long detected values wrap at large text sizes', (tester) async {
     final semantics = tester.ensureSemantics();
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(320, 480);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
+    setTestViewport(tester, const Size(320, 480));
     const model = 'Example manufacturer flagship phone with a long model name';
     const version = 'Version 18.1 with a long security patch description';
     try {
@@ -1149,16 +1138,8 @@ Future<void> _pumpForm(
   double textScale = 1,
 }) async {
   await tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
-      ),
-      home: BugReportPage(
+    testApp(
+      BugReportPage(
         sender: sender ?? sendBugReport,
         deviceInfoLoader:
             deviceInfoLoader ??
@@ -1168,6 +1149,8 @@ Future<void> _pumpForm(
             ),
         filePicker: filePicker ?? () => FilePicker.platform.pickFiles(),
       ),
+      locale: locale,
+      textScale: textScale,
     ),
   );
   await tester.pump();

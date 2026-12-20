@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/localization/language.dart';
 import 'package:vodic_kroz_valjevo/localization/supported_languages.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
+
+import 'support/test_app.dart';
 
 void main() {
   const expectedNames = [
@@ -18,11 +18,8 @@ void main() {
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          locale: locale,
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
+        testApp(
+          Builder(
             builder: (context) => Scaffold(
               body: Center(
                 child: ElevatedButton(
@@ -32,6 +29,7 @@ void main() {
               ),
             ),
           ),
+          locale: locale,
         ),
       );
 

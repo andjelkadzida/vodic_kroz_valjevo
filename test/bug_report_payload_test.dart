@@ -11,10 +11,10 @@ import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_device_info.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
 
 import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
 import 'support/test_parse.dart';
 
 void main() {
@@ -214,12 +214,7 @@ Future<void> _submitForm(
   BugReportDeviceInfoLoader deviceInfoLoader,
 ) async {
   await tester.pumpWidget(
-    MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: BugReportPage(deviceInfoLoader: deviceInfoLoader),
-    ),
+    testApp(BugReportPage(deviceInfoLoader: deviceInfoLoader)),
   );
   await tester.pump();
 

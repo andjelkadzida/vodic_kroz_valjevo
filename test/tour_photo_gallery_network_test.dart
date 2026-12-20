@@ -7,6 +7,7 @@ import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/core/widgets/photo_gallery_widget.dart';
 
 import 'support/network_image_test_support.dart';
+import 'support/test_app.dart';
 
 void main() {
   testWidgets('a failed remote photo can be retried without duplicate requests', (
@@ -35,10 +36,8 @@ void main() {
     debugNetworkImageHttpClientProvider = () => httpClient;
     try {
       await tester.pumpWidget(
-        MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
+        testApp(
+          Scaffold(
             body: PhotoGalleryWidget(
               images: ['http://127.0.0.1:${server.port}/photo.png'],
               semanticLabel: 'Gallery',

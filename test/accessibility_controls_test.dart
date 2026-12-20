@@ -8,7 +8,6 @@ import 'package:lottie/lottie.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hotels_page.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
@@ -21,6 +20,7 @@ import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
 import 'support/fake_parse_client.dart';
 import 'support/fake_tts_platform.dart';
 import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
 import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
@@ -305,23 +305,13 @@ void main() {
   testWidgets('map and list choices remain reachable at 300% text', (
     tester,
   ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(320, 480);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
+    setTestViewport(tester, const Size(320, 480));
     await tester.pumpWidget(
-      MaterialApp(
+      testApp(
+        const HotelsPage(),
         locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            disableAnimations: true,
-            textScaler: const TextScaler.linear(3),
-          ),
-          child: child!,
-        ),
-        home: const HotelsPage(),
+        textScale: 3,
+        disableAnimations: true,
       ),
     );
     await tester.pump();
@@ -425,13 +415,4 @@ void main() {
   });
 }
 
-Widget _app(Widget home) => MaterialApp(
-  locale: const Locale('en'),
-  localizationsDelegates: appLocalizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(disableAnimations: true),
-    child: child!,
-  ),
-  home: home,
-);
+Widget _app(Widget home) => testApp(home, disableAnimations: true);

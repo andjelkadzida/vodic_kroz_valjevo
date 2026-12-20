@@ -10,10 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
 
 import 'support/network_image_test_support.dart';
+import 'support/test_app.dart';
 
 void main() {
   const layouts = [
@@ -57,23 +57,13 @@ void main() {
       });
       final semantics = tester.ensureSemantics();
       try {
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = layout.size;
-        addTearDown(tester.view.resetDevicePixelRatio);
-        addTearDown(tester.view.resetPhysicalSize);
+        setTestViewport(tester, layout.size);
         await tester.pumpWidget(
-          MaterialApp(
+          testApp(
+            MapPage(tileProvider: provider),
             locale: const Locale('de'),
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(layout.textScale),
-                disableAnimations: true,
-              ),
-              child: child!,
-            ),
-            home: MapPage(tileProvider: provider),
+            textScale: layout.textScale,
+            disableAnimations: true,
           ),
         );
         final context = tester.element(find.byType(MapPage));
@@ -207,14 +197,7 @@ void main() {
     final client = _ControlledHttpClient();
     final provider = _ControlledNetworkTileProvider('retry', client);
     try {
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MapPage(tileProvider: provider),
-        ),
-      );
+      await tester.pumpWidget(testApp(MapPage(tileProvider: provider)));
       final context = tester.element(find.byType(MapPage));
       final messages = AppLocalizations.of(context)!;
       await waitForWidgetCondition(
@@ -276,14 +259,7 @@ void main() {
     final client = _ControlledHttpClient();
     final provider = _ControlledNetworkTileProvider('reconnect', client);
     try {
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MapPage(tileProvider: provider),
-        ),
-      );
+      await tester.pumpWidget(testApp(MapPage(tileProvider: provider)));
       final context = tester.element(find.byType(MapPage));
       final messages = AppLocalizations.of(context)!;
       await waitForWidgetCondition(
@@ -345,14 +321,7 @@ void main() {
       );
       messenger.setMockMethodCallHandler(events, (_) async => null);
       try {
-        await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: MapPage(tileProvider: provider),
-          ),
-        );
+        await tester.pumpWidget(testApp(MapPage(tileProvider: provider)));
         final context = tester.element(find.byType(MapPage));
         final messages = AppLocalizations.of(context)!;
         await waitForWidgetCondition(

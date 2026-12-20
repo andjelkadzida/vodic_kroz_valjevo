@@ -13,6 +13,8 @@ import 'package:vodic_kroz_valjevo/main.dart';
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
 import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
 
+import 'support/test_app.dart';
+
 void main() {
   const verticalHinge = DisplayFeature(
     bounds: Rect.fromLTRB(410, 0, 430, 800),
@@ -146,17 +148,14 @@ void main() {
       tester.view.displayFeatures = const [verticalHinge];
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          builder: (context, child) => FoldableLayout(child: child!),
-          home: BugReportPage(
+        testApp(
+          BugReportPage(
             deviceInfoLoader: () async => const BugReportDeviceInfo(
               deviceModel: 'Test',
               operatingSystemVersion: '1',
             ),
           ),
+          foldable: true,
         ),
       );
       await tester.pump();
@@ -203,15 +202,7 @@ void main() {
         state: DisplayFeatureState.unknown,
       ),
     ];
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: appLocalizationsDelegates,
-        builder: (context, child) => FoldableLayout(child: child!),
-        home: const MenuPage(),
-      ),
-    );
+    await tester.pumpWidget(testApp(const MenuPage(), foldable: true));
     await tester.pump();
     final messages = AppLocalizations.of(
       tester.element(find.byType(MenuPage)),

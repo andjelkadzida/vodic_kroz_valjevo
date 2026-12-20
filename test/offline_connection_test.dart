@@ -16,6 +16,8 @@ import 'package:vodic_kroz_valjevo/core/widgets/remote_data_builder.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 
+import 'support/test_app.dart';
+
 void main() {
   const settingsChannel = MethodChannel('com.spencerccf.app_settings/methods');
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
@@ -354,10 +356,7 @@ void main() {
     var openedDetails = false;
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     try {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 480);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+      setTestViewport(tester, const Size(320, 480));
       await tester.pumpWidget(
         _app(
           Center(
@@ -469,10 +468,7 @@ void main() {
           throw PlatformException(code: 'unavailable');
         });
     try {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 480);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+      setTestViewport(tester, const Size(320, 480));
       await tester.pumpWidget(
         _app(
           const ConnectionProblemView(disconnected: true),
@@ -577,10 +573,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     try {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 480);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+      setTestViewport(tester, const Size(320, 480));
       await tester.pumpWidget(
         _app(
           ConnectionProblemView(disconnected: true, onRetry: () {}),
@@ -739,18 +732,11 @@ Widget _app(
   Widget body, {
   Locale locale = const Locale('en'),
   double textScale = 1,
-}) => MaterialApp(
+}) => testApp(
+  Scaffold(body: body),
   locale: locale,
-  localizationsDelegates: appLocalizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(
-      textScaler: TextScaler.linear(textScale),
-      disableAnimations: true,
-    ),
-    child: child!,
-  ),
-  home: Scaffold(body: body),
+  textScale: textScale,
+  disableAnimations: true,
 );
 
 class _FakeNetwork {

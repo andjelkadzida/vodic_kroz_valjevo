@@ -4,12 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
 import 'package:vodic_kroz_valjevo/core/theme/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/core/navigation/custom_app_bar.dart';
+
+import 'support/test_app.dart';
 
 void main() {
   final authors = <Locale, String>{
@@ -341,10 +341,7 @@ void main() {
     tester,
   ) async {
     const scenario = _Scenario('high density', Size(320, 480), Locale('en'));
-    tester.view.devicePixelRatio = 3;
-    tester.view.physicalSize = scenario.size * 3;
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
+    setTestViewport(tester, scenario.size, devicePixelRatio: 3);
     await tester.pumpWidget(
       _app(
         scenario,
@@ -366,26 +363,15 @@ void main() {
   });
 }
 
-void _setViewport(WidgetTester tester, _Scenario scenario) {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = scenario.size;
-  tester.view.displayFeatures = scenario.features;
-  addTearDown(tester.view.resetDevicePixelRatio);
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDisplayFeatures);
-}
+void _setViewport(WidgetTester tester, _Scenario scenario) =>
+    setTestViewport(tester, scenario.size, displayFeatures: scenario.features);
 
 Widget _app(_Scenario scenario, Widget home) {
-  return MaterialApp(
+  return testApp(
+    home,
     locale: scenario.locale,
-    localizationsDelegates: appLocalizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context)
-          .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
-      child: FoldableLayout(child: child!),
-    ),
-    home: home,
+    textScale: scenario.textScale,
+    foldable: true,
   );
 }
 

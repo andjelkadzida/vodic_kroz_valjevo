@@ -17,6 +17,7 @@ import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
 import 'support/fake_parse_client.dart';
 import 'support/fake_tts_platform.dart';
 import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
 import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
@@ -417,10 +418,7 @@ Future<void> _pumpCity(
   Size size = const Size(390, 844),
   double textScale = 1,
 }) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
-  addTearDown(tester.view.resetDevicePixelRatio);
-  addTearDown(tester.view.resetPhysicalSize);
+  setTestViewport(tester, size);
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,

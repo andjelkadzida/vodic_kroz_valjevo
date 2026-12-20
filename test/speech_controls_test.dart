@@ -11,6 +11,7 @@ import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
 
 import 'support/fake_tts_platform.dart';
+import 'support/test_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -107,11 +108,8 @@ void main() {
       tts.autoStart = false;
       var showFirst = true;
       await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('de'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
+        testApp(
+          Scaffold(
             body: StatefulBuilder(
               builder: (context, setState) => Column(
                 children: [
@@ -136,6 +134,7 @@ void main() {
               ),
             ),
           ),
+          locale: const Locale('de'),
         ),
       );
       final context = tester.element(find.byType(SpeechControls).first);
@@ -210,11 +209,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
+      testApp(
+        const Scaffold(
           body: Column(
             children: [
               SpeechControls(
@@ -230,6 +226,7 @@ void main() {
             ],
           ),
         ),
+        locale: const Locale('de'),
       ),
     );
     final context = tester.element(find.byType(SpeechControls).first);
@@ -284,11 +281,8 @@ void main() {
     var visible = true;
     late StateSetter update;
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
+      testApp(
+        Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) {
               update = setState;
@@ -302,6 +296,7 @@ void main() {
             },
           ),
         ),
+        locale: const Locale('de'),
       ),
     );
     final messages = AppLocalizations.of(
@@ -326,11 +321,8 @@ void main() {
     var visible = true;
     late StateSetter update;
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
+      testApp(
+        Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) {
               update = setState;
@@ -353,6 +345,7 @@ void main() {
             },
           ),
         ),
+        locale: const Locale('de'),
       ),
     );
     await tester.tap(find.byTooltip('Read first'));

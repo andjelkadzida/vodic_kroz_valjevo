@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
 import 'package:vodic_kroz_valjevo/core/theme/app_theme.dart';
-import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/core/theme/appearance_settings.dart';
 import 'package:vodic_kroz_valjevo/core/theme/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
@@ -32,6 +31,7 @@ import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
 import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
@@ -76,26 +76,18 @@ void main() {
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
+      setTestViewport(tester, const Size(390, 844));
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       try {
         await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+          testApp(
+            screen.build(),
+            disableAnimations: true,
+            foldable: true,
             theme: appTheme(Brightness.light),
             darkTheme: appTheme(Brightness.dark),
             themeMode: ThemeMode.system,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: true),
-              child: FoldableLayout(child: child!),
-            ),
-            home: screen.build(),
           ),
         );
         await tester.pump();
@@ -248,18 +240,17 @@ void main() {
   testWidgets('appearance choices reflow at 300% text in each language', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(460, 480);
-    tester.view.devicePixelRatio = 1;
-    tester.view.displayFeatures = const [
-      DisplayFeature(
-        bounds: Rect.fromLTRB(220, 0, 240, 480),
-        type: DisplayFeatureType.hinge,
-        state: DisplayFeatureState.unknown,
-      ),
-    ];
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetDisplayFeatures);
+    setTestViewport(
+      tester,
+      const Size(460, 480),
+      displayFeatures: const [
+        DisplayFeature(
+          bounds: Rect.fromLTRB(220, 0, 240, 480),
+          type: DisplayFeatureType.hinge,
+          state: DisplayFeatureState.unknown,
+        ),
+      ],
+    );
     final controller = ThemeController();
     addTearDown(controller.dispose);
     final semantics = tester.ensureSemantics();
@@ -268,17 +259,8 @@ void main() {
         await tester.pumpWidget(
           ThemeScope(
             controller: controller,
-            child: MaterialApp(
-              locale: locale,
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              theme: appTheme(Brightness.dark),
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: const TextScaler.linear(3)),
-                child: FoldableLayout(child: child!),
-              ),
-              home: Builder(
+            child: testApp(
+              Builder(
                 builder: (context) => Scaffold(
                   appBar: customAppBar(
                     context,
@@ -287,6 +269,10 @@ void main() {
                   ),
                 ),
               ),
+              locale: locale,
+              textScale: 3,
+              foldable: true,
+              theme: appTheme(Brightness.dark),
             ),
           ),
         );
@@ -356,11 +342,7 @@ void main() {
     await tester.pumpWidget(
       ThemeScope(
         controller: controller,
-        child: const MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: AppearanceSettings()),
-        ),
+        child: testApp(const Scaffold(body: AppearanceSettings())),
       ),
     );
     final messages = AppLocalizations.of(

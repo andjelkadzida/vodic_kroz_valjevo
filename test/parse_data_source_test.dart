@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/park_details_page.dart';
@@ -13,6 +12,7 @@ import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
+import 'support/test_app.dart';
 import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
@@ -108,14 +108,7 @@ void main() {
   testWidgets('a localized sight opens its Back4App detail record', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: SightsPage(),
-      ),
-    );
+    await tester.pumpWidget(testApp(SightsPage(), locale: const Locale('de')));
     await tester.pumpAndSettle();
 
     final title = fixtures[Back4AppClass.sights]!.first['title_de'] as String;
@@ -137,14 +130,7 @@ void main() {
     final first = client.records['Sights']!.first;
     final original = first['title_en'];
     addTearDown(() => first['title_en'] = original);
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: SightsPage(),
-      ),
-    );
+    await tester.pumpWidget(testApp(SightsPage()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
@@ -170,14 +156,12 @@ void main() {
         final name = DataMapper.className(collection);
         final objectId = '${name}1';
         await tester.pumpWidget(
-          MaterialApp(
+          testApp(
+            _detailsPage(collection, objectId),
             locale: const Locale.fromSubtags(
               languageCode: 'sr',
               scriptCode: 'Cyrl',
             ),
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: _detailsPage(collection, objectId),
           ),
         );
         await tester.pump();
@@ -201,16 +185,14 @@ void main() {
   }
 
   testWidgets('reads localized city history and legends', (tester) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1000, 2000);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
+    setTestViewport(tester, const Size(1000, 2000));
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: AboutCityPage(),
+      testApp(
+        const AboutCityPage(),
+        locale: const Locale.fromSubtags(
+          languageCode: 'sr',
+          scriptCode: 'Latn',
+        ),
       ),
     );
     await tester.pump();
@@ -254,14 +236,7 @@ void main() {
   testWidgets('loads both recreation collections into their sliders', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('en'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: RecreationPage(),
-      ),
-    );
+    await tester.pumpWidget(testApp(const RecreationPage()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 
 import 'support/network_image_test_support.dart';
+import 'support/test_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -32,10 +33,11 @@ void main() {
       testWidgets('home background is downsampled for ${scenario.size}', (
         tester,
       ) async {
-        tester.view.devicePixelRatio = scenario.devicePixelRatio;
-        tester.view.physicalSize = scenario.size * scenario.devicePixelRatio;
-        addTearDown(tester.view.resetDevicePixelRatio);
-        addTearDown(tester.view.resetPhysicalSize);
+        setTestViewport(
+          tester,
+          scenario.size,
+          devicePixelRatio: scenario.devicePixelRatio,
+        );
 
         await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: true));
         await tester.pump();

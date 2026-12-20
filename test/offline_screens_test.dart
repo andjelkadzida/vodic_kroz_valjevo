@@ -7,7 +7,6 @@ import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
 import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
@@ -22,6 +21,7 @@ import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
 import 'support/test_parse.dart';
 import 'support/tour_fixtures.dart';
 
@@ -121,10 +121,7 @@ void main() {
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = layout.size;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+      setTestViewport(tester, layout.size);
       try {
         await tester.pumpWidget(
           _app(layout.build(), layout.locale, textScale: layout.textScale),
@@ -307,18 +304,11 @@ void main() {
   });
 }
 
-Widget _app(Widget home, Locale locale, {double textScale = 1}) => MaterialApp(
+Widget _app(Widget home, Locale locale, {double textScale = 1}) => testApp(
+  home,
   locale: locale,
-  localizationsDelegates: appLocalizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(
-      disableAnimations: true,
-      textScaler: TextScaler.linear(textScale),
-    ),
-    child: child!,
-  ),
-  home: home,
+  textScale: textScale,
+  disableAnimations: true,
 );
 
 class _Screen {

@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
 
-import '../../data/tour_data_service.dart';
-import '../../core/widgets/tour_image.dart';
+import '../../data/data_service.dart';
+import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../localization/supported_languages.dart';
 import '../../core/navigation/bottom_navigation.dart';
@@ -73,7 +73,7 @@ class _AboutCityContent extends StatelessWidget {
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxHeight: 400),
                         child: LayoutBuilder(
-                          builder: (context, constraints) => TourImage(
+                          builder: (context, constraints) => PhotoWidget(
                             image:
                                 data.first['about_city_image_path'] as String,
                             cacheWidth: max(

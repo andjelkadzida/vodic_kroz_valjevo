@@ -1,4 +1,4 @@
-import 'package:vodic_kroz_valjevo/data/tour_data_mapper.dart';
+import 'package:vodic_kroz_valjevo/data/data_mapper.dart';
 
 typedef TourFixtureData = Map<TourCollection, List<Map<String, dynamic>>>;
 
@@ -20,9 +20,9 @@ TourFixtureData makeTourFixtures() => {
 };
 
 Map<String, dynamic> _record(TourCollection collection, int id) {
-  final name = TourDataMapper.className(collection);
+  final name = DataMapper.className(collection);
   final data = <String, dynamic>{'id': id};
-  for (final locale in TourDataMapper.supportedLocales) {
+  for (final locale in DataMapper.supportedLocales) {
     final language = _language(locale);
     if (collection == TourCollection.aboutCity) {
       data['legend_title_$locale'] = '$name $id $language title';

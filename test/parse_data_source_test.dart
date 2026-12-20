@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
-import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
@@ -56,7 +56,7 @@ void main() {
     'queries every page in a stable order and fetches details by objectId',
     () async {
       final service = TourDataService(
-        ParseTourDataSource(client: client, pageSize: 5),
+        ParseDataService(client: client, pageSize: 5),
       );
       final sights = await service.list(TourCollection.sights, 'en');
       expect(sights.length, 12);
@@ -82,7 +82,7 @@ void main() {
         fixtures[TourCollection.sights]!.first['title_de'],
       );
       expect(client.requests.length, requestsBeforeDetail);
-      await TourDataService(ParseTourDataSource(client: client))
+      await TourDataService(ParseDataService(client: client))
           .get(TourCollection.sights, 'Sights1', 'de');
       expect(client.requests.last.path, '/parse/classes/SightsPage/Sights1');
     },
@@ -91,10 +91,10 @@ void main() {
   test(
     'uses the correct remote class for all collections and languages',
     () async {
-      final service = TourDataService(ParseTourDataSource(client: client));
+      final service = TourDataService(ParseDataService(client: client));
       for (final collection in TourCollection.values) {
-        final name = TourDataMapper.className(collection);
-        for (final locale in TourDataMapper.supportedLocales) {
+        final name = DataMapper.className(collection);
+        for (final locale in DataMapper.supportedLocales) {
           final records = await service.list(collection, locale);
           expect(records.length, fixtures[collection]!.length);
           final titleKey = collection == TourCollection.aboutCity
@@ -108,7 +108,7 @@ void main() {
   );
 
   test('distinguishes empty classes from denied or missing records', () async {
-    final source = ParseTourDataSource(client: client);
+    final source = ParseDataService(client: client);
     client.emptyClasses.add('HotelsPage');
     expect(await source.fetchAll('HotelsPage'), isEmpty);
 
@@ -183,9 +183,9 @@ void main() {
     TourCollection.restaurants,
   ]) {
     testWidgets(
-      'reads ${TourDataMapper.className(collection)} details in Cyrillic',
+      'reads ${DataMapper.className(collection)} details in Cyrillic',
       (tester) async {
-        final name = TourDataMapper.className(collection);
+        final name = DataMapper.className(collection);
         final objectId = '${name}1';
         await tester.pumpWidget(
           MaterialApp(

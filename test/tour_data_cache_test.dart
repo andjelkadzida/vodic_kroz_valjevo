@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/data/data_service.dart';
 
 import 'support/tour_fixtures.dart';
 
@@ -156,11 +156,11 @@ void main() {
   );
 }
 
-class _CountingSource implements TourDataSource {
+class _CountingSource implements DataService {
   _CountingSource() {
     final fixtures = makeTourFixtures();
     for (final collection in TourCollection.values) {
-      final name = TourDataMapper.className(collection);
+      final name = DataMapper.className(collection);
       rows[name] = fixtures[collection]!.map((record) {
         return {...record, 'objectId': '$name${record['id']}'};
       }).toList();

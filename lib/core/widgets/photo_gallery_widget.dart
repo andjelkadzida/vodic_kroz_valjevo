@@ -6,11 +6,11 @@ import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
-import 'tour_image.dart';
+import 'photo_widget.dart';
 import '../../localization/supported_languages.dart';
 
-class TourPhotoGallery extends StatefulWidget {
-  const TourPhotoGallery({
+class PhotoGalleryWidget extends StatefulWidget {
+  const PhotoGalleryWidget({
     super.key,
     required this.images,
     required this.semanticLabel,
@@ -24,10 +24,10 @@ class TourPhotoGallery extends StatefulWidget {
   final BorderRadius borderRadius;
 
   @override
-  State<TourPhotoGallery> createState() => _TourPhotoGalleryState();
+  State<PhotoGalleryWidget> createState() => _PhotoGalleryWidgetState();
 }
 
-class _TourPhotoGalleryState extends State<TourPhotoGallery> {
+class _PhotoGalleryWidgetState extends State<PhotoGalleryWidget> {
   final PageController _pages = PageController();
   late List<PhotoViewController> _photos;
   ImageStream? _imageStream;
@@ -52,7 +52,7 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
     _stopObservingImage();
     _imageSize = null;
     final index = _current;
-    final stream = tourImageProvider(widget.images[index])
+    final stream = photoWidgetProvider(widget.images[index])
         .resolve(const ImageConfiguration());
     final listener = ImageStreamListener(
       (info, synchronousCall) {
@@ -99,7 +99,7 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
   }
 
   @override
-  void didUpdateWidget(covariant TourPhotoGallery oldWidget) {
+  void didUpdateWidget(covariant PhotoGalleryWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!listEquals(oldWidget.images, widget.images)) {
       final oldControllers = _photos;
@@ -155,7 +155,7 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
     _retrying = true;
     final image = widget.images[index];
     try {
-      await retryTourImage(
+      await retryPhotoWidget(
         context: context,
         image: image,
         onEvicted: () {
@@ -203,10 +203,10 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                       _observeCurrentImage();
                     }),
                     builder: (context, index) => PhotoViewGalleryPageOptions(
-                      imageProvider: tourImageProvider(widget.images[index]),
+                      imageProvider: photoWidgetProvider(widget.images[index]),
                       controller: _photos[index],
                       errorBuilder: (context, error, stackTrace) =>
-                          TourImageFailure(
+                          PhotoWidgetFailure(
                             error: error,
                             onRetry: () => _retryImage(index),
                           ),

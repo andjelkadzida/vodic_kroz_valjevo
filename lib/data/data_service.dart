@@ -4,19 +4,18 @@ import 'package:flutter/foundation.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 
 import '../core/network/internet_connectivity.dart';
-import 'tour_data_mapper.dart';
+import 'data_mapper.dart';
 
-export 'tour_data_mapper.dart';
+export 'data_mapper.dart';
 
-abstract class TourDataSource {
+abstract class DataService {
   Future<List<Map<String, dynamic>>> fetchAll(String className);
 
   Future<Map<String, dynamic>> fetchById(String className, String objectId);
 }
 
-class ParseTourDataSource implements TourDataSource {
-  ParseTourDataSource({this.client, this.pageSize = 100})
-    : assert(pageSize > 0);
+class ParseDataService implements DataService {
+  ParseDataService({this.client, this.pageSize = 100}) : assert(pageSize > 0);
 
   final ParseClient? client;
   final int pageSize;
@@ -101,8 +100,8 @@ class Back4AppDataException implements Exception, PossibleConnectionFailure {
   String toString() => 'Back4AppDataException: $message';
 }
 
-class CachedTourDataSource implements TourDataSource {
-  CachedTourDataSource(
+class CachedDataService implements DataService {
+  CachedDataService(
     this._source, {
     this.lifetime = const Duration(minutes: 5),
     DateTime Function()? clock,
@@ -111,7 +110,7 @@ class CachedTourDataSource implements TourDataSource {
        assert(maxDetails > 0),
        _clock = clock ?? DateTime.now;
 
-  final TourDataSource _source;
+  final DataService _source;
   final Duration lifetime;
   final int maxDetails;
   final DateTime Function() _clock;
@@ -237,22 +236,20 @@ class _RecordKey {
 
 class TourDataService {
   TourDataService(
-    TourDataSource source, {
+    DataService source, {
     Duration cacheLifetime = const Duration(minutes: 5),
     DateTime Function()? clock,
     int maxCachedDetails = 128,
-  }) : _source = CachedTourDataSource(
+  }) : _source = CachedDataService(
          source,
          lifetime: cacheLifetime,
          clock: clock,
          maxDetails: maxCachedDetails,
        );
 
-  static final TourDataService instance = TourDataService(
-    ParseTourDataSource(),
-  );
+  static final TourDataService instance = TourDataService(ParseDataService());
 
-  final CachedTourDataSource _source;
+  final CachedDataService _source;
   final Map<TourCollection, ValueNotifier<int>> _refreshSignals = {
     for (final collection in TourCollection.values)
       collection: ValueNotifier<int>(0),
@@ -262,7 +259,7 @@ class TourDataService {
       _refreshSignals[collection]!;
 
   void refresh(TourCollection collection) {
-    _source.invalidate(TourDataMapper.className(collection));
+    _source.invalidate(DataMapper.className(collection));
     _refreshSignals[collection]!.value++;
   }
 
@@ -270,11 +267,11 @@ class TourDataService {
     TourCollection collection,
     String locale,
   ) async {
-    final className = TourDataMapper.className(collection);
+    final className = DataMapper.className(collection);
     final records = await _source.fetchAll(className);
     try {
       return records
-          .map((record) => TourDataMapper.forLocale(collection, record, locale))
+          .map((record) => DataMapper.forLocale(collection, record, locale))
           .toList();
     } on FormatException {
       _source.invalidate(className);
@@ -287,10 +284,10 @@ class TourDataService {
     String objectId,
     String locale,
   ) async {
-    final className = TourDataMapper.className(collection);
+    final className = DataMapper.className(collection);
     final record = await _source.fetchById(className, objectId);
     try {
-      return TourDataMapper.forLocale(collection, record, locale);
+      return DataMapper.forLocale(collection, record, locale);
     } on FormatException {
       _source.invalidate(className);
       rethrow;

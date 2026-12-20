@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
-import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
 

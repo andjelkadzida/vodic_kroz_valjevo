@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/core/widgets/tour_photo_gallery.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_gallery_widget.dart';
 
 import 'support/network_image_test_support.dart';
 
@@ -39,7 +39,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: TourPhotoGallery(
+            body: PhotoGalleryWidget(
               images: ['http://127.0.0.1:${server.port}/photo.png'],
               semanticLabel: 'Gallery',
               height: 200,
@@ -47,7 +47,7 @@ void main() {
           ),
         ),
       );
-      final context = tester.element(find.byType(TourPhotoGallery));
+      final context = tester.element(find.byType(PhotoGalleryWidget));
       final messages = AppLocalizations.of(context)!;
       final retry = find.text(messages.retryImage);
       await waitForWidgetCondition(tester, () => retry.evaluate().isNotEmpty);

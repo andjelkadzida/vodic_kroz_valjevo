@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:fluent_tts/fluent_tts.dart';
 import 'package:fluent_tts/widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
-import 'package:vodic_kroz_valjevo/localization/l10n_extension.dart';
+
+import '../core/layout/dimensions.dart';
+import '../localization/l10n_extension.dart';
 
 import 'missing_voice_texts_de.dart';
 

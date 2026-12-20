@@ -10,7 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import '../../core/network/connection_problem_view.dart';
-import '../../core/widgets/tour_image.dart';
+import '../../core/widgets/photo_widget.dart';
 import '../../core/network/internet_connectivity.dart';
 import '../../core/layout/responsive_layout.dart';
 import '../../localization/supported_languages.dart';

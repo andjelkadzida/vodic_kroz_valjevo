@@ -3,9 +3,9 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../data/tour_data_service.dart';
+import '../../data/data_service.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/tour_image.dart';
+import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../core/layout/responsive_layout.dart';
 import '../../localization/supported_languages.dart';
@@ -245,7 +245,7 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
                     child: Column(
                       children: [
                         Expanded(
-                          child: TourImage(
+                          child: PhotoWidget(
                             image: image,
                             cacheWidth: widget.cacheWidth,
                             fit: BoxFit.cover,

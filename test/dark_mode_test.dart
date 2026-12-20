@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
-import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/core/theme/app_theme.dart';
 import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/core/theme/appearance_settings.dart';

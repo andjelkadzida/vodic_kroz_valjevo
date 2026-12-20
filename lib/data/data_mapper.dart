@@ -1,6 +1,6 @@
 enum TourCollection { sights, sports, parks, hotels, restaurants, aboutCity }
 
-class TourDataMapper {
+class DataMapper {
   static const supportedLocales = ['en', 'de', 'sr', 'sr_Cyrl', 'sr_Latn'];
 
   static String className(TourCollection collection) {

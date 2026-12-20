@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../data/tour_data_service.dart';
+import '../../data/data_service.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../localization/supported_languages.dart';
 import '../map/places_view.dart';

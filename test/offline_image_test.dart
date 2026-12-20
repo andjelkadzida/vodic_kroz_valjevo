@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:vodic_kroz_valjevo/core/widgets/tour_image.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_widget.dart';
 import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/core/widgets/tour_photo_gallery.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_gallery_widget.dart';
 
 import 'support/network_image_test_support.dart';
 
@@ -61,7 +61,7 @@ void main() {
               supportedLocales: AppLocalizations.supportedLocales,
               home: Scaffold(
                 body: gallery
-                    ? TourPhotoGallery(
+                    ? PhotoGalleryWidget(
                         images: [url],
                         semanticLabel: 'Gallery',
                         height: 200,
@@ -69,7 +69,7 @@ void main() {
                     : SizedBox(
                         width: 240,
                         height: 200,
-                        child: TourImage(image: url, fit: BoxFit.cover),
+                        child: PhotoWidget(image: url, fit: BoxFit.cover),
                       ),
               ),
             ),

@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
 
-import '../../data/tour_data_service.dart';
-import '../../core/widgets/remote_data_builder.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/guide_details_content.dart';
+import '../../core/widgets/place_details_page.dart';
+import '../../data/data_service.dart';
 import '../../localization/supported_languages.dart';
 import '../map/directions_launcher.dart';
-import '../../core/navigation/bottom_navigation.dart';
-import '../../core/navigation/custom_app_bar.dart';
-import '../../core/widgets/guide_details_content.dart';
 
 class ParkDetailsPage extends StatelessWidget {
   const ParkDetailsPage({super.key, required this.parkId});
@@ -16,50 +14,30 @@ class ParkDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = context.l10n.localeName;
-    return RemoteDataBuilder<Map<String, dynamic>>(
-      queryKey: '$parkId:$languageCode',
-      load: () => TourDataService.instance.get(
-        TourCollection.parks,
-        parkId,
-        languageCode,
-      ),
-      standalone: true,
-      refreshSignal: TourDataService.instance.refreshSignal(
-        TourCollection.parks,
-      ),
-      onRetry: () => TourDataService.instance.refresh(TourCollection.parks),
-      onData: (data) {
+    return PlaceDetailsPage(
+      collection: TourCollection.parks,
+      id: parkId,
+      color: AppColors.recreation,
+      // Park names end with a part in brackets, which the app bar leaves out.
+      appBarTitle: (title) => title.split(' (').first,
+      buildBody: (context, data) {
         final title = data['title'] as String;
-        const color = AppColors.recreation;
-        return Scaffold(
-          appBar: customAppBar(
+        return GuideDetailsContent(
+          contentId: 'park-description:$parkId',
+          images: [
+            data['park_image_path'] as String,
+            data['park_image_path2'] as String,
+            data['park_image_path3'] as String,
+          ],
+          imageLabel: context.l10n.image(title),
+          description: data['description'] as String,
+          readTooltip: context.l10n.tapToHearParkDetails,
+          accentColor: AppColors.recreation,
+          navigationHint: context.l10n.tapToNavigateToPark,
+          onNavigate: () => DirectionsLauncher().navigateToDestination(
             context,
-            title.split(' (').first,
-            color,
-            onRefresh: () =>
-                TourDataService.instance.refresh(TourCollection.parks),
-          ),
-          bottomNavigationBar: const CustomBottomNavigationBar(
-            unselectedColor: color,
-          ),
-          body: GuideDetailsContent(
-            contentId: 'park-description:$parkId',
-            images: [
-              data['park_image_path'] as String,
-              data['park_image_path2'] as String,
-              data['park_image_path3'] as String,
-            ],
-            imageLabel: context.l10n.image(title),
-            description: data['description'] as String,
-            readTooltip: context.l10n.tapToHearParkDetails,
-            accentColor: color,
-            navigationHint: context.l10n.tapToNavigateToPark,
-            onNavigate: () => DirectionsLauncher().navigateToDestination(
-              context,
-              data['latitude'],
-              data['longitude'],
-            ),
+            data['latitude'],
+            data['longitude'],
           ),
         );
       },

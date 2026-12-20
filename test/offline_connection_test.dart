@@ -8,9 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/core/network/connection_problem_view.dart';
-import 'package:vodic_kroz_valjevo/core/widgets/tour_image.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_widget.dart';
 import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
 import 'package:vodic_kroz_valjevo/core/widgets/remote_data_builder.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
@@ -325,7 +325,7 @@ void main() {
     try {
       await tester.pumpWidget(
         _app(
-          TourImageFailure(
+          PhotoWidgetFailure(
             error: const SocketException('offline'),
             networkStatus: network.monitor,
             onRetry: () => retries++,
@@ -334,7 +334,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      final context = tester.element(find.byType(TourImageFailure));
+      final context = tester.element(find.byType(PhotoWidgetFailure));
       final messages = AppLocalizations.of(context)!;
       expect(find.text(messages.noInternetConnection), findsOneWidget);
       expect(find.text(messages.openSettings), findsOneWidget);
@@ -369,7 +369,7 @@ void main() {
                 button: true,
                 child: InkWell(
                   onTap: () => openedDetails = true,
-                  child: TourImageFailure(
+                  child: PhotoWidgetFailure(
                     error: const SocketException('offline'),
                     compact: true,
                     networkStatus: network.monitor,
@@ -388,7 +388,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      final context = tester.element(find.byType(TourImageFailure));
+      final context = tester.element(find.byType(PhotoWidgetFailure));
       final messages = AppLocalizations.of(context)!;
       expect(find.text(messages.noInternetConnection), findsOneWidget);
       expect(find.text(messages.networkSettingsIosHint), findsOneWidget);
@@ -403,7 +403,7 @@ void main() {
         findsOneWidget,
         reason:
             'settings=${tester.getRect(settingsButton)}, '
-            'image=${tester.getRect(find.byType(TourImageFailure))}',
+            'image=${tester.getRect(find.byType(PhotoWidgetFailure))}',
       );
       await tester.tap(settingsButton);
       await tester.pump();

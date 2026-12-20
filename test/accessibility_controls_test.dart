@@ -9,14 +9,14 @@ import 'package:lottie/lottie.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hotels_page.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
 import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
-import 'package:vodic_kroz_valjevo/core/widgets/tour_photo_gallery.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_gallery_widget.dart';
 import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
@@ -81,7 +81,7 @@ void main() {
         _app(
           const Scaffold(
             body: SingleChildScrollView(
-              child: TourPhotoGallery(
+              child: PhotoGalleryWidget(
                 images: [
                   'images/appLogo.png',
                   'images/backgroundAndCoverImages/background.jpg',
@@ -93,7 +93,7 @@ void main() {
           ),
         ),
       );
-      final galleryContext = tester.element(find.byType(TourPhotoGallery));
+      final galleryContext = tester.element(find.byType(PhotoGalleryWidget));
       await tester.runAsync(
         () => precacheImage(
           const AssetImage('images/appLogo.png'),
@@ -159,7 +159,7 @@ void main() {
               alignment: Alignment.topLeft,
               child: SizedBox(
                 width: width,
-                child: TourPhotoGallery(
+                child: PhotoGalleryWidget(
                   images: const ['images/appLogo.png'],
                   semanticLabel: 'Gallery',
                   height: height,
@@ -171,7 +171,7 @@ void main() {
       );
 
       await tester.pumpWidget(gallery(initialWidth, initialHeight));
-      final galleryContext = tester.element(find.byType(TourPhotoGallery));
+      final galleryContext = tester.element(find.byType(PhotoGalleryWidget));
       await tester.runAsync(
         () => precacheImage(
           const AssetImage('images/appLogo.png'),
@@ -221,7 +221,7 @@ void main() {
   ) async {
     Widget gallery(List<String> images) => _app(
       Scaffold(
-        body: TourPhotoGallery(
+        body: PhotoGalleryWidget(
           images: images,
           semanticLabel: 'Gallery',
           height: 200,
@@ -235,7 +235,7 @@ void main() {
         'images/backgroundAndCoverImages/background.jpg',
       ]),
     );
-    final context = tester.element(find.byType(TourPhotoGallery));
+    final context = tester.element(find.byType(PhotoGalleryWidget));
     final messages = AppLocalizations.of(context)!;
     await tester.tap(find.byTooltip(messages.nextPhoto));
     await tester.pump();
@@ -252,7 +252,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         const Scaffold(
-          body: TourPhotoGallery(
+          body: PhotoGalleryWidget(
             images: [
               'images/appLogo.png',
               'https://example.test/unavailable.jpg',
@@ -263,7 +263,7 @@ void main() {
         ),
       ),
     );
-    final context = tester.element(find.byType(TourPhotoGallery));
+    final context = tester.element(find.byType(PhotoGalleryWidget));
     final messages = AppLocalizations.of(context)!;
     await tester.tap(find.byTooltip(messages.nextPhoto));
     await tester.pump();

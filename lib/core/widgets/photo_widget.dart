@@ -4,7 +4,7 @@ import '../../localization/supported_languages.dart';
 import '../network/connection_problem_view.dart';
 import '../network/internet_connectivity.dart';
 
-ImageProvider<Object> tourImageProvider(String image, {int? cacheWidth}) {
+ImageProvider<Object> photoWidgetProvider(String image, {int? cacheWidth}) {
   if (cacheWidth != null && cacheWidth <= 0) {
     throw ArgumentError.value(cacheWidth, 'cacheWidth', 'Must be positive.');
   }
@@ -20,7 +20,7 @@ ImageProvider<Object> tourImageProvider(String image, {int? cacheWidth}) {
   return ResizeImage.resizeIfNeeded(cacheWidth, null, provider);
 }
 
-Widget tourImageLoadingBuilder(
+Widget photoWidgetLoadingBuilder(
   BuildContext context,
   Widget child,
   ImageChunkEvent? progress,
@@ -37,23 +37,23 @@ Widget tourImageLoadingBuilder(
   );
 }
 
-Widget tourImageErrorBuilder(
+Widget photoWidgetErrorBuilder(
   BuildContext context,
   Object error,
   StackTrace? stackTrace, {
   VoidCallback? onRetry,
 }) {
-  return TourImageFailure(error: error, onRetry: onRetry, compact: true);
+  return PhotoWidgetFailure(error: error, onRetry: onRetry, compact: true);
 }
 
-Future<void> retryTourImage({
+Future<void> retryPhotoWidget({
   required BuildContext context,
   required String image,
   required VoidCallback onEvicted,
   int? cacheWidth,
 }) => retryImageProviders(
   context: context,
-  providers: () => [tourImageProvider(image, cacheWidth: cacheWidth)],
+  providers: () => [photoWidgetProvider(image, cacheWidth: cacheWidth)],
   onEvicted: onEvicted,
 );
 
@@ -80,8 +80,8 @@ Future<void> retryImageProviders({
   }
 }
 
-class TourImage extends StatefulWidget {
-  const TourImage({
+class PhotoWidget extends StatefulWidget {
+  const PhotoWidget({
     super.key,
     required this.image,
     this.cacheWidth,
@@ -97,10 +97,10 @@ class TourImage extends StatefulWidget {
   final String? semanticLabel;
 
   @override
-  State<TourImage> createState() => _TourImageState();
+  State<PhotoWidget> createState() => _PhotoWidgetState();
 }
 
-class _TourImageState extends State<TourImage> {
+class _PhotoWidgetState extends State<PhotoWidget> {
   int _revision = 0;
   bool _retrying = false;
 
@@ -110,7 +110,7 @@ class _TourImageState extends State<TourImage> {
     final image = widget.image;
     final cacheWidth = widget.cacheWidth;
     try {
-      await retryTourImage(
+      await retryPhotoWidget(
         context: context,
         image: image,
         cacheWidth: cacheWidth,
@@ -129,12 +129,12 @@ class _TourImageState extends State<TourImage> {
   Widget build(BuildContext context) {
     return Image(
       key: ValueKey(_revision),
-      image: tourImageProvider(widget.image, cacheWidth: widget.cacheWidth),
+      image: photoWidgetProvider(widget.image, cacheWidth: widget.cacheWidth),
       width: widget.width,
       fit: widget.fit,
       semanticLabel: widget.semanticLabel,
-      loadingBuilder: tourImageLoadingBuilder,
-      errorBuilder: (context, error, stackTrace) => tourImageErrorBuilder(
+      loadingBuilder: photoWidgetLoadingBuilder,
+      errorBuilder: (context, error, stackTrace) => photoWidgetErrorBuilder(
         context,
         error,
         stackTrace,
@@ -144,8 +144,8 @@ class _TourImageState extends State<TourImage> {
   }
 }
 
-class TourImageFailure extends StatelessWidget {
-  const TourImageFailure({
+class PhotoWidgetFailure extends StatelessWidget {
+  const PhotoWidgetFailure({
     super.key,
     required this.error,
     this.onRetry,

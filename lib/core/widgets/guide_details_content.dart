@@ -4,7 +4,7 @@ import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 import '../theme/app_theme.dart';
 import '../../localization/supported_languages.dart';
 import '../../text_to_speech/speech_controls.dart';
-import 'tour_photo_gallery.dart';
+import 'photo_gallery_widget.dart';
 
 class GuideDetailsContent extends StatelessWidget {
   const GuideDetailsContent({
@@ -48,7 +48,7 @@ class GuideDetailsContent extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TourPhotoGallery(
+                    PhotoGalleryWidget(
                       images: images,
                       semanticLabel: imageLabel,
                       height: galleryHeight,

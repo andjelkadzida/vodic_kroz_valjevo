@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 import 'package:vodic_kroz_valjevo/localization/l10n_extension.dart';
 
-import '../../data/tour_data_service.dart';
+import '../../data/data_service.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/tour_image.dart';
+import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../core/layout/responsive_layout.dart';
 import '../map/directions_launcher.dart';
@@ -175,7 +175,7 @@ class SightListItem extends StatelessWidget {
               onTap: showDetails,
               child: Semantics(
                 label: context.l10n.tapToSeeSightDetails(title),
-                child: TourImage(
+                child: PhotoWidget(
                   image: sightData['sight_image_path'] as String,
                   cacheWidth: cacheWidth,
                   width: double.infinity,

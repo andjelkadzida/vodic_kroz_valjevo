@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../data/tour_data_service.dart';
-import '../../core/widgets/remote_data_builder.dart';
+import '../../core/widgets/guide_details_content.dart';
+import '../../core/widgets/place_details_page.dart';
+import '../../data/data_service.dart';
 import '../../localization/supported_languages.dart';
 import '../map/directions_launcher.dart';
-import '../../core/navigation/bottom_navigation.dart';
-import '../../core/navigation/custom_app_bar.dart';
-import '../../core/widgets/guide_details_content.dart';
 
 class SportDetailsPage extends StatelessWidget {
   const SportDetailsPage({super.key, required this.sportId});
@@ -16,50 +14,28 @@ class SportDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = context.l10n.localeName;
-    return RemoteDataBuilder<Map<String, dynamic>>(
-      queryKey: '$sportId:$languageCode',
-      load: () => TourDataService.instance.get(
-        TourCollection.sports,
-        sportId,
-        languageCode,
-      ),
-      standalone: true,
-      refreshSignal: TourDataService.instance.refreshSignal(
-        TourCollection.sports,
-      ),
-      onRetry: () => TourDataService.instance.refresh(TourCollection.sports),
-      onData: (data) {
+    return PlaceDetailsPage(
+      collection: TourCollection.sports,
+      id: sportId,
+      color: AppColors.recreation,
+      buildBody: (context, data) {
         final title = data['title'] as String;
-        const color = AppColors.recreation;
-        return Scaffold(
-          appBar: customAppBar(
+        return GuideDetailsContent(
+          contentId: 'sport-description:$sportId',
+          images: [
+            data['sport_image_path'] as String,
+            data['sport_image_path2'] as String,
+            data['sport_image_path3'] as String,
+          ],
+          imageLabel: context.l10n.image(title),
+          description: data['description'] as String,
+          readTooltip: context.l10n.tapToHearSportDetails,
+          accentColor: AppColors.recreation,
+          navigationHint: context.l10n.tapToNavigateToSportField,
+          onNavigate: () => DirectionsLauncher().navigateToDestination(
             context,
-            title,
-            color,
-            onRefresh: () =>
-                TourDataService.instance.refresh(TourCollection.sports),
-          ),
-          bottomNavigationBar: const CustomBottomNavigationBar(
-            unselectedColor: color,
-          ),
-          body: GuideDetailsContent(
-            contentId: 'sport-description:$sportId',
-            images: [
-              data['sport_image_path'] as String,
-              data['sport_image_path2'] as String,
-              data['sport_image_path3'] as String,
-            ],
-            imageLabel: context.l10n.image(title),
-            description: data['description'] as String,
-            readTooltip: context.l10n.tapToHearSportDetails,
-            accentColor: color,
-            navigationHint: context.l10n.tapToNavigateToSportField,
-            onNavigate: () => DirectionsLauncher().navigateToDestination(
-              context,
-              data['latitude'],
-              data['longitude'],
-            ),
+            data['latitude'],
+            data['longitude'],
           ),
         );
       },

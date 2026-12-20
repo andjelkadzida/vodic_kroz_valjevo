@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/data/back4app_config.dart';
-import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
-import 'package:vodic_kroz_valjevo/core/widgets/tour_image.dart';
+import 'package:vodic_kroz_valjevo/data/data_service.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_widget.dart';
 
 import 'support/tour_fixtures.dart';
 
@@ -22,8 +22,8 @@ void main() {
       for (final record in records) {
         final objectId = 'object${record['id']}';
         final remote = {...record, 'objectId': objectId};
-        for (final locale in TourDataMapper.supportedLocales) {
-          final data = TourDataMapper.forLocale(collection, remote, locale);
+        for (final locale in DataMapper.supportedLocales) {
+          final data = DataMapper.forLocale(collection, remote, locale);
           expect(data['id'], objectId);
           if (collection == TourCollection.aboutCity) {
             expect(data['title'], record['legend_title_$locale']);
@@ -50,11 +50,11 @@ void main() {
   test(
     'lists and retrieves localized data using the Parse class and object ID',
     () async {
-      final source = _FakeTourDataSource(fixtures);
+      final source = _FakeDataService(fixtures);
       final service = TourDataService(source);
 
       for (final collection in TourCollection.values) {
-        final name = TourDataMapper.className(collection);
+        final name = DataMapper.className(collection);
         final list = await service.list(collection, 'sr_Cyrl');
         expect(source.lastClass, name);
         expect(list.length, fixtures[collection]!.length);
@@ -68,7 +68,7 @@ void main() {
             : 'title_de';
         expect(detail['title'], fixtures[collection]!.first[titleKey]);
       }
-      final coldSource = _FakeTourDataSource(fixtures);
+      final coldSource = _FakeDataService(fixtures);
       await TourDataService(coldSource)
           .get(TourCollection.sights, 'object1', 'en');
       expect(coldSource.lastObjectId, 'object1');
@@ -82,7 +82,7 @@ void main() {
     };
     sight.remove('description_de');
     expect(
-      () => TourDataMapper.forLocale(TourCollection.sights, sight, 'de'),
+      () => DataMapper.forLocale(TourCollection.sights, sight, 'de'),
       throwsFormatException,
     );
 
@@ -92,17 +92,17 @@ void main() {
     };
     hotel['latitude'] = 999;
     expect(
-      () => TourDataMapper.forLocale(TourCollection.hotels, hotel, 'en'),
+      () => DataMapper.forLocale(TourCollection.hotels, hotel, 'en'),
       throwsFormatException,
     );
     hotel['latitude'] = 44;
     hotel['noStars'] = 'three';
     expect(
-      () => TourDataMapper.forLocale(TourCollection.hotels, hotel, 'en'),
+      () => DataMapper.forLocale(TourCollection.hotels, hotel, 'en'),
       throwsFormatException,
     );
     expect(
-      () => TourDataMapper.forLocale(TourCollection.hotels, hotel, 'fr'),
+      () => DataMapper.forLocale(TourCollection.hotels, hotel, 'fr'),
       throwsArgumentError,
     );
   });
@@ -171,12 +171,12 @@ void main() {
   );
 
   test('loads bundled paths and online image URLs with the right provider', () {
-    expect(tourImageProvider('images/example.jpg'), isA<AssetImage>());
+    expect(photoWidgetProvider('images/example.jpg'), isA<AssetImage>());
     expect(
-      tourImageProvider('https://example.test/photo.jpg'),
+      photoWidgetProvider('https://example.test/photo.jpg'),
       isA<NetworkImage>(),
     );
-    final thumbnail = tourImageProvider(
+    final thumbnail = photoWidgetProvider(
       'https://example.test/photo.jpg',
       cacheWidth: 400,
     );
@@ -184,14 +184,14 @@ void main() {
     expect((thumbnail as ResizeImage).width, 400);
     expect(thumbnail.imageProvider, isA<NetworkImage>());
     expect(
-      () => tourImageProvider('images/example.jpg', cacheWidth: 0),
+      () => photoWidgetProvider('images/example.jpg', cacheWidth: 0),
       throwsArgumentError,
     );
   });
 }
 
-class _FakeTourDataSource implements TourDataSource {
-  _FakeTourDataSource(this.fixtures);
+class _FakeDataService implements DataService {
+  _FakeDataService(this.fixtures);
 
   final TourFixtureData fixtures;
   String? lastClass;
@@ -201,7 +201,7 @@ class _FakeTourDataSource implements TourDataSource {
   Future<List<Map<String, dynamic>>> fetchAll(String className) async {
     lastClass = className;
     final collection = TourCollection.values.firstWhere(
-      (value) => TourDataMapper.className(value) == className,
+      (value) => DataMapper.className(value) == className,
     );
     return fixtures[collection]!
         .map((row) => {...row, 'objectId': 'object${row['id']}'})

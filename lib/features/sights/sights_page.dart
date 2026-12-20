@@ -1,8 +1,6 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
-import 'package:vodic_kroz_valjevo/localization/l10n_extension.dart';
 
 import '../../data/data_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -10,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../core/layout/responsive_layout.dart';
+import '../../core/layout/dimensions.dart';
 import '../map/directions_launcher.dart';
 import '../../core/navigation/bottom_navigation.dart';
 import '../../core/navigation/custom_app_bar.dart';
@@ -17,6 +16,7 @@ import '../../core/navigation/navigation_helper.dart';
 import '../../text_to_speech/speech_controls.dart';
 import 'sight_details_page.dart';
 import '../../core/navigation/app_routes.dart';
+import '../../localization/l10n_extension.dart';
 
 class SightsPage extends StatelessWidget {
   SightsPage({super.key});
@@ -32,7 +32,7 @@ class SightsPage extends StatelessWidget {
         context.l10n.sights,
         AppColors.sights,
         onRefresh: () =>
-            TourDataService.instance.refresh(TourCollection.sights),
+            TourDataService.instance.refresh(DataCollection.sights),
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: AppColors.sights,
@@ -53,14 +53,14 @@ class SightsPage extends StatelessWidget {
           child: RemoteDataBuilder<List<Map<String, dynamic>>>(
             queryKey: languageCode,
             load: () => TourDataService.instance.list(
-              TourCollection.sights,
+              DataCollection.sights,
               languageCode,
             ),
             refreshSignal: TourDataService.instance.refreshSignal(
-              TourCollection.sights,
+              DataCollection.sights,
             ),
             onRetry: () =>
-                TourDataService.instance.refresh(TourCollection.sights),
+                TourDataService.instance.refresh(DataCollection.sights),
             onData: (data) => buildSightsList(data, context),
           ),
         ),

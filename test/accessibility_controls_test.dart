@@ -55,7 +55,7 @@ void main() {
   setUp(() async {
     FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
-    for (final collection in TourCollection.values) {
+    for (final collection in DataCollection.values) {
       TourDataService.instance.refresh(collection);
     }
     final messenger =

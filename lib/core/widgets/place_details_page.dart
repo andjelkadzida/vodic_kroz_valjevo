@@ -6,13 +6,9 @@ import '../navigation/bottom_navigation.dart';
 import '../navigation/custom_app_bar.dart';
 import 'remote_data_builder.dart';
 
-/// The shell every place details page shares (hotel, restaurant, park,
-/// sports field, sight): it loads the place from Back4App,
-/// shows loading, offline and error states, and wraps the content in the app
-/// bar (with refresh) and the bottom bar in the section's colour.
-///
-/// Each details page only decides what goes in the body, so loading, refresh
-/// and error handling are written once and behave the same everywhere.
+/// The shell every place details page shares (hotel, restaurant, park, sports field, sight): it loads the place from Back4App,
+/// shows loading, offline and error states, and wraps the content in the app bar (with refresh) and the bottom bar in the section's colour.
+/// Each details page only decides what goes in the body, so loading, refresh and error handling are written once and behave the same everywhere.
 class PlaceDetailsPage extends StatelessWidget {
   const PlaceDetailsPage({
     super.key,
@@ -24,7 +20,7 @@ class PlaceDetailsPage extends StatelessWidget {
   });
 
   /// Which Back4App collection the record comes from.
-  final TourCollection collection;
+  final DataCollection collection;
 
   /// The record's objectId.
   final String id;

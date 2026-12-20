@@ -57,7 +57,7 @@ void main() {
     client.offline = true;
     client.requests.clear();
     SharedPreferences.setMockInitialValues({});
-    for (final collection in TourCollection.values) {
+    for (final collection in DataCollection.values) {
       TourDataService.instance.refresh(collection);
     }
     final messenger =

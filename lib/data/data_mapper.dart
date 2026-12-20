@@ -1,27 +1,27 @@
-enum TourCollection { sights, sports, parks, hotels, restaurants, aboutCity }
+enum DataCollection { sights, sports, parks, hotels, restaurants, aboutCity }
 
 class DataMapper {
   static const supportedLocales = ['en', 'de', 'sr', 'sr_Cyrl', 'sr_Latn'];
 
-  static String className(TourCollection collection) {
+  static String className(DataCollection collection) {
     switch (collection) {
-      case TourCollection.sights:
+      case DataCollection.sights:
         return 'Sights';
-      case TourCollection.sports:
+      case DataCollection.sports:
         return 'Sports';
-      case TourCollection.parks:
+      case DataCollection.parks:
         return 'Parks';
-      case TourCollection.hotels:
+      case DataCollection.hotels:
         return 'Hotels';
-      case TourCollection.restaurants:
+      case DataCollection.restaurants:
         return 'Restaurants';
-      case TourCollection.aboutCity:
+      case DataCollection.aboutCity:
         return 'AboutCity';
     }
   }
 
   static Map<String, dynamic> forLocale(
-    TourCollection collection,
+    DataCollection collection,
     Map<String, dynamic> record,
     String locale,
   ) {
@@ -34,7 +34,7 @@ class DataMapper {
     final objectId = _requiredString(result, 'objectId', name);
     result['id'] = objectId;
 
-    if (collection == TourCollection.aboutCity) {
+    if (collection == DataCollection.aboutCity) {
       result['title'] = _requiredString(result, 'legend_title_$locale', name);
       result['description'] = _requiredString(
         result,
@@ -51,7 +51,7 @@ class DataMapper {
 
     final imageKeys = <String>[];
     switch (collection) {
-      case TourCollection.sights:
+      case DataCollection.sights:
         imageKeys.addAll([
           'sight_image_path',
           'sight_image_path2',
@@ -63,7 +63,7 @@ class DataMapper {
           name,
         );
         break;
-      case TourCollection.sports:
+      case DataCollection.sports:
         imageKeys.addAll([
           'sport_image_path',
           'sport_image_path2',
@@ -75,7 +75,7 @@ class DataMapper {
           name,
         );
         break;
-      case TourCollection.parks:
+      case DataCollection.parks:
         imageKeys.addAll([
           'park_image_path',
           'park_image_path2',
@@ -87,7 +87,7 @@ class DataMapper {
           name,
         );
         break;
-      case TourCollection.hotels:
+      case DataCollection.hotels:
         imageKeys.addAll(['hotel_image_path', 'hotel_image_path2']);
         _requiredString(result, 'website', name);
         final stars = result['noStars'];
@@ -99,11 +99,11 @@ class DataMapper {
         }
         result['noStars'] = stars.toInt();
         break;
-      case TourCollection.restaurants:
+      case DataCollection.restaurants:
         imageKeys.addAll(['restaurant_image_path', 'restaurant_image_path2']);
         _requiredString(result, 'restaurant_images_resource', name);
         break;
-      case TourCollection.aboutCity:
+      case DataCollection.aboutCity:
         throw StateError('AboutCity was already handled.');
     }
     for (final key in imageKeys) {

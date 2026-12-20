@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/localization/l10n_extension.dart';
 
+import '../../localization/l10n_extension.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/place_details_page.dart';
 import '../../data/data_service.dart';
@@ -15,7 +15,7 @@ class HotelDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PlaceDetailsPage(
-      collection: TourCollection.hotels,
+      collection: DataCollection.hotels,
       id: hotelId,
       color: AppColors.navy,
       buildBody: (context, data) {

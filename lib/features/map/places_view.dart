@@ -1,13 +1,12 @@
-// A list of places shown on a map or as a list, with a toggle between the
-// two. Used by the hotels and restaurants pages.
+// A list of places shown on a map or as a list, with a toggle between the two. Used by the hotels and restaurants pages.
 
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
+import '../../core/layout/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../localization/supported_languages.dart';

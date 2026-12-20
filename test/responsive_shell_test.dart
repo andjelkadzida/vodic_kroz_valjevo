@@ -3,9 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/core/theme/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/localization/language.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 import 'package:vodic_kroz_valjevo/core/navigation/bottom_navigation.dart';
 import 'package:vodic_kroz_valjevo/core/navigation/custom_app_bar.dart';
+
+import 'support/test_app.dart';
 
 void main() {
   const scenarios = [
@@ -42,14 +43,15 @@ void main() {
 
   for (final scenario in scenarios) {
     testWidgets('navigation fits ${scenario.name}', (tester) async {
-      _setViewport(tester, scenario);
+      setTestViewport(tester, scenario.size);
       final controller = ThemeController();
       addTearDown(controller.dispose);
       await tester.pumpWidget(
         ThemeScope(
           controller: controller,
-          child: _app(
-            scenario,
+          child: testApp(
+            locale: scenario.locale,
+            textScale: scenario.textScale,
             Builder(
               builder: (context) {
                 return Scaffold(
@@ -116,15 +118,16 @@ void main() {
     testWidgets('app bar never splits a word on ${scenario.name}', (
       tester,
     ) async {
-      _setViewport(tester, scenario);
+      setTestViewport(tester, scenario.size);
       final controller = ThemeController();
       addTearDown(controller.dispose);
       late String titleText;
       await tester.pumpWidget(
         ThemeScope(
           controller: controller,
-          child: _app(
-            scenario,
+          child: testApp(
+            locale: scenario.locale,
+            textScale: scenario.textScale,
             Builder(
               builder: (context) {
                 titleText = AppLocalizations.of(context)!.sights;
@@ -150,10 +153,11 @@ void main() {
     testWidgets('language choices remain reachable on ${scenario.name}', (
       tester,
     ) async {
-      _setViewport(tester, scenario);
+      setTestViewport(tester, scenario.size);
       await tester.pumpWidget(
-        _app(
-          scenario,
+        testApp(
+          locale: scenario.locale,
+          textScale: scenario.textScale,
           Builder(
             builder: (context) {
               return Scaffold(
@@ -182,27 +186,6 @@ void main() {
       }
     });
   }
-}
-
-void _setViewport(WidgetTester tester, _Scenario scenario) {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = scenario.size;
-  addTearDown(tester.view.resetDevicePixelRatio);
-  addTearDown(tester.view.resetPhysicalSize);
-}
-
-Widget _app(_Scenario scenario, Widget home) {
-  return MaterialApp(
-    locale: scenario.locale,
-    localizationsDelegates: appLocalizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context)
-          .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
-      child: child!,
-    ),
-    home: home,
-  );
 }
 
 void _expectTextFits(WidgetTester tester, Finder text) {

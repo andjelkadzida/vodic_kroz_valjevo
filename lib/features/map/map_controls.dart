@@ -1,5 +1,4 @@
-// Buttons that move and zoom the map, as an accessible alternative to
-// dragging and pinching.
+// Buttons that move and zoom the map, as an accessible alternative to dragging and pinching.
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';

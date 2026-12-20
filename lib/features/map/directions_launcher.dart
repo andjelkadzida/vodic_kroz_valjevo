@@ -11,9 +11,7 @@ class DirectionsLauncher {
 
   factory DirectionsLauncher() => _instance;
 
-  /// Opens walking directions in a maps app. When none can open them, for
-  /// example because no maps app is installed, a message says so instead of
-  /// the tap doing nothing.
+  /// Opens walking directions in a maps app. When none can open them, for example because no maps app is installed, a message says so instead of the tap doing nothing.
   Future<void> navigateToDestination(
     BuildContext context,
     double destinationLatitude,

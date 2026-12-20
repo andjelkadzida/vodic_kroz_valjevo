@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
 import 'photo_widget.dart';
 import '../../localization/supported_languages.dart';
+import '../layout/dimensions.dart';
 
 class PhotoGalleryWidget extends StatefulWidget {
   const PhotoGalleryWidget({

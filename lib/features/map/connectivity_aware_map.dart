@@ -1,5 +1,4 @@
-// The OpenStreetMap map, which handles going offline and failed map tiles
-// by showing connection guidance instead of a broken map.
+// The OpenStreetMap map, which handles going offline and failed map tiles by showing connection guidance instead of a broken map.
 
 import 'dart:async';
 import 'dart:math';

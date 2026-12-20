@@ -20,10 +20,10 @@ void main() {
   test(
     'shares one collection request across languages and detail navigation',
     () async {
-      final english = await service.list(TourCollection.sights, 'en');
-      final german = await service.list(TourCollection.sights, 'de');
+      final english = await service.list(DataCollection.sights, 'en');
+      final german = await service.list(DataCollection.sights, 'de');
       final detail = await service.get(
-        TourCollection.sights,
+        DataCollection.sights,
         'Sights1',
         'sr_Cyrl',
       );
@@ -38,14 +38,14 @@ void main() {
   test(
     'uses unexpired memory offline and expires exactly after five minutes',
     () async {
-      await service.list(TourCollection.sights, 'en');
+      await service.list(DataCollection.sights, 'en');
       source.offline = true;
       now = now.add(const Duration(minutes: 4, seconds: 59));
-      expect(await service.list(TourCollection.sights, 'en'), isNotEmpty);
+      expect(await service.list(DataCollection.sights, 'en'), isNotEmpty);
       expect(source.listCalls['Sights'], 1);
       now = now.add(const Duration(seconds: 1));
       await expectLater(
-        service.list(TourCollection.sights, 'en'),
+        service.list(DataCollection.sights, 'en'),
         throwsStateError,
       );
       expect(source.listCalls['Sights'], 2);
@@ -55,13 +55,13 @@ void main() {
   test(
     'refresh invalidates only the selected collection and signals listeners',
     () async {
-      await service.list(TourCollection.sights, 'en');
-      await service.list(TourCollection.parks, 'en');
+      await service.list(DataCollection.sights, 'en');
+      await service.list(DataCollection.parks, 'en');
       var signals = 0;
-      service.refreshSignal(TourCollection.sights).addListener(() => signals++);
-      service.refresh(TourCollection.sights);
-      await service.list(TourCollection.sights, 'en');
-      await service.list(TourCollection.parks, 'en');
+      service.refreshSignal(DataCollection.sights).addListener(() => signals++);
+      service.refresh(DataCollection.sights);
+      await service.list(DataCollection.sights, 'en');
+      await service.list(DataCollection.parks, 'en');
       expect(signals, 1);
       expect(source.listCalls['Sights'], 2);
       expect(source.listCalls['Parks'], 1);
@@ -71,21 +71,21 @@ void main() {
   test('coalesces concurrent requests and does not cache failures', () async {
     final pending = Completer<List<Map<String, dynamic>>>();
     source.listResponses.add(pending.future);
-    final first = service.list(TourCollection.sights, 'en');
-    final second = service.list(TourCollection.sights, 'de');
+    final first = service.list(DataCollection.sights, 'en');
+    final second = service.list(DataCollection.sights, 'de');
     expect(source.listCalls['Sights'], 1);
     pending.complete(source.rows['Sights']!);
     expect(await first, isNotEmpty);
     expect(await second, isNotEmpty);
 
-    service.refresh(TourCollection.sights);
+    service.refresh(DataCollection.sights);
     source.offline = true;
     await expectLater(
-      service.list(TourCollection.sights, 'en'),
+      service.list(DataCollection.sights, 'en'),
       throwsStateError,
     );
     source.offline = false;
-    expect(await service.list(TourCollection.sights, 'en'), isNotEmpty);
+    expect(await service.list(DataCollection.sights, 'en'), isNotEmpty);
     expect(source.listCalls['Sights'], 3);
   });
 
@@ -94,17 +94,17 @@ void main() {
     () async {
       final oldRequest = Completer<List<Map<String, dynamic>>>();
       source.listResponses.add(oldRequest.future);
-      final old = service.list(TourCollection.sights, 'en');
-      service.refresh(TourCollection.sights);
+      final old = service.list(DataCollection.sights, 'en');
+      service.refresh(DataCollection.sights);
       source.rows['Sights']!.first['title_en'] = 'updated';
-      final fresh = await service.list(TourCollection.sights, 'en');
+      final fresh = await service.list(DataCollection.sights, 'en');
       oldRequest.complete([
         {...source.rows['Sights']!.first, 'title_en': 'outdated'},
       ]);
       expect((await old).first['title'], 'outdated');
       expect(fresh.first['title'], 'updated');
       expect(
-        (await service.list(TourCollection.sights, 'en')).first['title'],
+        (await service.list(DataCollection.sights, 'en')).first['title'],
         'updated',
       );
       expect(source.listCalls['Sights'], 2);
@@ -112,10 +112,10 @@ void main() {
   );
 
   test('callers cannot mutate cached records', () async {
-    final first = await service.list(TourCollection.parks, 'en');
+    final first = await service.list(DataCollection.parks, 'en');
     first.first['title_en'] = 'mutated';
     first.clear();
-    final second = await service.list(TourCollection.parks, 'en');
+    final second = await service.list(DataCollection.parks, 'en');
     expect(second.first['title'], source.rows['Parks']!.first['title_en']);
     expect(source.listCalls['Parks'], 1);
   });
@@ -123,11 +123,11 @@ void main() {
   test(
     'evicts the least recently used detail when the cache is full',
     () async {
-      await service.get(TourCollection.sights, 'Sights1', 'en');
-      await service.get(TourCollection.sights, 'Sights2', 'en');
-      await service.get(TourCollection.sights, 'Sights1', 'de');
-      await service.get(TourCollection.sights, 'Sights3', 'en');
-      await service.get(TourCollection.sights, 'Sights2', 'en');
+      await service.get(DataCollection.sights, 'Sights1', 'en');
+      await service.get(DataCollection.sights, 'Sights2', 'en');
+      await service.get(DataCollection.sights, 'Sights1', 'de');
+      await service.get(DataCollection.sights, 'Sights3', 'en');
+      await service.get(DataCollection.sights, 'Sights2', 'en');
       expect(source.detailCalls, 4);
     },
   );
@@ -137,11 +137,11 @@ void main() {
     () async {
       final original = source.rows['Hotels']!.first.remove('title_de');
       await expectLater(
-        service.list(TourCollection.hotels, 'de'),
+        service.list(DataCollection.hotels, 'de'),
         throwsFormatException,
       );
       source.rows['Hotels']!.first['title_de'] = original;
-      expect(await service.list(TourCollection.hotels, 'de'), isNotEmpty);
+      expect(await service.list(DataCollection.hotels, 'de'), isNotEmpty);
       expect(source.listCalls['Hotels'], 2);
     },
   );
@@ -150,7 +150,7 @@ void main() {
 class _CountingSource implements DataService {
   _CountingSource() {
     final fixtures = makeTourFixtures();
-    for (final collection in TourCollection.values) {
+    for (final collection in DataCollection.values) {
       final name = DataMapper.className(collection);
       rows[name] = fixtures[collection]!.map((record) {
         return {...record, 'objectId': '$name${record['id']}'};

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
+import '../layout/dimensions.dart';
 import '../../localization/supported_languages.dart';
 import '../network/connection_problem_view.dart';
 import 'theme_controller.dart';

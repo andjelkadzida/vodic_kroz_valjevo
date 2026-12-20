@@ -10,9 +10,7 @@ import '../localization/l10n_extension.dart';
 import 'missing_voice_texts_de.dart';
 
 /// Displays text-to-speech controls for the current page.
-///
-/// fluent_tts holds the state of reading for the entire application, so the
-/// buttons on each page follow it:
+/// fluent_tts holds the state of reading for the entire application, so the buttons on each page follow it:
 ///  - nothing is being read:                 [play]
 ///  - this text is starting:                 [pause] [stop]
 ///  - the text of this page is being read:   [pause] [stop]
@@ -245,8 +243,7 @@ class _SpeechControlsState extends State<SpeechControls> {
 
     return Wrap(
       children: [
-        // Keep the primary action mounted so it retains focus as playback
-        // changes between Read, Pause, and Resume.
+        // Keep the primary action mounted so it retains focus as playback changes between Read, Pause, and Resume.
         _button(
           icon: primaryIcon,
           label: primaryLabel,

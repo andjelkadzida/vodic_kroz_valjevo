@@ -1,11 +1,11 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
 
 import '../../data/data_service.dart';
 import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
+import '../../core/theme/app_colors.dart';
 import '../../localization/supported_languages.dart';
 import '../../core/navigation/bottom_navigation.dart';
 import '../../core/navigation/custom_app_bar.dart';
@@ -24,7 +24,7 @@ class AboutCityPage extends StatelessWidget {
         context.l10n.aboutCity,
         color,
         onRefresh: () =>
-            TourDataService.instance.refresh(TourCollection.aboutCity),
+            TourDataService.instance.refresh(DataCollection.aboutCity),
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: color,
@@ -35,14 +35,14 @@ class AboutCityPage extends StatelessWidget {
         child: RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
           load: () => TourDataService.instance.list(
-            TourCollection.aboutCity,
+            DataCollection.aboutCity,
             languageCode,
           ),
           refreshSignal: TourDataService.instance.refreshSignal(
-            TourCollection.aboutCity,
+            DataCollection.aboutCity,
           ),
           onRetry: () =>
-              TourDataService.instance.refresh(TourCollection.aboutCity),
+              TourDataService.instance.refresh(DataCollection.aboutCity),
           onData: (data) => _AboutCityContent(data: data),
         ),
       ),

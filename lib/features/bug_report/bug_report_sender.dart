@@ -1,5 +1,4 @@
-// Sends a bug report to Back4App. Kept apart from the page so sending can be
-// tested and changed without touching the form.
+// Sends a bug report to Back4App. Kept apart from the page so sending can be tested and changed without touching the form.
 
 import 'dart:io';
 

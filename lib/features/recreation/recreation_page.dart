@@ -27,8 +27,8 @@ class RecreationPage extends StatelessWidget {
         context.l10n.sportRecreation,
         AppColors.recreation,
         onRefresh: () {
-          TourDataService.instance.refresh(TourCollection.parks);
-          TourDataService.instance.refresh(TourCollection.sports);
+          TourDataService.instance.refresh(DataCollection.parks);
+          TourDataService.instance.refresh(DataCollection.sports);
         },
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(
@@ -53,13 +53,13 @@ class RecreationPage extends StatelessWidget {
                 children: [
                   _RecreationSection(
                     title: context.l10n.parks,
-                    collection: TourCollection.parks,
+                    collection: DataCollection.parks,
                     languageCode: languageCode,
                   ),
                   const SizedBox(height: 20),
                   _RecreationSection(
                     title: context.l10n.sportFields,
-                    collection: TourCollection.sports,
+                    collection: DataCollection.sports,
                     languageCode: languageCode,
                   ),
                 ],
@@ -80,7 +80,7 @@ class _RecreationSection extends StatelessWidget {
   });
 
   final String title;
-  final TourCollection collection;
+  final DataCollection collection;
   final String languageCode;
 
   @override
@@ -102,7 +102,7 @@ class _RecreationSection extends StatelessWidget {
           onRetry: () => TourDataService.instance.refresh(collection),
           onData: (data) => _RecreationCarousel(
             data: data,
-            isPark: collection == TourCollection.parks,
+            isPark: collection == DataCollection.parks,
           ),
         ),
       ],

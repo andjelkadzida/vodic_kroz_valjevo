@@ -197,8 +197,7 @@ AppBar customAppBar(
   var titleStyle = (Theme.of(context).textTheme.titleLarge ?? const TextStyle())
       .copyWith(color: Colors.white, fontSize: 20);
   final widestWord = _widestWordWidth(context, title, titleStyle);
-  // Keep the title and full-size buttons from competing for a narrow pane,
-  // and move the buttons down before any word would have to break.
+  // Keep the title and full-size buttons from competing for a narrow pane, and move the buttons down before any word would have to break.
   final actionsBelowTitle = inlineTitleWidth < max(2 * actionSize, widestWord);
   final titleWidth = max(
     1.0,
@@ -258,8 +257,7 @@ AppBar customAppBar(
   );
 }
 
-/// Width of the title's widest word, laid out on one line with the user's
-/// text scale.
+/// Width of the title's widest word, laid out on one line with the user's text scale.
 double _widestWordWidth(BuildContext context, String title, TextStyle style) {
   final painter = TextPainter(
     textDirection: Directionality.of(context),

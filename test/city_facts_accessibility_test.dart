@@ -51,7 +51,7 @@ void main() {
   setUp(() async {
     FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
-    TourDataService.instance.refresh(TourCollection.aboutCity);
+    TourDataService.instance.refresh(DataCollection.aboutCity);
     tts.failSpeak = false;
     connectivityChecks = 0;
     final messenger =

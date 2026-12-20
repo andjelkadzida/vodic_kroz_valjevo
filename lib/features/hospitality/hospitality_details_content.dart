@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
 import '../../core/links/external_link.dart';
+import '../../core/layout/dimensions.dart';
 import '../../localization/supported_languages.dart';
 import '../../core/widgets/photo_gallery_widget.dart';
 

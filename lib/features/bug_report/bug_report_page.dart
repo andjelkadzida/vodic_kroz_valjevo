@@ -3,13 +3,13 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
 import 'bug_report_device_info.dart';
 import 'bug_report_form.dart';
 import 'bug_report_sender.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/layout/dimensions.dart';
 import '../../core/network/connection_problem_view.dart';
 import '../../core/network/internet_connectivity.dart';
 import '../../localization/supported_languages.dart';

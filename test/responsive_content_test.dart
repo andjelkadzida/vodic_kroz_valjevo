@@ -70,7 +70,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    for (final collection in TourCollection.values) {
+    for (final collection in DataCollection.values) {
       TourDataService.instance.refresh(collection);
     }
     client.requests.clear();

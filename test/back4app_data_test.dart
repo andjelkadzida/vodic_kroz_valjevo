@@ -16,7 +16,7 @@ void main() {
   });
 
   test('maps all categories and localized fields', () {
-    for (final collection in TourCollection.values) {
+    for (final collection in DataCollection.values) {
       final records = fixtures[collection]!;
       expect(records.length, fixtureCounts[collection]);
       for (final record in records) {
@@ -25,7 +25,7 @@ void main() {
         for (final locale in DataMapper.supportedLocales) {
           final data = DataMapper.forLocale(collection, remote, locale);
           expect(data['id'], objectId);
-          if (collection == TourCollection.aboutCity) {
+          if (collection == DataCollection.aboutCity) {
             expect(data['title'], record['legend_title_$locale']);
             expect(data['description'], record['legend_description_$locale']);
             expect(data['history'], record['history_$locale']);
@@ -33,12 +33,12 @@ void main() {
             expect(data['title'], record['title_$locale']);
             expect(data['latitude'], isA<double>());
             expect(data['longitude'], isA<double>());
-            if (collection == TourCollection.sights ||
-                collection == TourCollection.sports ||
-                collection == TourCollection.parks) {
+            if (collection == DataCollection.sights ||
+                collection == DataCollection.sports ||
+                collection == DataCollection.parks) {
               expect(data['description'], record['description_$locale']);
             }
-            if (collection == TourCollection.hotels) {
+            if (collection == DataCollection.hotels) {
               expect(data['noStars'], isA<int>());
             }
           }
@@ -53,7 +53,7 @@ void main() {
       final source = _FakeDataService(fixtures);
       final service = TourDataService(source);
 
-      for (final collection in TourCollection.values) {
+      for (final collection in DataCollection.values) {
         final name = DataMapper.className(collection);
         final list = await service.list(collection, 'sr_Cyrl');
         expect(source.lastClass, name);
@@ -63,46 +63,46 @@ void main() {
         final detail = await service.get(collection, 'object1', 'de');
         expect(source.lastClass, name);
         expect(source.lastObjectId, isNull);
-        final titleKey = collection == TourCollection.aboutCity
+        final titleKey = collection == DataCollection.aboutCity
             ? 'legend_title_de'
             : 'title_de';
         expect(detail['title'], fixtures[collection]!.first[titleKey]);
       }
       final coldSource = _FakeDataService(fixtures);
       await TourDataService(coldSource)
-          .get(TourCollection.sights, 'object1', 'en');
+          .get(DataCollection.sights, 'object1', 'en');
       expect(coldSource.lastObjectId, 'object1');
     },
   );
 
   test('rejects missing translations, invalid coordinates and star counts', () {
     final sight = {
-      ...fixtures[TourCollection.sights]!.first,
+      ...fixtures[DataCollection.sights]!.first,
       'objectId': 'one',
     };
     sight.remove('description_de');
     expect(
-      () => DataMapper.forLocale(TourCollection.sights, sight, 'de'),
+      () => DataMapper.forLocale(DataCollection.sights, sight, 'de'),
       throwsFormatException,
     );
 
     final hotel = {
-      ...fixtures[TourCollection.hotels]!.first,
+      ...fixtures[DataCollection.hotels]!.first,
       'objectId': 'one',
     };
     hotel['latitude'] = 999;
     expect(
-      () => DataMapper.forLocale(TourCollection.hotels, hotel, 'en'),
+      () => DataMapper.forLocale(DataCollection.hotels, hotel, 'en'),
       throwsFormatException,
     );
     hotel['latitude'] = 44;
     hotel['noStars'] = 'three';
     expect(
-      () => DataMapper.forLocale(TourCollection.hotels, hotel, 'en'),
+      () => DataMapper.forLocale(DataCollection.hotels, hotel, 'en'),
       throwsFormatException,
     );
     expect(
-      () => DataMapper.forLocale(TourCollection.hotels, hotel, 'fr'),
+      () => DataMapper.forLocale(DataCollection.hotels, hotel, 'fr'),
       throwsArgumentError,
     );
   });
@@ -200,7 +200,7 @@ class _FakeDataService implements DataService {
   @override
   Future<List<Map<String, dynamic>>> fetchAll(String className) async {
     lastClass = className;
-    final collection = TourCollection.values.firstWhere(
+    final collection = DataCollection.values.firstWhere(
       (value) => DataMapper.className(value) == className,
     );
     return fixtures[collection]!

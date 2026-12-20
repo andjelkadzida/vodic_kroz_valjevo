@@ -20,7 +20,7 @@ class RestaurantsPage extends StatelessWidget {
         context.l10n.restaurants,
         AppColors.navy,
         onRefresh: () =>
-            TourDataService.instance.refresh(TourCollection.restaurants),
+            TourDataService.instance.refresh(DataCollection.restaurants),
       ),
       body: SafeArea(
         top: false,
@@ -28,14 +28,14 @@ class RestaurantsPage extends StatelessWidget {
         child: RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
           load: () => TourDataService.instance.list(
-            TourCollection.restaurants,
+            DataCollection.restaurants,
             languageCode,
           ),
           refreshSignal: TourDataService.instance.refreshSignal(
-            TourCollection.restaurants,
+            DataCollection.restaurants,
           ),
           onRetry: () =>
-              TourDataService.instance.refresh(TourCollection.restaurants),
+              TourDataService.instance.refresh(DataCollection.restaurants),
           onData: (data) => buildWithMarkers(
             context,
             data,

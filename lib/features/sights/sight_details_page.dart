@@ -14,7 +14,7 @@ class SightDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PlaceDetailsPage(
-      collection: TourCollection.sights,
+      collection: DataCollection.sights,
       id: sightId,
       color: AppColors.sights,
       // The app bar shows the name up to the first dash, quote or bracket.

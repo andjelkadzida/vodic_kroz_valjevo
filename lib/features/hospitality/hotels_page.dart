@@ -20,7 +20,7 @@ class HotelsPage extends StatelessWidget {
         context.l10n.hotels,
         AppColors.navy,
         onRefresh: () =>
-            TourDataService.instance.refresh(TourCollection.hotels),
+            TourDataService.instance.refresh(DataCollection.hotels),
       ),
       body: SafeArea(
         top: false,
@@ -28,14 +28,14 @@ class HotelsPage extends StatelessWidget {
         child: RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
           load: () => TourDataService.instance.list(
-            TourCollection.hotels,
+            DataCollection.hotels,
             languageCode,
           ),
           refreshSignal: TourDataService.instance.refreshSignal(
-            TourCollection.hotels,
+            DataCollection.hotels,
           ),
           onRetry: () =>
-              TourDataService.instance.refresh(TourCollection.hotels),
+              TourDataService.instance.refresh(DataCollection.hotels),
           onData: (data) => buildWithMarkers(
             context,
             data,

@@ -250,21 +250,21 @@ class TourDataService {
   static final TourDataService instance = TourDataService(ParseDataService());
 
   final CachedDataService _source;
-  final Map<TourCollection, ValueNotifier<int>> _refreshSignals = {
-    for (final collection in TourCollection.values)
+  final Map<DataCollection, ValueNotifier<int>> _refreshSignals = {
+    for (final collection in DataCollection.values)
       collection: ValueNotifier<int>(0),
   };
 
-  Listenable refreshSignal(TourCollection collection) =>
+  Listenable refreshSignal(DataCollection collection) =>
       _refreshSignals[collection]!;
 
-  void refresh(TourCollection collection) {
+  void refresh(DataCollection collection) {
     _source.invalidate(DataMapper.className(collection));
     _refreshSignals[collection]!.value++;
   }
 
   Future<List<Map<String, dynamic>>> list(
-    TourCollection collection,
+    DataCollection collection,
     String locale,
   ) async {
     final className = DataMapper.className(collection);
@@ -280,7 +280,7 @@ class TourDataService {
   }
 
   Future<Map<String, dynamic>> get(
-    TourCollection collection,
+    DataCollection collection,
     String objectId,
     String locale,
   ) async {

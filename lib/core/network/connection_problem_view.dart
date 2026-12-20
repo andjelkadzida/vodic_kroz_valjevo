@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:app_settings/app_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
+import '../layout/dimensions.dart';
 import '../../localization/supported_languages.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';

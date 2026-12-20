@@ -1,5 +1,4 @@
 /// Names of the app's pages, stored on each route when the page opens.
-///
 /// The bottom bar reads them to know which item to highlight, and navigation
 /// reads them to avoid opening the page that is already shown. They are
 /// fixed strings on purpose: unlike class names, they stay the same when a

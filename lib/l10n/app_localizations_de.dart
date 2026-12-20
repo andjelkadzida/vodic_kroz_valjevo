@@ -318,6 +318,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get movePhotoUp => 'Foto nach oben bewegen';
 
   @override
+  String get navigationUnavailable =>
+      'Es konnte keine Karten-App für die Navigation geöffnet werden.';
+
+  @override
   String get networkSettingsFailed =>
       'Die Geräteeinstellungen konnten nicht geöffnet werden.';
 

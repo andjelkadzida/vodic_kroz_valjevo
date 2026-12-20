@@ -315,6 +315,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movePhotoUp => 'Move photo up';
 
   @override
+  String get navigationUnavailable =>
+      'Could not open a maps app for directions.';
+
+  @override
   String get networkSettingsFailed => 'Could not open device settings.';
 
   @override

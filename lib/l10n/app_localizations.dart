@@ -576,6 +576,12 @@ abstract class AppLocalizations {
   /// **'Move photo up'**
   String get movePhotoUp;
 
+  /// No description provided for @navigationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open a maps app for directions.'**
+  String get navigationUnavailable;
+
   /// No description provided for @networkSettingsFailed.
   ///
   /// In en, this message translates to:

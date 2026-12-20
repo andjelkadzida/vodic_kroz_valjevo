@@ -161,6 +161,7 @@
     "movePhotoLeft": "Move photo left",
     "movePhotoRight": "Move photo right",
     "movePhotoUp": "Move photo up",
+    "navigationUnavailable": "Could not open a maps app for directions.",
     "networkSettingsFailed": "Could not open device settings.",
     "networkSettingsHint": "Turn on Wi-Fi or mobile data in your device settings.",
     "networkSettingsIosHint": "Turn on Wi-Fi or mobile data in Settings or Control Center.",

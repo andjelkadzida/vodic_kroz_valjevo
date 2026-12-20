@@ -78,6 +78,7 @@
     "movePhotoLeft": "Pomeri fotografiju nalevo",
     "movePhotoRight": "Pomeri fotografiju nadesno",
     "movePhotoUp": "Pomeri fotografiju nagore",
+    "navigationUnavailable": "Nije moguće otvoriti aplikaciju za mape radi navigacije.",
     "networkSettingsFailed": "Nije moguće otvoriti podešavanja uređaja.",
     "networkSettingsHint": "Uključite Wi-Fi ili mobilne podatke u podešavanjima uređaja.",
     "networkSettingsIosHint": "Uključite Wi-Fi ili mobilne podatke u Podešavanjima ili Kontrolnom centru.",

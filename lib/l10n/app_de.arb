@@ -78,6 +78,7 @@
     "movePhotoLeft": "Foto nach links bewegen",
     "movePhotoRight": "Foto nach rechts bewegen",
     "movePhotoUp": "Foto nach oben bewegen",
+    "navigationUnavailable": "Es konnte keine Karten-App für die Navigation geöffnet werden.",
     "networkSettingsFailed": "Die Geräteeinstellungen konnten nicht geöffnet werden.",
     "networkSettingsHint": "Aktivieren Sie WLAN oder mobile Daten in den Geräteeinstellungen.",
     "networkSettingsIosHint": "Aktivieren Sie WLAN oder mobile Daten in den Einstellungen oder im Kontrollzentrum.",

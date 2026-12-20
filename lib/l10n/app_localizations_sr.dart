@@ -317,6 +317,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get movePhotoUp => 'Pomeri fotografiju nagore';
 
   @override
+  String get navigationUnavailable =>
+      'Nije moguće otvoriti aplikaciju za mape radi navigacije.';
+
+  @override
   String get networkSettingsFailed =>
       'Nije moguće otvoriti podešavanja uređaja.';
 
@@ -877,6 +881,10 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get movePhotoUp => 'Помери фотографију нагоре';
 
   @override
+  String get navigationUnavailable =>
+      'Није могуће отворити апликацију за мапе ради навигације.';
+
+  @override
   String get networkSettingsFailed =>
       'Није могуће отворити подешавања уређаја.';
 
@@ -1435,6 +1443,10 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get movePhotoUp => 'Pomeri fotografiju nagore';
+
+  @override
+  String get navigationUnavailable =>
+      'Nije moguće otvoriti aplikaciju za mape radi navigacije.';
 
   @override
   String get networkSettingsFailed =>

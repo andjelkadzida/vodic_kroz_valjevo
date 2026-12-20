@@ -18,11 +18,15 @@ class RestaurantDetailsPage extends StatelessWidget {
     final languageCode = localization(context).localeName;
     return RemoteDataBuilder<Map<String, dynamic>>(
       queryKey: '$restaurantId:$languageCode',
-      load: () => TourDataService.instance
-          .get(TourCollection.restaurants, restaurantId, languageCode),
+      load: () => TourDataService.instance.get(
+        TourCollection.restaurants,
+        restaurantId,
+        languageCode,
+      ),
       standalone: true,
-      refreshSignal:
-          TourDataService.instance.refreshSignal(TourCollection.restaurants),
+      refreshSignal: TourDataService.instance.refreshSignal(
+        TourCollection.restaurants,
+      ),
       onRetry: () =>
           TourDataService.instance.refresh(TourCollection.restaurants),
       onData: (data) {
@@ -35,8 +39,9 @@ class RestaurantDetailsPage extends StatelessWidget {
             onRefresh: () =>
                 TourDataService.instance.refresh(TourCollection.restaurants),
           ),
-          bottomNavigationBar:
-              const CustomBottomNavigationBar(unselectedColor: color),
+          bottomNavigationBar: const CustomBottomNavigationBar(
+            unselectedColor: color,
+          ),
           body: HospitalityDetailsContent(
             title: data['title'] as String,
             images: [
@@ -47,6 +52,7 @@ class RestaurantDetailsPage extends StatelessWidget {
             photoSourceUrl: data['restaurant_images_resource'] as String,
             navigationHint: localization(context).tapToNavigateToRestaurant,
             onNavigate: () => MapScreen().navigateToDestination(
+              context,
               data['latitude'],
               data['longitude'],
             ),

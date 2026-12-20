@@ -19,8 +19,9 @@ void main() {
       await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: true));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      final locale =
-          tester.widget<MaterialApp>(find.byType(MaterialApp)).locale;
+      final locale = tester
+          .widget<MaterialApp>(find.byType(MaterialApp))
+          .locale;
       expect(locale?.languageCode, 'de');
     });
 
@@ -28,8 +29,9 @@ void main() {
       _BackgroundScenario(Size(390, 844), 1, 633),
       _BackgroundScenario(Size(844, 390), 2, 1688),
     ]) {
-      testWidgets('home background is downsampled for ${scenario.size}',
-          (tester) async {
+      testWidgets('home background is downsampled for ${scenario.size}', (
+        tester,
+      ) async {
         tester.view.devicePixelRatio = scenario.devicePixelRatio;
         tester.view.physicalSize = scenario.size * scenario.devicePixelRatio;
         addTearDown(tester.view.resetDevicePixelRatio);

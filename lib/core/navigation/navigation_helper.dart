@@ -43,11 +43,7 @@ void navigateHome(BuildContext context) {
 }
 
 // Opens a bottom-bar destination without growing the history: it replaces every page above the home page, so Back from it leads home. Opening the destination that is already shown does nothing.
-void navigateToTab(
-  BuildContext context,
-  Widget page, {
-  required String route,
-}) {
+void navigateToTab(BuildContext context, Widget page, {required String route}) {
   if (ModalRoute.of(context)?.settings.name == route) return;
   HapticFeedback.mediumImpact();
   Navigator.of(context).pushAndRemoveUntil(

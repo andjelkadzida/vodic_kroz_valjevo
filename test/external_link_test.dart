@@ -232,10 +232,7 @@ void main() {
 
   testWidgets('is at most 480 px wide on a tablet', (tester) async {
     await _pumpLink(tester, (_) async => true, size: const Size(1280, 800));
-    expect(
-      tester.getSize(_dialogSurface()).width,
-      lessThanOrEqualTo(480),
-    );
+    expect(tester.getSize(_dialogSurface()).width, lessThanOrEqualTo(480));
   });
 
   for (final themeMode in [ThemeMode.light, ThemeMode.dark]) {

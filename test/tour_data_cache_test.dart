@@ -29,18 +29,9 @@ void main() {
       );
       expect(source.listCalls['Sights'], 1);
       expect(source.detailCalls, 0);
-      expect(
-        english.first['title'],
-        source.rows['Sights']!.first['title_en'],
-      );
-      expect(
-        german.first['title'],
-        source.rows['Sights']!.first['title_de'],
-      );
-      expect(
-        detail['title'],
-        source.rows['Sights']!.first['title_sr_Cyrl'],
-      );
+      expect(english.first['title'], source.rows['Sights']!.first['title_en']);
+      expect(german.first['title'], source.rows['Sights']!.first['title_de']);
+      expect(detail['title'], source.rows['Sights']!.first['title_sr_Cyrl']);
     },
   );
 

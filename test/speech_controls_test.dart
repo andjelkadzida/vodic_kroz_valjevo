@@ -101,59 +101,61 @@ void main() {
     expect(tester.widget<IconButton>(primary).focusNode!.hasFocus, isTrue);
   });
 
-  testWidgets('other content with identical text can stop but not pause speech',
-      (tester) async {
-    tts.autoStart = false;
-    var showFirst = true;
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: StatefulBuilder(
-            builder: (context, setState) => Column(
-              children: [
-                if (showFirst)
+  testWidgets(
+    'other content with identical text can stop but not pause speech',
+    (tester) async {
+      tts.autoStart = false;
+      var showFirst = true;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => Column(
+                children: [
+                  if (showFirst)
+                    const SpeechControls(
+                      key: ValueKey('first'),
+                      contentId: 'first',
+                      text: 'Shared text',
+                      readLabel: 'Read first',
+                    ),
                   const SpeechControls(
-                    key: ValueKey('first'),
-                    contentId: 'first',
+                    key: ValueKey('second'),
+                    contentId: 'second',
                     text: 'Shared text',
-                    readLabel: 'Read first',
+                    readLabel: 'Read second',
                   ),
-                const SpeechControls(
-                  key: ValueKey('second'),
-                  contentId: 'second',
-                  text: 'Shared text',
-                  readLabel: 'Read second',
-                ),
-                TextButton(
-                  onPressed: () => setState(() => showFirst = false),
-                  child: const Text('Hide first'),
-                ),
-              ],
+                  TextButton(
+                    onPressed: () => setState(() => showFirst = false),
+                    child: const Text('Hide first'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
-    final context = tester.element(find.byType(SpeechControls).first);
-    final messages = AppLocalizations.of(context)!;
-    await tester.tap(find.byTooltip('Read first'));
-    await tester.pump();
-    expect(find.byTooltip(messages.stopReading), findsNWidgets(2));
-    expect(find.byTooltip(messages.pauseReading), findsOneWidget);
-    expect(find.byTooltip('Read second'), findsOneWidget);
+      );
+      final context = tester.element(find.byType(SpeechControls).first);
+      final messages = AppLocalizations.of(context)!;
+      await tester.tap(find.byTooltip('Read first'));
+      await tester.pump();
+      expect(find.byTooltip(messages.stopReading), findsNWidgets(2));
+      expect(find.byTooltip(messages.pauseReading), findsOneWidget);
+      expect(find.byTooltip('Read second'), findsOneWidget);
 
-    await tester.tap(find.text('Hide first'));
-    await tester.pump();
-    expect(find.byTooltip(messages.stopReading), findsOneWidget);
-    expect(find.byTooltip(messages.pauseReading), findsNothing);
-    await tester.tap(find.byTooltip(messages.stopReading));
-    await tester.pump();
-    expect(find.byTooltip(messages.stopReading), findsNothing);
-    expect(tts.calls.map((call) => call.method), contains('stop'));
-  });
+      await tester.tap(find.text('Hide first'));
+      await tester.pump();
+      expect(find.byTooltip(messages.stopReading), findsOneWidget);
+      expect(find.byTooltip(messages.pauseReading), findsNothing);
+      await tester.tap(find.byTooltip(messages.stopReading));
+      await tester.pump();
+      expect(find.byTooltip(messages.stopReading), findsNothing);
+      expect(tts.calls.map((call) => call.method), contains('stop'));
+    },
+  );
 
   testWidgets('Pause can hold speech before it starts and retains focus', (
     tester,
@@ -216,9 +218,15 @@ void main() {
           body: Column(
             children: [
               SpeechControls(
-                  contentId: 'first', text: 'First', readLabel: 'Read first'),
+                contentId: 'first',
+                text: 'First',
+                readLabel: 'Read first',
+              ),
               SpeechControls(
-                  contentId: 'second', text: 'Second', readLabel: 'Read second'),
+                contentId: 'second',
+                text: 'Second',
+                readLabel: 'Read second',
+              ),
             ],
           ),
         ),
@@ -230,10 +238,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.byTooltip(messages.stopReading), findsNWidgets(2));
 
-    final primary = find.descendant(
-      of: find.byType(SpeechControls).last,
-      matching: find.byType(IconButton),
-    ).first;
+    final primary = find
+        .descendant(
+          of: find.byType(SpeechControls).last,
+          matching: find.byType(IconButton),
+        )
+        .first;
     final primaryFocus = tester.widget<IconButton>(primary).focusNode!;
     primaryFocus.requestFocus();
     await tester.pump();
@@ -273,20 +283,27 @@ void main() {
   testWidgets('remounted controls report a native failure', (tester) async {
     var visible = true;
     late StateSetter update;
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('de'),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: StatefulBuilder(builder: (context, setState) {
-          update = setState;
-          return visible
-              ? const SpeechControls(
-                  contentId: 'example', text: 'Example', readLabel: 'Read')
-              : const SizedBox.shrink();
-        }),
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return visible
+                  ? const SpeechControls(
+                      contentId: 'example',
+                      text: 'Example',
+                      readLabel: 'Read',
+                    )
+                  : const SizedBox.shrink();
+            },
+          ),
+        ),
       ),
-    ));
+    );
     final messages = AppLocalizations.of(
       tester.element(find.byType(SpeechControls)),
     )!;
@@ -308,28 +325,36 @@ void main() {
     tts.voicesCompleter = Completer<List<Voice>>();
     var visible = true;
     late StateSetter update;
-    await tester.pumpWidget(MaterialApp(
-      locale: const Locale('de'),
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: StatefulBuilder(builder: (context, setState) {
-          update = setState;
-          return visible
-              ? const Column(children: [
-                  SpeechControls(
-                      contentId: 'example',
-                      text: 'Example',
-                      readLabel: 'Read first'),
-                  SpeechControls(
-                      contentId: 'example',
-                      text: 'Example',
-                      readLabel: 'Read second'),
-                ])
-              : const SizedBox.shrink();
-        }),
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return visible
+                  ? const Column(
+                      children: [
+                        SpeechControls(
+                          contentId: 'example',
+                          text: 'Example',
+                          readLabel: 'Read first',
+                        ),
+                        SpeechControls(
+                          contentId: 'example',
+                          text: 'Example',
+                          readLabel: 'Read second',
+                        ),
+                      ],
+                    )
+                  : const SizedBox.shrink();
+            },
+          ),
+        ),
       ),
-    ));
+    );
     await tester.tap(find.byTooltip('Read first'));
     await tester.pump();
     update(() => visible = false);
@@ -369,22 +394,24 @@ void main() {
     tester,
   ) async {
     Widget app(Locale locale) => MaterialApp(
-          locale: locale,
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => SpeechLanguageScope(child: child!),
-          home: Scaffold(
-            body: Builder(builder: (context) {
-              final messages = AppLocalizations.of(context)!;
-              return SpeechControls(
-                key: ValueKey(messages.localeName),
-                contentId: 'surface',
-                text: messages.surface,
-                readLabel: 'Read',
-              );
-            }),
-          ),
-        );
+      locale: locale,
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) => SpeechLanguageScope(child: child!),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) {
+            final messages = AppLocalizations.of(context)!;
+            return SpeechControls(
+              key: ValueKey(messages.localeName),
+              contentId: 'surface',
+              text: messages.surface,
+              readLabel: 'Read',
+            );
+          },
+        ),
+      ),
+    );
     Locale serbian(String script) =>
         Locale.fromSubtags(languageCode: 'sr', scriptCode: script);
     final speech = FluentTts();
@@ -433,7 +460,9 @@ void main() {
   ) async {
     final originalVoices = tts.installedVoices;
     addTearDown(() => tts.installedVoices = originalVoices);
-    tts.installedVoices = originalVoices.where((v) => v.locale != 'de').toList();
+    tts.installedVoices = originalVoices
+        .where((v) => v.locale != 'de')
+        .toList();
     await tester.pumpWidget(
       MaterialApp(
         locale: const Locale('de'),
@@ -442,7 +471,10 @@ void main() {
         builder: (context, child) => SpeechLanguageScope(child: child!),
         home: const Scaffold(
           body: SpeechControls(
-              contentId: 'example', text: 'Example', readLabel: 'Read'),
+            contentId: 'example',
+            text: 'Example',
+            readLabel: 'Read',
+          ),
         ),
       ),
     );
@@ -499,7 +531,10 @@ Future<void> _pumpControls(
       ),
       home: const Scaffold(
         body: SpeechControls(
-            contentId: 'example', text: 'Example', readLabel: 'Read description'),
+          contentId: 'example',
+          text: 'Example',
+          readLabel: 'Read description',
+        ),
       ),
     ),
   );

@@ -136,8 +136,7 @@ void main() {
       expect(
         tester.getSize(cards.at(0)).width,
         closeTo(tester.getSize(cards.at(1)).width, 0.01),
-        reason:
-            'the Hotels and Restaurants cards must be the same width',
+        reason: 'the Hotels and Restaurants cards must be the same width',
       );
     });
   }

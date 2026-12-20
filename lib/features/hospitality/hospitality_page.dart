@@ -62,23 +62,21 @@ class HospitalityPage extends StatelessWidget {
                             context,
                             label: context.l10n.hotels,
                             icon: Icons.hotel,
-                            onTap: () =>
-                                navigateTo(
-                                  context,
-                                  const HotelsPage(),
-                                  route: AppRoutes.hotels,
-                                ),
+                            onTap: () => navigateTo(
+                              context,
+                              const HotelsPage(),
+                              route: AppRoutes.hotels,
+                            ),
                           ),
                           _buildItem(
                             context,
                             label: context.l10n.restaurants,
                             icon: Icons.restaurant,
-                            onTap: () =>
-                                navigateTo(
-                                  context,
-                                  const RestaurantsPage(),
-                                  route: AppRoutes.restaurants,
-                                ),
+                            onTap: () => navigateTo(
+                              context,
+                              const RestaurantsPage(),
+                              route: AppRoutes.restaurants,
+                            ),
                           ),
                         ],
                       ),

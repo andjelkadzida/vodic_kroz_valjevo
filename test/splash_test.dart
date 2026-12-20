@@ -72,8 +72,9 @@ void main() {
     });
   }
 
-  testWidgets('splash is replaced by the app when initialization completes',
-      (tester) async {
+  testWidgets('splash is replaced by the app when initialization completes', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final initialization = Completer<bool>();
     await tester.pumpWidget(
@@ -93,7 +94,12 @@ void main() {
 
 class _SplashScenario {
   const _SplashScenario(
-      this.name, this.size, this.locale, this.textScale, this.pixelRatio);
+    this.name,
+    this.size,
+    this.locale,
+    this.textScale,
+    this.pixelRatio,
+  );
 
   final String name;
   final Size size;

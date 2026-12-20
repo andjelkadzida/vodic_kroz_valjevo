@@ -26,8 +26,9 @@ void main() {
   ];
 
   for (final scenario in scenarios) {
-    testWidgets('menu labels fit without clipping: ${scenario.name}',
-        (WidgetTester tester) async {
+    testWidgets('menu labels fit without clipping: ${scenario.name}', (
+      WidgetTester tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = scenario.size;
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -39,9 +40,8 @@ void main() {
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(scenario.textScale),
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
             child: child!,
           ),
           home: const HotelsAndRestaurants(),
@@ -127,6 +127,17 @@ void main() {
           reason: '$label must be fully visible',
         );
       }
+
+      final cards = find.descendant(
+        of: background,
+        matching: find.byType(Card),
+      );
+      expect(cards, findsNWidgets(2));
+      expect(
+        tester.getSize(cards.at(0)).width,
+        closeTo(tester.getSize(cards.at(1)).width, 0.01),
+        reason: 'the Hotels and Restaurants cards must be the same width',
+      );
     });
   }
 }

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../data/data_service.dart';
+import '../../data/place_repository.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../localization/supported_languages.dart';
 import '../map/places_view.dart';
@@ -20,22 +20,22 @@ class RestaurantsPage extends StatelessWidget {
         context.l10n.restaurants,
         AppColors.navy,
         onRefresh: () =>
-            TourDataService.instance.refresh(Back4AppClass.restaurants),
+            PlaceRepository.instance.refresh(Back4AppClass.restaurants),
       ),
       body: SafeArea(
         top: false,
         bottom: false,
         child: RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
-          load: () => TourDataService.instance.list(
+          load: () => PlaceRepository.instance.list(
             Back4AppClass.restaurants,
             languageCode,
           ),
-          refreshSignal: TourDataService.instance.refreshSignal(
+          refreshSignal: PlaceRepository.instance.refreshSignal(
             Back4AppClass.restaurants,
           ),
           onRetry: () =>
-              TourDataService.instance.refresh(Back4AppClass.restaurants),
+              PlaceRepository.instance.refresh(Back4AppClass.restaurants),
           onData: (data) => buildWithMarkers(
             context,
             data,

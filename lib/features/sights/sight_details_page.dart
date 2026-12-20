@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/guide_details_content.dart';
 import '../../core/widgets/place_details_page.dart';
-import '../../data/data_service.dart';
+import '../../data/place_repository.dart';
 import '../../localization/supported_languages.dart';
 
 class SightDetailsPage extends StatelessWidget {

@@ -8,14 +8,14 @@ import 'data_mapper.dart';
 
 export 'data_mapper.dart';
 
-abstract class DataService {
+abstract class DataSource {
   Future<List<Map<String, dynamic>>> fetchAll(String className);
 
   Future<Map<String, dynamic>> fetchById(String className, String objectId);
 }
 
-class ParseDataService implements DataService {
-  ParseDataService({this.client, this.pageSize = 100}) : assert(pageSize > 0);
+class ParseDataSource implements DataSource {
+  ParseDataSource({this.client, this.pageSize = 100}) : assert(pageSize > 0);
 
   final ParseClient? client;
   final int pageSize;
@@ -100,8 +100,8 @@ class Back4AppDataException implements Exception, PossibleConnectionFailure {
   String toString() => 'Back4AppDataException: $message';
 }
 
-class CachedDataService implements DataService {
-  CachedDataService(
+class CachedDataSource implements DataSource {
+  CachedDataSource(
     this._source, {
     this.lifetime = const Duration(minutes: 5),
     DateTime Function()? clock,
@@ -110,7 +110,7 @@ class CachedDataService implements DataService {
        assert(maxDetails > 0),
        _clock = clock ?? DateTime.now;
 
-  final DataService _source;
+  final DataSource _source;
   final Duration lifetime;
   final int maxDetails;
   final DateTime Function() _clock;
@@ -234,22 +234,22 @@ class _RecordKey {
   int get hashCode => Object.hash(className, objectId);
 }
 
-class TourDataService {
-  TourDataService(
-    DataService source, {
+class PlaceRepository {
+  PlaceRepository(
+    DataSource source, {
     Duration cacheLifetime = const Duration(minutes: 5),
     DateTime Function()? clock,
     int maxCachedDetails = 128,
-  }) : _source = CachedDataService(
+  }) : _source = CachedDataSource(
          source,
          lifetime: cacheLifetime,
          clock: clock,
          maxDetails: maxCachedDetails,
        );
 
-  static final TourDataService instance = TourDataService(ParseDataService());
+  static final PlaceRepository instance = PlaceRepository(ParseDataSource());
 
-  final CachedDataService _source;
+  final CachedDataSource _source;
   final Map<Back4AppClass, ValueNotifier<int>> _refreshSignals = {
     for (final collection in Back4AppClass.values)
       collection: ValueNotifier<int>(0),

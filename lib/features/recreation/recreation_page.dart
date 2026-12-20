@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../data/data_service.dart';
+import '../../data/place_repository.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
@@ -27,8 +27,8 @@ class RecreationPage extends StatelessWidget {
         context.l10n.sportRecreation,
         AppColors.recreation,
         onRefresh: () {
-          TourDataService.instance.refresh(Back4AppClass.parks);
-          TourDataService.instance.refresh(Back4AppClass.sports);
+          PlaceRepository.instance.refresh(Back4AppClass.parks);
+          PlaceRepository.instance.refresh(Back4AppClass.sports);
         },
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(
@@ -97,9 +97,9 @@ class _RecreationSection extends StatelessWidget {
         const SizedBox(height: 8),
         RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
-          load: () => TourDataService.instance.list(collection, languageCode),
-          refreshSignal: TourDataService.instance.refreshSignal(collection),
-          onRetry: () => TourDataService.instance.refresh(collection),
+          load: () => PlaceRepository.instance.list(collection, languageCode),
+          refreshSignal: PlaceRepository.instance.refreshSignal(collection),
+          onRetry: () => PlaceRepository.instance.refresh(collection),
           onData: (data) => _RecreationCarousel(
             data: data,
             isPark: collection == Back4AppClass.parks,

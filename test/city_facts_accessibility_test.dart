@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/data/data_service.dart';
+import 'package:vodic_kroz_valjevo/data/place_repository.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/localization/locale_controller.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
@@ -36,7 +36,7 @@ void main() {
   setUp(() async {
     FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
-    TourDataService.instance.refresh(Back4AppClass.aboutCity);
+    PlaceRepository.instance.refresh(Back4AppClass.aboutCity);
     tts.failSpeak = false;
     connectivityChecks = 0;
     mockConnectivityFrom(() {

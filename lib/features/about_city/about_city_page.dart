@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/data_service.dart';
+import '../../data/place_repository.dart';
 import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../core/theme/app_colors.dart';
@@ -24,7 +24,7 @@ class AboutCityPage extends StatelessWidget {
         context.l10n.aboutCity,
         color,
         onRefresh: () =>
-            TourDataService.instance.refresh(Back4AppClass.aboutCity),
+            PlaceRepository.instance.refresh(Back4AppClass.aboutCity),
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: color,
@@ -34,15 +34,15 @@ class AboutCityPage extends StatelessWidget {
         bottom: false,
         child: RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
-          load: () => TourDataService.instance.list(
+          load: () => PlaceRepository.instance.list(
             Back4AppClass.aboutCity,
             languageCode,
           ),
-          refreshSignal: TourDataService.instance.refreshSignal(
+          refreshSignal: PlaceRepository.instance.refreshSignal(
             Back4AppClass.aboutCity,
           ),
           onRetry: () =>
-              TourDataService.instance.refresh(Back4AppClass.aboutCity),
+              PlaceRepository.instance.refresh(Back4AppClass.aboutCity),
           onData: (data) => _AboutCityContent(data: data),
         ),
       ),

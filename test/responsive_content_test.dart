@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/data/data_service.dart';
+import 'package:vodic_kroz_valjevo/data/place_repository.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
 import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/data/back4app_config.dart';
-import 'package:vodic_kroz_valjevo/data/data_service.dart';
+import 'package:vodic_kroz_valjevo/data/place_repository.dart';
 import 'package:vodic_kroz_valjevo/core/widgets/photo_widget.dart';
 
 import 'support/place_fixtures.dart';
@@ -50,8 +50,8 @@ void main() {
   test(
     'lists and retrieves localized data using the Parse class and object ID',
     () async {
-      final source = _FakeDataService(fixtures);
-      final service = TourDataService(source);
+      final source = _FakeDataSource(fixtures);
+      final service = PlaceRepository(source);
 
       for (final collection in Back4AppClass.values) {
         final name = DataMapper.className(collection);
@@ -68,8 +68,8 @@ void main() {
             : 'title_de';
         expect(detail['title'], fixtures[collection]!.first[titleKey]);
       }
-      final coldSource = _FakeDataService(fixtures);
-      await TourDataService(coldSource)
+      final coldSource = _FakeDataSource(fixtures);
+      await PlaceRepository(coldSource)
           .get(Back4AppClass.sights, 'object1', 'en');
       expect(coldSource.lastObjectId, 'object1');
     },
@@ -184,8 +184,8 @@ void main() {
   });
 }
 
-class _FakeDataService implements DataService {
-  _FakeDataService(this.fixtures);
+class _FakeDataSource implements DataSource {
+  _FakeDataSource(this.fixtures);
 
   final PlaceFixtureData fixtures;
   String? lastClass;

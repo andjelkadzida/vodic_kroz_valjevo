@@ -2,19 +2,19 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vodic_kroz_valjevo/data/data_service.dart';
+import 'package:vodic_kroz_valjevo/data/place_repository.dart';
 
 import 'support/place_fixtures.dart';
 
 void main() {
   late _CountingSource source;
   late DateTime now;
-  late TourDataService service;
+  late PlaceRepository service;
 
   setUp(() {
     source = _CountingSource();
     now = DateTime.utc(2026, 1, 1);
-    service = TourDataService(source, clock: () => now, maxCachedDetails: 2);
+    service = PlaceRepository(source, clock: () => now, maxCachedDetails: 2);
   });
 
   test(
@@ -147,7 +147,7 @@ void main() {
   );
 }
 
-class _CountingSource implements DataService {
+class _CountingSource implements DataSource {
   _CountingSource() {
     final fixtures = makePlaceFixtures();
     for (final collection in Back4AppClass.values) {

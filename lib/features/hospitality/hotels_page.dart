@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../data/data_service.dart';
+import '../../data/place_repository.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../localization/supported_languages.dart';
 import '../map/places_view.dart';
@@ -19,7 +19,7 @@ class HotelsPage extends StatelessWidget {
         context,
         context.l10n.hotels,
         AppColors.navy,
-        onRefresh: () => TourDataService.instance.refresh(Back4AppClass.hotels),
+        onRefresh: () => PlaceRepository.instance.refresh(Back4AppClass.hotels),
       ),
       body: SafeArea(
         top: false,
@@ -27,11 +27,11 @@ class HotelsPage extends StatelessWidget {
         child: RemoteDataBuilder<List<Map<String, dynamic>>>(
           queryKey: languageCode,
           load: () =>
-              TourDataService.instance.list(Back4AppClass.hotels, languageCode),
-          refreshSignal: TourDataService.instance.refreshSignal(
+              PlaceRepository.instance.list(Back4AppClass.hotels, languageCode),
+          refreshSignal: PlaceRepository.instance.refreshSignal(
             Back4AppClass.hotels,
           ),
-          onRetry: () => TourDataService.instance.refresh(Back4AppClass.hotels),
+          onRetry: () => PlaceRepository.instance.refresh(Back4AppClass.hotels),
           onData: (data) => buildWithMarkers(
             context,
             data,

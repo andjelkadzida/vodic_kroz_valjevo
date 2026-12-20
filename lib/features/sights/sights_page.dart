@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/data_service.dart';
+import '../../data/place_repository.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/photo_widget.dart';
@@ -31,7 +31,7 @@ class SightsPage extends StatelessWidget {
         context,
         context.l10n.sights,
         AppColors.sights,
-        onRefresh: () => TourDataService.instance.refresh(Back4AppClass.sights),
+        onRefresh: () => PlaceRepository.instance.refresh(Back4AppClass.sights),
       ),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: AppColors.sights,
@@ -51,15 +51,15 @@ class SightsPage extends StatelessWidget {
           bottom: false,
           child: RemoteDataBuilder<List<Map<String, dynamic>>>(
             queryKey: languageCode,
-            load: () => TourDataService.instance.list(
+            load: () => PlaceRepository.instance.list(
               Back4AppClass.sights,
               languageCode,
             ),
-            refreshSignal: TourDataService.instance.refreshSignal(
+            refreshSignal: PlaceRepository.instance.refreshSignal(
               Back4AppClass.sights,
             ),
             onRetry: () =>
-                TourDataService.instance.refresh(Back4AppClass.sights),
+                PlaceRepository.instance.refresh(Back4AppClass.sights),
             onData: (data) => buildSightsList(data, context),
           ),
         ),

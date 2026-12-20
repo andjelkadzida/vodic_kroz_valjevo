@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vodic_kroz_valjevo/data/data_service.dart';
+import 'package:vodic_kroz_valjevo/data/place_repository.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
@@ -37,8 +37,8 @@ void main() {
   test(
     'queries every page in a stable order and fetches details by objectId',
     () async {
-      final service = TourDataService(
-        ParseDataService(client: client, pageSize: 5),
+      final service = PlaceRepository(
+        ParseDataSource(client: client, pageSize: 5),
       );
       final sights = await service.list(Back4AppClass.sights, 'en');
       expect(sights.length, 12);
@@ -64,7 +64,7 @@ void main() {
         fixtures[Back4AppClass.sights]!.first['title_de'],
       );
       expect(client.requests.length, requestsBeforeDetail);
-      await TourDataService(ParseDataService(client: client))
+      await PlaceRepository(ParseDataSource(client: client))
           .get(Back4AppClass.sights, 'Sights1', 'de');
       expect(client.requests.last.path, '/parse/classes/Sights/Sights1');
     },
@@ -73,7 +73,7 @@ void main() {
   test(
     'uses the correct remote class for all collections and languages',
     () async {
-      final service = TourDataService(ParseDataService(client: client));
+      final service = PlaceRepository(ParseDataSource(client: client));
       for (final collection in Back4AppClass.values) {
         final name = DataMapper.className(collection);
         for (final locale in DataMapper.supportedLocales) {
@@ -90,7 +90,7 @@ void main() {
   );
 
   test('distinguishes empty classes from denied or missing records', () async {
-    final source = ParseDataService(client: client);
+    final source = ParseDataSource(client: client);
     client.emptyClasses.add('Hotels');
     expect(await source.fetchAll('Hotels'), isEmpty);
 

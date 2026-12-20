@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/data_service.dart';
+import '../../data/place_repository.dart';
 import '../../localization/supported_languages.dart';
 import '../navigation/bottom_navigation.dart';
 import '../navigation/custom_app_bar.dart';
@@ -41,7 +41,7 @@ class PlaceDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final languageCode = context.l10n.localeName;
-    final service = TourDataService.instance;
+    final service = PlaceRepository.instance;
     return RemoteDataBuilder<Map<String, dynamic>>(
       queryKey: '$id:$languageCode',
       load: () => service.get(collection, id, languageCode),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../localization/l10n_extension.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/place_details_page.dart';
-import '../../data/data_service.dart';
+import '../../data/place_repository.dart';
 import '../map/directions_launcher.dart';
 import 'hospitality_details_content.dart';
 

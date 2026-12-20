@@ -198,5 +198,6 @@
     "mapCredits": "Map Credits",
     "legalPageUnavailable": "The page could not be opened in a web browser. Copy the link to open it another way.",
     "copyLink": "Copy link",
-    "linkCopied": "Link copied"
+    "linkCopied": "Link copied",
+    "fileSelectionFailed": "Could not attach the file. Please try again."
 }

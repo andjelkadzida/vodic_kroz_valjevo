@@ -150,5 +150,6 @@
     "mapCredits": "Zasluge za mape",
     "legalPageUnavailable": "Stranica nije mogla da se otvori u veb pregledaču. Kopirajte link da biste je otvorili na drugi način.",
     "copyLink": "Kopiraj link",
-    "linkCopied": "Link je kopiran"
+    "linkCopied": "Link je kopiran",
+    "fileSelectionFailed": "Datoteku nije moguće priložiti. Pokušajte ponovo."
 }

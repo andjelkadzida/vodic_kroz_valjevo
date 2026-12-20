@@ -554,4 +554,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link copied';
+
+  @override
+  String get fileSelectionFailed =>
+      'Could not attach the file. Please try again.';
 }

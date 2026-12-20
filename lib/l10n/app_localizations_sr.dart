@@ -559,6 +559,10 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link je kopiran';
+
+  @override
+  String get fileSelectionFailed =>
+      'Datoteku nije moguće priložiti. Pokušajte ponovo.';
 }
 
 /// The translations for Serbian, using the Cyrillic script (`sr_Cyrl`).
@@ -990,7 +994,7 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   }
 
   @override
-  String get songAuthor => 'Матија Бећковић - \'Кад дођеш у било који град\'';
+  String get songAuthor => 'Матија Бећковић - \"Кад дођеш у било који град\"';
 
   @override
   String get surface => 'Површина';
@@ -1115,6 +1119,10 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get linkCopied => 'Линк је копиран';
+
+  @override
+  String get fileSelectionFailed =>
+      'Датотеку није могуће приложити. Покушајте поново.';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
@@ -1122,7 +1130,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   AppLocalizationsSrLatn() : super('sr_Latn');
 
   @override
-  String get appTitle => 'VApp - Vdič kroz Valjevo';
+  String get appTitle => 'VApp - Vodič kroz Valjevo';
 
   @override
   String get homePage => 'Početna';
@@ -1419,7 +1427,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get song =>
-      'Kad dođes u bilo koji grad\n\nA u bilo koji grad se dolazi vrlo kasno\n\nKad dođes vrlo kasno u bilo koji grad\n\nAko taj grad slučajno bude Valjevo...';
+      'Kad dođeš u bilo koji grad\n\nA u bilo koji grad se dolazi vrlo kasno\n\nKad dođeš vrlo kasno u bilo koji grad\n\nAko taj grad slučajno bude Valjevo...';
 
   @override
   String get bugReport => 'Formular za prijavu grešaka';
@@ -1546,7 +1554,7 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   }
 
   @override
-  String get songAuthor => 'Matija Bećković - \'Kad dođeš u bilo koji grad\'';
+  String get songAuthor => 'Matija Bećković - \"Kad dođeš u bilo koji grad\"';
 
   @override
   String get surface => 'Površina';
@@ -1671,4 +1679,8 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get linkCopied => 'Link je kopiran';
+
+  @override
+  String get fileSelectionFailed =>
+      'Datoteku nije moguće priložiti. Pokušajte ponovo.';
 }

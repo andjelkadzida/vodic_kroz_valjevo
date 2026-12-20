@@ -563,4 +563,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link kopiert';
+
+  @override
+  String get fileSelectionFailed =>
+      'Die Datei konnte nicht angehängt werden. Bitte versuchen Sie es erneut.';
 }

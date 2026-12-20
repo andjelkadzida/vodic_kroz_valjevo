@@ -150,5 +150,6 @@
     "mapCredits": "Kartencredits",
     "legalPageUnavailable": "Die Seite konnte nicht in einem Webbrowser geöffnet werden. Kopieren Sie den Link, um sie auf andere Weise zu öffnen.",
     "copyLink": "Link kopieren",
-    "linkCopied": "Link kopiert"
+    "linkCopied": "Link kopiert",
+    "fileSelectionFailed": "Die Datei konnte nicht angehängt werden. Bitte versuchen Sie es erneut."
 }

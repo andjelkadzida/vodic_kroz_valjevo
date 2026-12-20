@@ -105,7 +105,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Valjevo tour guide'**
+  /// **'VApp - Valjevo tour guide'**
   String get appTitle;
 
   /// No description provided for @homePage.
@@ -633,7 +633,7 @@ abstract class AppLocalizations {
   /// No description provided for @song.
   ///
   /// In en, this message translates to:
-  /// **'When you come to any city\n\nAnd one comes to any ctiy very late\n\nWhen you come very late to any city\n\nIn case that city happens to be Valjevo...'**
+  /// **'When you come to any city\n\nAnd one comes to any city very late\n\nWhen you come very late to any city\n\nIn case that city happens to be Valjevo...'**
   String get song;
 
   /// No description provided for @bugReport.
@@ -861,7 +861,7 @@ abstract class AppLocalizations {
   /// No description provided for @songAuthor.
   ///
   /// In en, this message translates to:
-  /// **'Matija Bećković - \'When You Come to Any City\''**
+  /// **'Matija Bećković - \"When You Come to Any City\"'**
   String get songAuthor;
 
   /// No description provided for @surface.
@@ -1013,6 +1013,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link copied'**
   String get linkCopied;
+
+  /// No description provided for @fileSelectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not attach the file. Please try again.'**
+  String get fileSelectionFailed;
 }
 
 class _AppLocalizationsDelegate

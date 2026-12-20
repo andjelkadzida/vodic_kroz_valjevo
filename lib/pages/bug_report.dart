@@ -148,8 +148,8 @@ class BugReportPageState extends State<BugReportPage> {
     final form = _formKey.currentState;
     if (form == null) return;
     if (_isDeviceInfoLoading &&
-        _titleController.text.isNotEmpty &&
-        _descriptionController.text.isNotEmpty) {
+        _titleController.text.trim().isNotEmpty &&
+        _descriptionController.text.trim().isNotEmpty) {
       setState(() => _isLoading = true);
       try {
         await _deviceInfoFuture;
@@ -159,17 +159,17 @@ class BugReportPageState extends State<BugReportPage> {
       if (!mounted) return;
     }
     if (!form.validate()) {
-      if (_titleController.text.isEmpty) {
+      if (_titleController.text.trim().isEmpty) {
         _titleFocus.requestFocus();
-      } else if (_descriptionController.text.isEmpty) {
+      } else if (_descriptionController.text.trim().isEmpty) {
         _descriptionFocus.requestFocus();
       }
       return;
     }
     form.save();
     final deviceModel = _deviceModelController.text.trim();
-    final operatingSystemVersion =
-        _operatingSystemVersionController.text.trim();
+    final operatingSystemVersion = _operatingSystemVersionController.text
+        .trim();
     setState(() => _isLoading = true);
     try {
       final hasConnection = await checkInitialInternetConnection();
@@ -185,8 +185,9 @@ class BugReportPageState extends State<BugReportPage> {
         _operatingSystem,
         _file,
         deviceModel: deviceModel.isEmpty ? null : deviceModel,
-        operatingSystemVersion:
-            operatingSystemVersion.isEmpty ? null : operatingSystemVersion,
+        operatingSystemVersion: operatingSystemVersion.isEmpty
+            ? null
+            : operatingSystemVersion,
       );
       if (!mounted) return;
       form.reset();
@@ -208,13 +209,16 @@ class BugReportPageState extends State<BugReportPage> {
           final connected = await checkInitialInternetConnection();
           if (!mounted) return;
           unawaited(
-              showConnectionProblemDialog(context, disconnected: !connected));
+            showConnectionProblemDialog(context, disconnected: !connected),
+          );
         } catch (connectivityError) {
           debugPrint(
-              'Connectivity check failed: ${connectivityError.runtimeType}');
+            'Connectivity check failed: ${connectivityError.runtimeType}',
+          );
           if (mounted) {
             unawaited(
-                showConnectionProblemDialog(context, disconnected: false));
+              showConnectionProblemDialog(context, disconnected: false),
+            );
           }
         }
       } else {
@@ -235,7 +239,7 @@ class BugReportPageState extends State<BugReportPage> {
       setState(() => _file = result.files.first);
     } catch (error) {
       debugPrint('File selection failed: ${error.runtimeType}');
-      if (mounted) _showMessage(localization(context).submissionFailed);
+      if (mounted) _showMessage(localization(context).fileSelectionFailed);
     }
   }
 
@@ -274,7 +278,8 @@ class BugReportPageState extends State<BugReportPage> {
       ),
       hintText: hintText,
       hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          color: dark ? const Color(0xFFB3BDC7) : const Color(0xFF344054)),
+        color: dark ? const Color(0xFFB3BDC7) : const Color(0xFF344054),
+      ),
     );
   }
 
@@ -289,9 +294,7 @@ class BugReportPageState extends State<BugReportPage> {
         ExcludeSemantics(
           child: Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .bodyLarge
+            style: Theme.of(context).textTheme.bodyLarge
                 ?.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
@@ -312,8 +315,9 @@ class BugReportPageState extends State<BugReportPage> {
         maxLines: null,
         decoration: _inputDecoration(
           readOnly: true,
-          hintText:
-              unavailable ? localization(context).deviceInfoNotAvailable : null,
+          hintText: unavailable
+              ? localization(context).deviceInfoNotAvailable
+              : null,
         ),
       ),
     );
@@ -352,9 +356,9 @@ class BugReportPageState extends State<BugReportPage> {
                     child: Text(
                       title,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: _adaptiveAccent,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: _adaptiveAccent,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -411,9 +415,11 @@ class BugReportPageState extends State<BugReportPage> {
                 errorBuilder: _buildValidationError,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
-                validator: (value) =>
-                    value == null || value.isEmpty ? messages.enterTitle : null,
-                onSaved: (value) => _title = value!,
+                // Spaces alone are not a title.
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? messages.enterTitle
+                    : null,
+                onSaved: (value) => _title = value!.trim(),
               ),
             ),
             const SizedBox(height: 16),
@@ -426,10 +432,10 @@ class BugReportPageState extends State<BugReportPage> {
                 decoration: _inputDecoration(),
                 errorBuilder: _buildValidationError,
                 textCapitalization: TextCapitalization.sentences,
-                validator: (value) => value == null || value.isEmpty
+                validator: (value) => value == null || value.trim().isEmpty
                     ? messages.enterDescription
                     : null,
-                onSaved: (value) => _description = value!,
+                onSaved: (value) => _description = value!.trim(),
                 maxLines: 5,
               ),
             ),
@@ -443,10 +449,7 @@ class BugReportPageState extends State<BugReportPage> {
             Text(messages.bugReportDeviceNote, style: textTheme.bodyMedium),
             if (_isDeviceInfoLoading) ...[
               const SizedBox(height: 12),
-              Semantics(
-                liveRegion: true,
-                child: Text(messages.loading),
-              ),
+              Semantics(liveRegion: true, child: Text(messages.loading)),
             ] else if (_deviceInfoUnavailable || _operatingSystem == null) ...[
               const SizedBox(height: 12),
               Semantics(
@@ -459,12 +462,16 @@ class BugReportPageState extends State<BugReportPage> {
             ],
             const SizedBox(height: 16),
             _readOnlyField(
-                messages.operatingSystem, _operatingSystemController),
+              messages.operatingSystem,
+              _operatingSystemController,
+            ),
             const SizedBox(height: 16),
             _readOnlyField(messages.deviceModel, _deviceModelController),
             const SizedBox(height: 16),
             _readOnlyField(
-                messages.osVersion, _operatingSystemVersionController),
+              messages.osVersion,
+              _operatingSystemVersionController,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -477,8 +484,10 @@ class BugReportPageState extends State<BugReportPage> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: _adaptiveAccent,
                 minimumSize: const Size(48, 48),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
               ),
               child: Semantics(
                 label: messages.fileUploadLabel,
@@ -517,8 +526,10 @@ class BugReportPageState extends State<BugReportPage> {
                   spacing: 8,
                   children: [
                     const Icon(Icons.close),
-                    Text(messages.removeAttachment,
-                        textAlign: TextAlign.center),
+                    Text(
+                      messages.removeAttachment,
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
@@ -575,17 +586,16 @@ class BugReportPageState extends State<BugReportPage> {
               bottom: false,
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final padding =
-                      (constraints.maxWidth * 0.04).clamp(12.0, 24.0);
+                  final padding = (constraints.maxWidth * 0.04).clamp(
+                    12.0,
+                    24.0,
+                  );
                   return SingleChildScrollView(
                     padding: EdgeInsets.all(padding),
                     child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 720),
-                        child: Form(
-                          key: _formKey,
-                          child: _buildReportForm(),
-                        ),
+                        child: Form(key: _formKey, child: _buildReportForm()),
                       ),
                     ),
                   );

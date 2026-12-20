@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
-import '../helper/accessibility_theme.dart';
-import '../pages/menu/menu_page.dart';
-import '../navigation/navigation_helper.dart';
+import '../core/preference_keys.dart';
+import '../core/theme/app_theme.dart';
+import '../features/menu/menu_page.dart';
+import '../core/navigation/navigation_helper.dart';
 import 'locale_controller.dart';
 import 'supported_languages.dart';
 
@@ -65,7 +67,9 @@ class LanguageButton extends StatelessWidget {
         child: InkWell(
           onTap: () => _select(context),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(
+              minHeight: AppDimensions.minTapTarget,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
@@ -102,7 +106,7 @@ class LanguageButton extends StatelessWidget {
 Future<void> showLanguageMenuIfNeeded(BuildContext context) async {
   final prefs = await SharedPreferences.getInstance();
   if (!context.mounted) return;
-  if (prefs.getBool('isFirstRun') ?? true) {
+  if (prefs.getBool(PreferenceKeys.isFirstRun) ?? true) {
     final selected = await showLanguageMenu(context);
     if (selected != true || !context.mounted) return;
   }

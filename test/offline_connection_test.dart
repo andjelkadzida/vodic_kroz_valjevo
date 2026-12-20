@@ -8,11 +8,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
-import 'package:vodic_kroz_valjevo/helper/connection_problem_view.dart';
-import 'package:vodic_kroz_valjevo/helper/images_loader_helper.dart';
-import 'package:vodic_kroz_valjevo/helper/internet_connectivity.dart';
-import 'package:vodic_kroz_valjevo/helper/remote_data_builder.dart';
+import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/core/network/connection_problem_view.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/tour_image.dart';
+import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/remote_data_builder.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 

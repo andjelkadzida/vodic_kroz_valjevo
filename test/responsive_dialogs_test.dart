@@ -4,11 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
-import 'package:vodic_kroz_valjevo/helper/theme_controller.dart';
+import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
+import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
+import 'package:vodic_kroz_valjevo/core/theme/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/navigation/custom_app_bar.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/custom_app_bar.dart';
 
 void main() {
   final authors = <Locale, String>{
@@ -261,7 +262,7 @@ void main() {
             appBar: customAppBar(
               context,
               AppLocalizations.of(context)!.restaurantsAndHotels,
-              const Color(0xFF0B1420),
+              AppColors.navy,
               onRefresh: () => refreshes++,
             ),
           ),

@@ -7,25 +7,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
-import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
+import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/maps_navigation/map_builder.dart';
+import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/pages/about_city.dart';
-import 'package:vodic_kroz_valjevo/pages/bug_report.dart';
-import 'package:vodic_kroz_valjevo/pages/home_page.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels/hotel_details.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels/hotels.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels_and_restaurants.dart';
-import 'package:vodic_kroz_valjevo/pages/menu/menu_page.dart';
-import 'package:vodic_kroz_valjevo/pages/parks/park_details.dart';
-import 'package:vodic_kroz_valjevo/pages/restaurants/restaurant_details.dart';
-import 'package:vodic_kroz_valjevo/pages/restaurants/restaurants.dart';
-import 'package:vodic_kroz_valjevo/pages/sights/sight_details_page.dart';
-import 'package:vodic_kroz_valjevo/pages/sights/sights.dart';
-import 'package:vodic_kroz_valjevo/pages/sport_and_recreation.dart';
-import 'package:vodic_kroz_valjevo/pages/sports/sport_details.dart';
+import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
+import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
+import 'package:vodic_kroz_valjevo/features/home/home_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hotels_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
+import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/park_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/restaurant_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/restaurants_page.dart';
+import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/tour_fixtures.dart';
@@ -34,20 +34,21 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeParseClient client;
   const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
-  const connectivityEvents =
-      MethodChannel('dev.fluttercommunity.plus/connectivity_status');
+  const connectivityEvents = MethodChannel(
+    'dev.fluttercommunity.plus/connectivity_status',
+  );
 
   setUpAll(() async {
     client = FakeParseClient(makeTourFixtures());
     for (final locale in TourDataMapper.supportedLocales) {
       final language = locale == 'sr_Cyrl' ? 'Ћирилица' : 'Translated';
-      client.records['Sights']!.first['title_$locale'] =
+      client.records['SightsPage']!.first['title_$locale'] =
           '$language historical landmark with a deliberately long descriptive name';
       client.records['Sports']!.first['title_$locale'] =
           '$language sport and recreation field';
       client.records['Parks']!.first['title_$locale'] =
           '$language park and nature reserve';
-      client.records['AboutCity']!.first['legend_title_$locale'] =
+      client.records['AboutCityPage']!.first['legend_title_$locale'] =
           '$language local legend with a deliberately long descriptive title';
     }
     await Parse().initialize(
@@ -60,10 +61,10 @@ void main() {
       coreStore: CoreStoreMemoryImp(),
       fileDirectory: Directory.systemTemp.path,
       restRetryIntervals: [],
-      clientCreator: (
-              {required bool sendSessionId,
-              SecurityContext? securityContext}) =>
-          client,
+      clientCreator: ({
+        required bool sendSessionId,
+        SecurityContext? securityContext,
+      }) => client,
     );
   });
 
@@ -89,21 +90,33 @@ void main() {
   final screens = <_Screen>[
     _Screen('home', () => const HomePage()),
     _Screen('menu', () => const MenuPage()),
-    _Screen('sights', () => Sights(), loadsData: true),
-    _Screen('recreation', () => const SportsAndRecreation(), loadsData: true),
-    _Screen('about city', () => const AboutCity(), loadsData: true),
-    _Screen('hotel and restaurant menu', () => const HotelsAndRestaurants()),
-    _Screen('hotels map', () => const Hotels(), loadsData: true),
-    _Screen('restaurants map', () => const Restaurants(), loadsData: true),
+    _Screen('sights', () => SightsPage(), loadsData: true),
+    _Screen('recreation', () => const RecreationPage(), loadsData: true),
+    _Screen('about city', () => const AboutCityPage(), loadsData: true),
+    _Screen('hotel and restaurant menu', () => const HospitalityPage()),
+    _Screen('hotels map', () => const HotelsPage(), loadsData: true),
+    _Screen('restaurants map', () => const RestaurantsPage(), loadsData: true),
     _Screen('map', () => const MapPage()),
-    _Screen('sight details', () => const SightDetailsPage(sightId: 'Sights1'),
-        loadsData: true),
-    _Screen('park details', () => const ParkDetailsPage(parkId: 'Parks1'),
-        loadsData: true),
-    _Screen('sport details', () => const SportDetailsPage(sportId: 'Sports1'),
-        loadsData: true),
-    _Screen('hotel details', () => const HotelDetailsPage(hotelId: 'Hotels1'),
-        loadsData: true),
+    _Screen(
+      'sight details',
+      () => const SightDetailsPage(sightId: 'Sights1'),
+      loadsData: true,
+    ),
+    _Screen(
+      'park details',
+      () => const ParkDetailsPage(parkId: 'Parks1'),
+      loadsData: true,
+    ),
+    _Screen(
+      'sport details',
+      () => const SportDetailsPage(sportId: 'Sports1'),
+      loadsData: true,
+    ),
+    _Screen(
+      'hotel details',
+      () => const HotelDetailsPage(hotelId: 'Hotels1'),
+      loadsData: true,
+    ),
     _Screen(
       'restaurant details',
       () => const RestaurantDetailsPage(restaurantId: 'Restaurants1'),
@@ -113,46 +126,88 @@ void main() {
   ];
   const scenarios = <_Scenario>[
     _Scenario('small portrait', Size(320, 480), Locale('de'), 2),
-    _Scenario('small landscape', Size(640, 360),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'), 2),
+    _Scenario(
+      'small landscape',
+      Size(640, 360),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
+      2,
+    ),
     _Scenario('phone', Size(390, 844), Locale('en'), 1),
-    _Scenario('tablet portrait', Size(800, 1280),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'), 2),
+    _Scenario(
+      'tablet portrait',
+      Size(800, 1280),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
+      2,
+    ),
     _Scenario('tablet landscape', Size(1280, 800), Locale('de'), 2),
-    _Scenario('landscape cutout', Size(800, 360), Locale('en'), 2,
-        horizontalInset: 28),
+    _Scenario(
+      'landscape cutout',
+      Size(800, 360),
+      Locale('en'),
+      2,
+      horizontalInset: 28,
+    ),
     _Scenario('extra large text', Size(320, 480), Locale('de'), 3),
     _Scenario('English large portrait', Size(320, 480), Locale('en'), 3),
-    _Scenario('Latin large portrait', Size(320, 480),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'), 3),
-    _Scenario('Cyrillic large portrait', Size(320, 480),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'), 3),
+    _Scenario(
+      'Latin large portrait',
+      Size(320, 480),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
+      3,
+    ),
+    _Scenario(
+      'Cyrillic large portrait',
+      Size(320, 480),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
+      3,
+    ),
     _Scenario('German landscape', Size(640, 360), Locale('de'), 2),
     _Scenario('English landscape', Size(640, 360), Locale('en'), 2),
-    _Scenario('Latin landscape', Size(640, 360),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'), 2),
-    _Scenario('foldable book', Size(720, 840), Locale('de'), 3, features: [
-      DisplayFeature(
-        bounds: Rect.fromLTRB(350, 0, 370, 840),
-        type: DisplayFeatureType.hinge,
-        state: DisplayFeatureState.unknown,
-      ),
-    ]),
-    _Scenario('foldable tabletop', Size(840, 800), Locale('en'), 3, features: [
-      DisplayFeature(
-        bounds: Rect.fromLTRB(0, 400, 840, 400),
-        type: DisplayFeatureType.fold,
-        state: DisplayFeatureState.postureHalfOpened,
-      ),
-    ]),
-    _Scenario('foldable narrow pane', Size(460, 800), Locale('en'), 3,
-        features: [
-          DisplayFeature(
-            bounds: Rect.fromLTRB(220, 0, 240, 800),
-            type: DisplayFeatureType.hinge,
-            state: DisplayFeatureState.unknown,
-          ),
-        ]),
+    _Scenario(
+      'Latin landscape',
+      Size(640, 360),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
+      2,
+    ),
+    _Scenario(
+      'foldable book',
+      Size(720, 840),
+      Locale('de'),
+      3,
+      features: [
+        DisplayFeature(
+          bounds: Rect.fromLTRB(350, 0, 370, 840),
+          type: DisplayFeatureType.hinge,
+          state: DisplayFeatureState.unknown,
+        ),
+      ],
+    ),
+    _Scenario(
+      'foldable tabletop',
+      Size(840, 800),
+      Locale('en'),
+      3,
+      features: [
+        DisplayFeature(
+          bounds: Rect.fromLTRB(0, 400, 840, 400),
+          type: DisplayFeatureType.fold,
+          state: DisplayFeatureState.postureHalfOpened,
+        ),
+      ],
+    ),
+    _Scenario(
+      'foldable narrow pane',
+      Size(460, 800),
+      Locale('en'),
+      3,
+      features: [
+        DisplayFeature(
+          bounds: Rect.fromLTRB(220, 0, 240, 800),
+          type: DisplayFeatureType.hinge,
+          state: DisplayFeatureState.unknown,
+        ),
+      ],
+    ),
   ];
 
   for (final screen in screens) {
@@ -178,9 +233,9 @@ void main() {
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  textScaler: TextScaler.linear(scenario.textScale),
-                ),
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scenario.textScale)),
                 child: FoldableLayout(child: child!),
               ),
               home: screen.build(),
@@ -198,8 +253,9 @@ void main() {
                 (widget.axisDirection == AxisDirection.down ||
                     widget.axisDirection == AxisDirection.up),
           );
-          final bodyScrollables =
-              verticalScrollables.evaluate().where((element) {
+          final bodyScrollables = verticalScrollables.evaluate().where((
+            element,
+          ) {
             var inAppBar = false;
             element.visitAncestorElements((ancestor) {
               if (ancestor.widget is AppBar) {
@@ -231,8 +287,9 @@ void main() {
   }
 
   for (final scenario in scenarios.take(3)) {
-    testWidgets('city details remain readable on ${scenario.name}',
-        (tester) async {
+    testWidgets('city details remain readable on ${scenario.name}', (
+      tester,
+    ) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = scenario.size;
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -243,18 +300,17 @@ void main() {
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(scenario.textScale),
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
             child: child!,
           ),
-          home: const AboutCity(),
+          home: const AboutCityPage(),
         ),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump();
-      final context = tester.element(find.byType(AboutCity));
+      final context = tester.element(find.byType(AboutCityPage));
       final messages = AppLocalizations.of(context)!;
       final scrollable = find
           .descendant(
@@ -263,8 +319,11 @@ void main() {
           )
           .first;
       final historyHeader = find.text(messages.historyOfTheCity);
-      await tester.scrollUntilVisible(historyHeader, 250,
-          scrollable: scrollable);
+      await tester.scrollUntilVisible(
+        historyHeader,
+        250,
+        scrollable: scrollable,
+      );
       await tester.pump();
       expect(historyHeader.hitTestable(), findsOneWidget);
       await tester.tap(historyHeader);
@@ -274,21 +333,29 @@ void main() {
       _expectTextFits(tester);
 
       final legendHeader = find.text(messages.legendOfTheCity);
-      await tester.scrollUntilVisible(legendHeader, 250,
-          scrollable: scrollable);
+      await tester.scrollUntilVisible(
+        legendHeader,
+        250,
+        scrollable: scrollable,
+      );
       await tester.pump();
       expect(legendHeader.hitTestable(), findsOneWidget);
       await tester.tap(legendHeader);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      final longTitle = client.records['AboutCity']!
-          .first['legend_title_${messages.localeName}'] as String;
+      final longTitle =
+          client
+                  .records['AboutCityPage']!
+                  .first['legend_title_${messages.localeName}']
+              as String;
       final legend = find.text(longTitle);
       await tester.scrollUntilVisible(legend, 250, scrollable: scrollable);
       await tester.pump();
       expect(legend, findsOneWidget);
       expect(
-          legend.hitTestable(at: const Alignment(-0.9, -0.9)), findsOneWidget);
+        legend.hitTestable(at: const Alignment(-0.9, -0.9)),
+        findsOneWidget,
+      );
       _expectTextFits(tester);
       await tester.tapAt(tester.getTopLeft(legend) + const Offset(8, 8));
       await tester.pump();
@@ -298,8 +365,9 @@ void main() {
     });
   }
 
-  testWidgets('online map attribution remains visible at large text sizes',
-      (tester) async {
+  testWidgets('online map attribution remains visible at large text sizes', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 480);
@@ -329,15 +397,18 @@ void main() {
     _expectTextFits(tester);
     final context = tester.element(find.byType(MapPage));
     final messages = AppLocalizations.of(context)!;
-    final controller =
-        tester.widget<FlutterMap>(find.byType(FlutterMap)).mapController!;
+    final controller = tester
+        .widget<FlutterMap>(find.byType(FlutterMap))
+        .mapController!;
     final originalZoom = controller.camera.zoom;
     final originalCenter = controller.camera.center;
     final zoomButton = find.byWidgetPredicate(
       (widget) => widget is IconButton && widget.tooltip == messages.zoomIn,
     );
-    final zoomIcon =
-        find.descendant(of: zoomButton, matching: find.byIcon(Icons.zoom_in));
+    final zoomIcon = find.descendant(
+      of: zoomButton,
+      matching: find.byIcon(Icons.zoom_in),
+    );
     Focus.of(tester.element(zoomIcon)).requestFocus();
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -413,8 +484,14 @@ class _Screen {
 }
 
 class _Scenario {
-  const _Scenario(this.name, this.size, this.locale, this.textScale,
-      {this.horizontalInset = 0, this.features = const []});
+  const _Scenario(
+    this.name,
+    this.size,
+    this.locale,
+    this.textScale, {
+    this.horizontalInset = 0,
+    this.features = const [],
+  });
 
   final String name;
   final Size size;

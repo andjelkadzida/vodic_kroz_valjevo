@@ -88,8 +88,6 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
       ];
 
@@ -423,7 +421,7 @@ abstract class AppLocalizations {
   /// No description provided for @hotels.
   ///
   /// In en, this message translates to:
-  /// **'Hotels'**
+  /// **'HotelsPage'**
   String get hotels;
 
   /// No description provided for @image.
@@ -753,13 +751,13 @@ abstract class AppLocalizations {
   /// No description provided for @restaurants.
   ///
   /// In en, this message translates to:
-  /// **'Restaurants'**
+  /// **'RestaurantsPage'**
   String get restaurants;
 
   /// No description provided for @restaurantsAndHotels.
   ///
   /// In en, this message translates to:
-  /// **'Hotels & restaurants'**
+  /// **'HotelsPage & restaurants'**
   String get restaurantsAndHotels;
 
   /// No description provided for @resumeReading.
@@ -807,7 +805,7 @@ abstract class AppLocalizations {
   /// No description provided for @sights.
   ///
   /// In en, this message translates to:
-  /// **'Sights'**
+  /// **'SightsPage'**
   String get sights;
 
   /// No description provided for @song.

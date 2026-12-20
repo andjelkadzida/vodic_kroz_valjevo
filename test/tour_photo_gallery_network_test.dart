@@ -4,13 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/pages/shared/tour_photo_gallery.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/tour_photo_gallery.dart';
 
 import 'support/network_image_test_support.dart';
 
 void main() {
-  testWidgets('a failed remote photo can be retried without duplicate requests',
-      (tester) async {
+  testWidgets('a failed remote photo can be retried without duplicate requests', (
+    tester,
+  ) async {
     var requests = 0;
     final server = (await tester.runAsync(() async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -26,9 +27,10 @@ void main() {
       });
       return server;
     }))!;
-    final httpClient =
-        HttpOverrides.runWithHttpOverrides(HttpClient.new, RealHttpOverrides())
-          ..findProxy = (_) => 'DIRECT';
+    final httpClient = HttpOverrides.runWithHttpOverrides(
+      HttpClient.new,
+      RealHttpOverrides(),
+    )..findProxy = (_) => 'DIRECT';
     final originalProvider = debugNetworkImageHttpClientProvider;
     debugNetworkImageHttpClientProvider = () => httpClient;
     try {
@@ -67,8 +69,9 @@ void main() {
       );
       expect(requests, 2);
       expect(retry, findsNothing);
-      final controller =
-          tester.widget<PhotoView>(find.byType(PhotoView).first).controller!;
+      final controller = tester
+          .widget<PhotoView>(find.byType(PhotoView).first)
+          .controller!;
       final originalScale = controller.scale!;
       await tester.tap(zoomIn);
       await tester.pump();

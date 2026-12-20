@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/pages/hotels_and_restaurants.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
 
 void main() {
   const scenarios = [
@@ -44,12 +44,12 @@ void main() {
                 .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
             child: child!,
           ),
-          home: const HotelsAndRestaurants(),
+          home: const HospitalityPage(),
         ),
       );
 
       expect(tester.takeException(), isNull);
-      final context = tester.element(find.byType(HotelsAndRestaurants));
+      final context = tester.element(find.byType(HospitalityPage));
       final localizations = AppLocalizations.of(context)!;
       final background = find.byWidgetPredicate((widget) {
         if (widget is! Container) return false;
@@ -136,7 +136,8 @@ void main() {
       expect(
         tester.getSize(cards.at(0)).width,
         closeTo(tester.getSize(cards.at(1)).width, 0.01),
-        reason: 'the Hotels and Restaurants cards must be the same width',
+        reason:
+            'the HotelsPage and RestaurantsPage cards must be the same width',
       );
     });
   }

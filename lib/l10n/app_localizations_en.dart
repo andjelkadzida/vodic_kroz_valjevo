@@ -230,7 +230,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hotelImage => 'Hotel image';
 
   @override
-  String get hotels => 'Hotels';
+  String get hotels => 'HotelsPage';
 
   @override
   String image(Object name) {
@@ -410,10 +410,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restaurantImage => 'Restaurant image';
 
   @override
-  String get restaurants => 'Restaurants';
+  String get restaurants => 'RestaurantsPage';
 
   @override
-  String get restaurantsAndHotels => 'Hotels & restaurants';
+  String get restaurantsAndHotels => 'HotelsPage & restaurants';
 
   @override
   String get resumeReading => 'Resume reading';
@@ -439,7 +439,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get sights => 'Sights';
+  String get sights => 'SightsPage';
 
   @override
   String get song =>

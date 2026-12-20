@@ -7,21 +7,21 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
-import 'package:vodic_kroz_valjevo/helper/internet_connectivity.dart';
+import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/core/network/internet_connectivity.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/maps_navigation/map_builder.dart';
-import 'package:vodic_kroz_valjevo/pages/about_city.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels/hotel_details.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels/hotels.dart';
-import 'package:vodic_kroz_valjevo/pages/parks/park_details.dart';
-import 'package:vodic_kroz_valjevo/pages/restaurants/restaurant_details.dart';
-import 'package:vodic_kroz_valjevo/pages/restaurants/restaurants.dart';
-import 'package:vodic_kroz_valjevo/pages/sights/sight_details_page.dart';
-import 'package:vodic_kroz_valjevo/pages/sights/sights.dart';
-import 'package:vodic_kroz_valjevo/pages/sport_and_recreation.dart';
-import 'package:vodic_kroz_valjevo/pages/sports/sport_details.dart';
+import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
+import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hotels_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/park_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/restaurant_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/restaurants_page.dart';
+import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/tour_fixtures.dart';
@@ -45,10 +45,10 @@ void main() {
       coreStore: CoreStoreMemoryImp(),
       fileDirectory: Directory.systemTemp.path,
       restRetryIntervals: [],
-      clientCreator: (
-              {required bool sendSessionId,
-              SecurityContext? securityContext}) =>
-          client,
+      clientCreator: ({
+        required bool sendSessionId,
+        SecurityContext? securityContext,
+      }) => client,
     );
   });
 
@@ -63,7 +63,9 @@ void main() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
-        connectivity, (_) async => [connected ? 'wifi' : 'none']);
+      connectivity,
+      (_) async => [connected ? 'wifi' : 'none'],
+    );
     messenger.setMockMethodCallHandler(events, (_) async => null);
   });
 
@@ -75,11 +77,11 @@ void main() {
   });
 
   final screens = <_Screen>[
-    _Screen('sights', () => Sights()),
-    _Screen('recreation', () => const SportsAndRecreation()),
-    _Screen('city facts', () => const AboutCity()),
-    _Screen('hotels', () => const Hotels()),
-    _Screen('restaurants', () => const Restaurants()),
+    _Screen('sights', () => SightsPage()),
+    _Screen('recreation', () => const RecreationPage()),
+    _Screen('city facts', () => const AboutCityPage()),
+    _Screen('hotels', () => const HotelsPage()),
+    _Screen('restaurants', () => const RestaurantsPage()),
     _Screen('sight details', () => const SightDetailsPage(sightId: 'Sights1')),
     _Screen('park details', () => const ParkDetailsPage(parkId: 'Parks1')),
     _Screen('sport details', () => const SportDetailsPage(sportId: 'Sports1')),
@@ -91,8 +93,9 @@ void main() {
   ];
 
   for (final screen in screens) {
-    testWidgets('${screen.name} shows an offline message and settings',
-        (tester) async {
+    testWidgets('${screen.name} shows an offline message and settings', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       try {
         await tester.pumpWidget(_app(screen.build(), const Locale('de')));
@@ -115,27 +118,40 @@ void main() {
   }
 
   final layouts = <_OfflineLayout>[
-    _OfflineLayout('sights large portrait', () => Sights(),
-        const Size(320, 480), const Locale('de'), 3),
     _OfflineLayout(
-        'recreation large portrait',
-        () => const SportsAndRecreation(),
-        const Size(320, 480),
-        const Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
-        3),
-    _OfflineLayout('city landscape', () => const AboutCity(),
-        const Size(640, 360), const Locale('en'), 2),
+      'sights large portrait',
+      () => SightsPage(),
+      const Size(320, 480),
+      const Locale('de'),
+      3,
+    ),
     _OfflineLayout(
-        'hotel tablet',
-        () => const HotelDetailsPage(hotelId: 'Hotels1'),
-        const Size(800, 1280),
-        const Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
-        2),
+      'recreation large portrait',
+      () => const RecreationPage(),
+      const Size(320, 480),
+      const Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
+      3,
+    ),
+    _OfflineLayout(
+      'city landscape',
+      () => const AboutCityPage(),
+      const Size(640, 360),
+      const Locale('en'),
+      2,
+    ),
+    _OfflineLayout(
+      'hotel tablet',
+      () => const HotelDetailsPage(hotelId: 'Hotels1'),
+      const Size(800, 1280),
+      const Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
+      2,
+    ),
   ];
 
   for (final layout in layouts) {
-    testWidgets('offline guidance remains accessible on ${layout.name}',
-        (tester) async {
+    testWidgets('offline guidance remains accessible on ${layout.name}', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = layout.size;
@@ -143,7 +159,8 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       try {
         await tester.pumpWidget(
-            _app(layout.build(), layout.locale, textScale: layout.textScale));
+          _app(layout.build(), layout.locale, textScale: layout.textScale),
+        );
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         await tester.pump();
@@ -151,8 +168,10 @@ void main() {
         final messages = AppLocalizations.of(context)!;
         final settings = find.text(messages.openSettings).first;
         expect(find.text(messages.noInternetConnection), findsWidgets);
-        await Scrollable.ensureVisible(tester.element(settings),
-            alignment: 0.5);
+        await Scrollable.ensureVisible(
+          tester.element(settings),
+          alignment: 0.5,
+        );
         await tester.pump();
         expect(settings.hitTestable(), findsOneWidget);
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -168,13 +187,14 @@ void main() {
     });
   }
 
-  testWidgets('a failed guide request reloads after connectivity returns',
-      (tester) async {
+  testWidgets('a failed guide request reloads after connectivity returns', (
+    tester,
+  ) async {
     try {
-      await tester.pumpWidget(_app(Sights(), const Locale('en')));
+      await tester.pumpWidget(_app(SightsPage(), const Locale('en')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      final context = tester.element(find.byType(Sights));
+      final context = tester.element(find.byType(SightsPage));
       final messages = AppLocalizations.of(context)!;
       expect(find.text(messages.noInternetConnection), findsOneWidget);
 
@@ -186,7 +206,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump();
       expect(
-        find.text(client.records['Sights']!.first['title_en']),
+        find.text(client.records['SightsPage']!.first['title_en']),
         findsOneWidget,
       );
       expect(find.text(messages.noInternetConnection), findsNothing);
@@ -198,15 +218,16 @@ void main() {
     }
   });
 
-  testWidgets('cached city data stays visible after the connection is lost',
-      (tester) async {
+  testWidgets('cached city data stays visible after the connection is lost', (
+    tester,
+  ) async {
     client.offline = false;
     connected = true;
     try {
-      await tester.pumpWidget(_app(const AboutCity(), const Locale('en')));
+      await tester.pumpWidget(_app(const AboutCityPage(), const Locale('en')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      final context = tester.element(find.byType(AboutCity));
+      final context = tester.element(find.byType(AboutCityPage));
       final messages = AppLocalizations.of(context)!;
       expect(find.text(messages.surface), findsOneWidget);
       final requests = client.requests.length;
@@ -226,8 +247,9 @@ void main() {
 
   testWidgets('the map opens after connectivity returns', (tester) async {
     try {
-      await tester.pumpWidget(_app(
-          MapPage(tileProvider: _AssetTileProvider()), const Locale('en')));
+      await tester.pumpWidget(
+        _app(MapPage(tileProvider: _AssetTileProvider()), const Locale('en')),
+      );
       await tester.pump();
       await tester.pump();
       final context = tester.element(find.byType(MapPage));
@@ -247,20 +269,23 @@ void main() {
     }
   });
 
-  testWidgets('reconnecting the map keeps its supplied tile provider usable',
-      (tester) async {
+  testWidgets('reconnecting the map keeps its supplied tile provider usable', (
+    tester,
+  ) async {
     final provider = _AssetTileProvider();
     connected = true;
     try {
       await tester.pumpWidget(
-          _app(MapPage(tileProvider: provider), const Locale('en')));
+        _app(MapPage(tileProvider: provider), const Locale('en')),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(FlutterMap), findsOneWidget);
       final context = tester.element(find.byType(MapPage));
       final messages = AppLocalizations.of(context)!;
-      final controller =
-          tester.widget<FlutterMap>(find.byType(FlutterMap)).mapController!;
+      final controller = tester
+          .widget<FlutterMap>(find.byType(FlutterMap))
+          .mapController!;
       final initialZoom = controller.camera.zoom;
       await tester.tap(find.byTooltip(messages.zoomIn));
       await tester.pump();
@@ -292,13 +317,15 @@ void main() {
     expect(provider.disposeCount, 1);
   });
 
-  testWidgets('custom tile cancellation support remains available',
-      (tester) async {
+  testWidgets('custom tile cancellation support remains available', (
+    tester,
+  ) async {
     final provider = _CancelableTileProvider();
     connected = true;
     try {
       await tester.pumpWidget(
-          _app(MapPage(tileProvider: provider), const Locale('en')));
+        _app(MapPage(tileProvider: provider), const Locale('en')),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(provider.requests, greaterThan(0));
@@ -313,18 +340,18 @@ void main() {
 }
 
 Widget _app(Widget home, Locale locale, {double textScale = 1}) => MaterialApp(
-      locale: locale,
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          disableAnimations: true,
-          textScaler: TextScaler.linear(textScale),
-        ),
-        child: child!,
-      ),
-      home: home,
-    );
+  locale: locale,
+  localizationsDelegates: appLocalizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  builder: (context, child) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(
+      disableAnimations: true,
+      textScaler: TextScaler.linear(textScale),
+    ),
+    child: child!,
+  ),
+  home: home,
+);
 
 class _Screen {
   const _Screen(this.name, this.build);
@@ -335,7 +362,12 @@ class _Screen {
 
 class _OfflineLayout {
   const _OfflineLayout(
-      this.name, this.build, this.size, this.locale, this.textScale);
+    this.name,
+    this.build,
+    this.size,
+    this.locale,
+    this.textScale,
+  );
 
   final String name;
   final Widget Function() build;

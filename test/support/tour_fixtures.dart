@@ -1,4 +1,4 @@
-import 'package:vodic_kroz_valjevo/database_config/tour_data_mapper.dart';
+import 'package:vodic_kroz_valjevo/data/tour_data_mapper.dart';
 
 typedef TourFixtureData = Map<TourCollection, List<Map<String, dynamic>>>;
 
@@ -12,12 +12,12 @@ const fixtureCounts = {
 };
 
 TourFixtureData makeTourFixtures() => {
-      for (final entry in fixtureCounts.entries)
-        entry.key: List.generate(
-          entry.value,
-          (index) => _record(entry.key, index + 1),
-        ),
-    };
+  for (final entry in fixtureCounts.entries)
+    entry.key: List.generate(
+      entry.value,
+      (index) => _record(entry.key, index + 1),
+    ),
+};
 
 Map<String, dynamic> _record(TourCollection collection, int id) {
   final name = TourDataMapper.className(collection);

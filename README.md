@@ -89,6 +89,7 @@ identifies them as Android.
    secret in `.env`.** The app rejects unexpected or invalid entries at
    startup, but that check cannot remove anything already included in a build.
    The file is ignored by Git.
+
 2. From the project root, install dependencies with `flutter pub get`.
 3. The app does not need `MASTER_KEY`. Keep it outside `.env` and the app
    bundle, for example in the ignored `.env.admin` file or a secret manager.
@@ -105,18 +106,18 @@ identifies them as Android.
 
 The Back4App class and field names are case-sensitive:
 
-| Class | Required content fields |
-| --- | --- |
-| `Sights` | `title_*`, `description_*`, `sight_image_path`, `sight_image_path2`, `sight_image_path3`, `latitude`, `longitude` |
-| `Sports` | `title_*`, `description_*`, `sport_image_path`, `sport_image_path2`, `sport_image_path3`, `latitude`, `longitude` |
-| `Parks` | `title_*`, `description_*`, `park_image_path`, `park_image_path2`, `park_image_path3`, `latitude`, `longitude` |
-| `Hotels` | `title_*`, `hotel_image_path`, `hotel_image_path2`, `latitude`, `longitude`, `website`, numeric `noStars` |
-| `Restaurants` | `title_*`, `restaurant_image_path`, `restaurant_image_path2`, `restaurant_images_resource`, `latitude`, `longitude` |
-| `AboutCity` | `legend_title_*`, `legend_description_*`, `history_*`, `about_city_image_path` |
+| Class             | Required content fields                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `SightsPage`      | `title_*`, `description_*`, `sight_image_path`, `sight_image_path2`, `sight_image_path3`, `latitude`, `longitude`   |
+| `Sports`          | `title_*`, `description_*`, `sport_image_path`, `sport_image_path2`, `sport_image_path3`, `latitude`, `longitude`   |
+| `Parks`           | `title_*`, `description_*`, `park_image_path`, `park_image_path2`, `park_image_path3`, `latitude`, `longitude`      |
+| `HotelsPage`      | `title_*`, `hotel_image_path`, `hotel_image_path2`, `latitude`, `longitude`, `website`, numeric `noStars`           |
+| `RestaurantsPage` | `title_*`, `restaurant_image_path`, `restaurant_image_path2`, `restaurant_images_resource`, `latitude`, `longitude` |
+| `AboutCityPage`   | `legend_title_*`, `legend_description_*`, `history_*`, `about_city_image_path`                                      |
 
 For each `*`, provide `en`, `de`, `sr`, `sr_Cyrl`, and `sr_Latn` fields.
 Guide image fields are strings containing HTTPS URLs, not Parse File objects.
-`AboutCity` has one record per legend; its
+`AboutCityPage` has one record per legend; its
 `history_*` and image values should be kept consistent across those records.
 The app uses each Parse `objectId` for detail navigation; `sourceId` is not
 required for new records.
@@ -150,17 +151,17 @@ Apple requires all common tasks to work with a feature before declaring support.
 The current implementation and automated checks provide evidence, not device
 certification:
 
-| Feature | Current evidence / remaining verification |
-| --- | --- |
-| VoiceOver | Labeled controls and semantic actions; manually verify reading order, images, forms, announcements and every common task on iPhone and iPad. Android equivalent: TalkBack. |
-| Voice Control | Buttons replace map/gallery gestures; manually verify Show names/numbers, voice activation, scrolling, dictation and editing. Some existing semantic labels differ from visible text. |
-| Differentiate Without Color Alone | Selection checkmarks, radio shapes, icons and status/error text supplement colors; verify common tasks in grayscale. |
-| Larger Text | Responsive tests exercise 200% and 300% text, including localized theme choices; verify native Dynamic Type and Android font scaling. |
-| Dark Interface | System and saved Light/Dark overrides, adaptive surfaces, photo scrims and dark native splashes; verify startup, dialogs and online content on devices. |
-| Sufficient Contrast | Palette checks and widget contrast guidelines pass in light/dark samples; verify all control states, real content, Bold Text, Increase Contrast and Reduce Transparency. |
-| Reduced Motion | Decorative Lottie animations stop; carousel paging, page navigation, and the Settings and App Info dialogs avoid animation with Reduce Motion enabled. Verify photo zoom and remaining framework transitions on devices. |
-| Captions | Narrated guide content is also available as readable text. Apple permits transcripts for audio-only content; assess that equivalence before claiming this label. There is no video-caption player. |
-| Audio Descriptions | Not applicable to the current content: there is no informational video or described-video track. Reading guide text aloud is not this label. |
+| Feature                           | Current evidence / remaining verification                                                                                                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| VoiceOver                         | Labeled controls and semantic actions; manually verify reading order, images, forms, announcements and every common task on iPhone and iPad. Android equivalent: TalkBack.                                               |
+| Voice Control                     | Buttons replace map/gallery gestures; manually verify Show names/numbers, voice activation, scrolling, dictation and editing. Some existing semantic labels differ from visible text.                                    |
+| Differentiate Without Color Alone | Selection checkmarks, radio shapes, icons and status/error text supplement colors; verify common tasks in grayscale.                                                                                                     |
+| Larger Text                       | Responsive tests exercise 200% and 300% text, including localized theme choices; verify native Dynamic Type and Android font scaling.                                                                                    |
+| Dark Interface                    | System and saved Light/Dark overrides, adaptive surfaces, photo scrims and dark native splashes; verify startup, dialogs and online content on devices.                                                                  |
+| Sufficient Contrast               | Palette checks and widget contrast guidelines pass in light/dark samples; verify all control states, real content, Bold Text, Increase Contrast and Reduce Transparency.                                                 |
+| Reduced Motion                    | Decorative Lottie animations stop; carousel paging, page navigation, and the Settings and App Info dialogs avoid animation with Reduce Motion enabled. Verify photo zoom and remaining framework transitions on devices. |
+| Captions                          | Narrated guide content is also available as readable text. Apple permits transcripts for audio-only content; assess that equivalence before claiming this label. There is no video-caption player.                       |
+| Audio Descriptions                | Not applicable to the current content: there is no informational video or described-video track. Reading guide text aloud is not this label.                                                                             |
 
 Evaluate browsing guide lists/details, reading city facts/history/legends,
 maps and external navigation, photos, speech controls, first launch/language

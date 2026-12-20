@@ -3,8 +3,8 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/helper/external_link.dart';
-import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
+import 'package:vodic_kroz_valjevo/core/links/external_link.dart';
+import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
 

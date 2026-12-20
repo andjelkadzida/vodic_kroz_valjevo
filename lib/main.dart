@@ -3,22 +3,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'database_config/back4app_config_loader.dart';
-import 'helper/accessibility_theme.dart';
-import 'helper/connection_problem_view.dart';
-import 'helper/internet_connectivity.dart';
-import 'helper/responsive_layout.dart';
-import 'helper/theme_controller.dart';
+import 'core/preference_keys.dart';
+import 'core/theme/app_colors.dart';
+import 'data/back4app_config_loader.dart';
+import 'core/theme/app_theme.dart';
+import 'core/network/connection_problem_view.dart';
+import 'core/network/internet_connectivity.dart';
+import 'core/layout/responsive_layout.dart';
+import 'core/theme/theme_controller.dart';
 import 'localization/locale_controller.dart';
 import 'l10n/app_localizations.dart';
-import 'pages/home_page.dart';
+import 'features/home/home_page.dart';
 import 'text_to_speech/speech_language_scope.dart';
 
 const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates =
     <LocalizationsDelegate<dynamic>>[
-  AppLocalizations.delegate,
-  ...GlobalMaterialLocalizations.delegates,
-];
+      AppLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ];
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,11 +29,7 @@ void main() {
 
 Future<bool> initializeApplication() async {
   final prefs = await SharedPreferences.getInstance();
-  final isFirstRun = prefs.getBool('isFirstRun') ?? true;
-
-  if (isFirstRun) {
-    await prefs.setBool('isFirstRun', true);
-  }
+  final isFirstRun = prefs.getBool(PreferenceKeys.isFirstRun) ?? true;
 
   final back4App = await loadBack4AppConfig();
 
@@ -47,11 +45,13 @@ Future<bool> initializeApplication() async {
           ),
         );
       } catch (error, stackTrace) {
-        FlutterError.reportError(FlutterErrorDetails(
-          exception: error,
-          stack: stackTrace,
-          library: 'Configuring speech audio',
-        ));
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'Configuring speech audio',
+          ),
+        );
       }
     }(),
     Parse().initialize(
@@ -65,8 +65,10 @@ Future<bool> initializeApplication() async {
 }
 
 class ApplicationBootstrap extends StatefulWidget {
-  const ApplicationBootstrap(
-      {super.key, this.initialize = initializeApplication});
+  const ApplicationBootstrap({
+    super.key,
+    this.initialize = initializeApplication,
+  });
 
   final Future<bool> Function() initialize;
 
@@ -89,12 +91,14 @@ class _ApplicationBootstrapState extends State<ApplicationBootstrap> {
     await Future.wait<void>([
       initialization.then((_) {}),
       _themeController.load().catchError((Object error, StackTrace stackTrace) {
-         FlutterError.reportError(FlutterErrorDetails(
-           exception: error,
-           stack: stackTrace,
-           library: 'Loading appearance',
-         ));
-       }),
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'Loading appearance',
+          ),
+        );
+      }),
     ], eagerError: true);
     return initialization;
   }
@@ -139,13 +143,13 @@ class _ApplicationBootstrapState extends State<ApplicationBootstrap> {
                 final messages = AppLocalizations.of(context)!;
                 final hasError =
                     snapshot.connectionState == ConnectionState.done &&
-                        snapshot.hasError;
+                    snapshot.hasError;
                 return Scaffold(
                   backgroundColor: hasError
                       ? null
                       : isDarkInterface(context)
-                          ? darkScaffoldColor
-                          : Colors.white,
+                      ? darkScaffoldColor
+                      : Colors.white,
                   body: !hasError
                       ? const _LaunchSplash()
                       : Center(
@@ -161,9 +165,9 @@ class _ApplicationBootstrapState extends State<ApplicationBootstrap> {
                                           .refreshIndicatorSemanticLabel,
                                       icon: Icon(
                                         Icons.refresh,
-                                        semanticLabel:
-                                            MaterialLocalizations.of(context)
-                                                .refreshIndicatorSemanticLabel,
+                                        semanticLabel: MaterialLocalizations.of(
+                                          context,
+                                        ).refreshIndicatorSemanticLabel,
                                       ),
                                     ),
                                   ],
@@ -188,8 +192,10 @@ class _LaunchSplash extends StatelessWidget {
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final logoSize =
-              (constraints.biggest.shortestSide * 0.5).clamp(0.0, 168.0);
+          final logoSize = (constraints.biggest.shortestSide * 0.5).clamp(
+            0.0,
+            168.0,
+          );
           final cacheWidth = (logoSize * MediaQuery.devicePixelRatioOf(context))
               .ceil()
               .clamp(1, 672);
@@ -209,8 +215,7 @@ class _LaunchSplash extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   CircularProgressIndicator(
-                    color:
-                        adaptiveAccentColor(context, const Color(0xFF5A1218)),
+                    color: adaptiveAccentColor(context, AppColors.splashAccent),
                     semanticsLabel: messages.loading,
                   ),
                 ],
@@ -248,11 +253,13 @@ class _VodicKrozValjevo extends State<VodicKrozValjevo> {
     _themeController = widget.themeController ?? ThemeController();
     if (widget.themeController == null) {
       _themeController.load().catchError((Object error, StackTrace stackTrace) {
-        FlutterError.reportError(FlutterErrorDetails(
-          exception: error,
-          stack: stackTrace,
-          library: 'Loading appearance',
-        ));
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: error,
+            stack: stackTrace,
+            library: 'Loading appearance',
+          ),
+        );
       });
     }
   }

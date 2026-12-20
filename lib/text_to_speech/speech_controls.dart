@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fluent_tts/fluent_tts.dart';
 import 'package:fluent_tts/widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
 import '../localization/supported_languages.dart';
 import 'missing_voice_texts_de.dart';
@@ -103,9 +104,7 @@ class _SpeechControlsState extends State<SpeechControls> {
         // Let an observer on the current route present the dialog first.
         await Future<void>.value();
       }
-      if (!mounted ||
-          !_owns(utterance) ||
-          _reported[utterance] == true) {
+      if (!mounted || !_owns(utterance) || _reported[utterance] == true) {
         return;
       }
       _reported[utterance] = true;
@@ -160,23 +159,30 @@ class _SpeechControlsState extends State<SpeechControls> {
         content: Text('${content.message}\n\n${content.hint}'),
         actions: [
           TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-            onPressed: () => Navigator.of(dialogContext)
-                .pop(MissingVoiceChoice.cancel),
+            style: TextButton.styleFrom(
+              minimumSize: AppDimensions.minTapTargetSize,
+            ),
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(MissingVoiceChoice.cancel),
             child: Text(content.cancelLabel),
           ),
           if (content.relatedLabel != null)
             TextButton(
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              onPressed: () => Navigator.of(dialogContext)
-                  .pop(MissingVoiceChoice.useRelated),
+              style: TextButton.styleFrom(
+                minimumSize: AppDimensions.minTapTargetSize,
+              ),
+              onPressed: () =>
+                  Navigator.of(dialogContext)
+                      .pop(MissingVoiceChoice.useRelated),
               child: Text(content.relatedLabel!),
             ),
           TextButton(
-            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            style: TextButton.styleFrom(
+              minimumSize: AppDimensions.minTapTargetSize,
+            ),
             autofocus: true,
-            onPressed: () => Navigator.of(dialogContext)
-                .pop(MissingVoiceChoice.install),
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(MissingVoiceChoice.install),
             child: Text(content.installLabel),
           ),
         ],
@@ -205,7 +211,10 @@ class _SpeechControlsState extends State<SpeechControls> {
     FocusNode? focusNode,
   }) {
     return IconButton(
-      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      constraints: const BoxConstraints(
+        minWidth: AppDimensions.minTapTarget,
+        minHeight: AppDimensions.minTapTarget,
+      ),
       visualDensity: VisualDensity.standard,
       tooltip: label,
       onPressed: () => _run(action),
@@ -248,11 +257,7 @@ class _SpeechControlsState extends State<SpeechControls> {
         ),
         // Stop: for any active text, from this or another page.
         if (_tts.isBusy)
-          _button(
-            icon: Icons.stop,
-            label: l10n.stopReading,
-            action: _stop,
-          ),
+          _button(icon: Icons.stop, label: l10n.stopReading, action: _stop),
       ],
     );
   }

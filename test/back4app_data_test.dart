@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vodic_kroz_valjevo/database_config/back4app_config.dart';
-import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
-import 'package:vodic_kroz_valjevo/helper/images_loader_helper.dart';
+import 'package:vodic_kroz_valjevo/data/back4app_config.dart';
+import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/tour_image.dart';
 
 import 'support/tour_fixtures.dart';
 
@@ -47,36 +47,38 @@ void main() {
     }
   });
 
-  test('lists and retrieves localized data using the Parse class and object ID',
-      () async {
-    final source = _FakeTourDataSource(fixtures);
-    final service = TourDataService(source);
+  test(
+    'lists and retrieves localized data using the Parse class and object ID',
+    () async {
+      final source = _FakeTourDataSource(fixtures);
+      final service = TourDataService(source);
 
-    for (final collection in TourCollection.values) {
-      final name = TourDataMapper.className(collection);
-      final list = await service.list(collection, 'sr_Cyrl');
-      expect(source.lastClass, name);
-      expect(list.length, fixtures[collection]!.length);
-      expect(list.first['id'], 'object1');
+      for (final collection in TourCollection.values) {
+        final name = TourDataMapper.className(collection);
+        final list = await service.list(collection, 'sr_Cyrl');
+        expect(source.lastClass, name);
+        expect(list.length, fixtures[collection]!.length);
+        expect(list.first['id'], 'object1');
 
-      final detail = await service.get(collection, 'object1', 'de');
-      expect(source.lastClass, name);
-      expect(source.lastObjectId, isNull);
-      final titleKey = collection == TourCollection.aboutCity
-          ? 'legend_title_de'
-          : 'title_de';
-      expect(detail['title'], fixtures[collection]!.first[titleKey]);
-    }
-    final coldSource = _FakeTourDataSource(fixtures);
-    await TourDataService(coldSource)
-        .get(TourCollection.sights, 'object1', 'en');
-    expect(coldSource.lastObjectId, 'object1');
-  });
+        final detail = await service.get(collection, 'object1', 'de');
+        expect(source.lastClass, name);
+        expect(source.lastObjectId, isNull);
+        final titleKey = collection == TourCollection.aboutCity
+            ? 'legend_title_de'
+            : 'title_de';
+        expect(detail['title'], fixtures[collection]!.first[titleKey]);
+      }
+      final coldSource = _FakeTourDataSource(fixtures);
+      await TourDataService(coldSource)
+          .get(TourCollection.sights, 'object1', 'en');
+      expect(coldSource.lastObjectId, 'object1');
+    },
+  );
 
   test('rejects missing translations, invalid coordinates and star counts', () {
     final sight = {
       ...fixtures[TourCollection.sights]!.first,
-      'objectId': 'one'
+      'objectId': 'one',
     };
     sight.remove('description_de');
     expect(
@@ -86,7 +88,7 @@ void main() {
 
     final hotel = {
       ...fixtures[TourCollection.hotels]!.first,
-      'objectId': 'one'
+      'objectId': 'one',
     };
     hotel['latitude'] = 999;
     expect(
@@ -111,10 +113,7 @@ void main() {
       'KEY_CLIENT_KEY': 'client',
       'KEY_PARSE_SERVER_URL': 'https://example.test/parse',
     };
-    expect(
-      Back4AppConfig.fromEnvironment(valid).serverUrl.path,
-      '/parse',
-    );
+    expect(Back4AppConfig.fromEnvironment(valid).serverUrl.path, '/parse');
     expect(
       () => Back4AppConfig.fromEnvironment({...valid, 'KEY_CLIENT_KEY': ''}),
       throwsStateError,
@@ -141,37 +140,53 @@ void main() {
       'http',
     );
     expect(
-      () => Back4AppConfig.fromEnvironment(
-          {...valid, 'SERVER_ONLY_SECRET': 'private'}),
+      () => Back4AppConfig.fromEnvironment({
+        ...valid,
+        'SERVER_ONLY_SECRET': 'private',
+      }),
       throwsFormatException,
     );
   });
 
-  test('declares the public .env asset but not administrative configuration',
-      () async {
-    final pubspec = await File('pubspec.yaml').readAsString();
-    expect(RegExp(r'^\s*-\s+\.env\s*$', multiLine: true).hasMatch(pubspec),
-        isTrue);
-    expect(
+  test(
+    'declares the public .env asset but not administrative configuration',
+    () async {
+      final pubspec = await File('pubspec.yaml').readAsString();
+      expect(
+        RegExp(r'^\s*-\s+\.env\s*$', multiLine: true).hasMatch(pubspec),
+        isTrue,
+      );
+      expect(
         RegExp(r'^\s*-\s+\.env\.admin\s*$', multiLine: true).hasMatch(pubspec),
-        isFalse);
-    expect(
-        RegExp(r'^\s*-\s+\.env\.public\.json\s*$', multiLine: true)
-            .hasMatch(pubspec),
-        isFalse);
-  });
+        isFalse,
+      );
+      expect(
+        RegExp(
+          r'^\s*-\s+\.env\.public\.json\s*$',
+          multiLine: true,
+        ).hasMatch(pubspec),
+        isFalse,
+      );
+    },
+  );
 
   test('loads bundled paths and online image URLs with the right provider', () {
     expect(tourImageProvider('images/example.jpg'), isA<AssetImage>());
-    expect(tourImageProvider('https://example.test/photo.jpg'),
-        isA<NetworkImage>());
-    final thumbnail =
-        tourImageProvider('https://example.test/photo.jpg', cacheWidth: 400);
+    expect(
+      tourImageProvider('https://example.test/photo.jpg'),
+      isA<NetworkImage>(),
+    );
+    final thumbnail = tourImageProvider(
+      'https://example.test/photo.jpg',
+      cacheWidth: 400,
+    );
     expect(thumbnail, isA<ResizeImage>());
     expect((thumbnail as ResizeImage).width, 400);
     expect(thumbnail.imageProvider, isA<NetworkImage>());
-    expect(() => tourImageProvider('images/example.jpg', cacheWidth: 0),
-        throwsArgumentError);
+    expect(
+      () => tourImageProvider('images/example.jpg', cacheWidth: 0),
+      throwsArgumentError,
+    );
   });
 }
 
@@ -185,8 +200,9 @@ class _FakeTourDataSource implements TourDataSource {
   @override
   Future<List<Map<String, dynamic>>> fetchAll(String className) async {
     lastClass = className;
-    final collection = TourCollection.values
-        .firstWhere((value) => TourDataMapper.className(value) == className);
+    final collection = TourCollection.values.firstWhere(
+      (value) => TourDataMapper.className(value) == className,
+    );
     return fixtures[collection]!
         .map((row) => {...row, 'objectId': 'object${row['id']}'})
         .toList();
@@ -194,7 +210,9 @@ class _FakeTourDataSource implements TourDataSource {
 
   @override
   Future<Map<String, dynamic>> fetchById(
-      String className, String objectId) async {
+    String className,
+    String objectId,
+  ) async {
     lastObjectId = objectId;
     final records = await fetchAll(className);
     return records.singleWhere((record) => record['objectId'] == objectId);

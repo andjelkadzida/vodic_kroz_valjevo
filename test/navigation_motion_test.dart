@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/navigation/navigation_helper.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/navigation_helper.dart';
 
 void main() {
   for (final reduced in [false, true]) {

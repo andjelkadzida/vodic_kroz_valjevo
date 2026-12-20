@@ -9,29 +9,30 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
-import 'package:vodic_kroz_valjevo/helper/accessibility_theme.dart';
-import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
-import 'package:vodic_kroz_valjevo/helper/appearance_settings.dart';
-import 'package:vodic_kroz_valjevo/helper/theme_controller.dart';
+import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
+import 'package:vodic_kroz_valjevo/data/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/core/theme/app_theme.dart';
+import 'package:vodic_kroz_valjevo/core/layout/responsive_layout.dart';
+import 'package:vodic_kroz_valjevo/core/theme/appearance_settings.dart';
+import 'package:vodic_kroz_valjevo/core/theme/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
-import 'package:vodic_kroz_valjevo/navigation/custom_app_bar.dart';
-import 'package:vodic_kroz_valjevo/maps_navigation/map_builder.dart';
-import 'package:vodic_kroz_valjevo/pages/about_city.dart';
-import 'package:vodic_kroz_valjevo/pages/bug_report.dart';
-import 'package:vodic_kroz_valjevo/pages/home_page.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels/hotel_details.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels/hotels.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels_and_restaurants.dart';
-import 'package:vodic_kroz_valjevo/pages/menu/menu_page.dart';
-import 'package:vodic_kroz_valjevo/pages/parks/park_details.dart';
-import 'package:vodic_kroz_valjevo/pages/restaurants/restaurant_details.dart';
-import 'package:vodic_kroz_valjevo/pages/restaurants/restaurants.dart';
-import 'package:vodic_kroz_valjevo/pages/sights/sight_details_page.dart';
-import 'package:vodic_kroz_valjevo/pages/sights/sights.dart';
-import 'package:vodic_kroz_valjevo/pages/sport_and_recreation.dart';
-import 'package:vodic_kroz_valjevo/pages/sports/sport_details.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/custom_app_bar.dart';
+import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
+import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
+import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
+import 'package:vodic_kroz_valjevo/features/home/home_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hotels_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
+import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/park_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/restaurant_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/restaurants_page.dart';
+import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
+import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/tour_fixtures.dart';
@@ -82,12 +83,12 @@ void main() {
   final screens = <_Screen>[
     _Screen('home', () => const HomePage()),
     _Screen('menu', () => const MenuPage()),
-    _Screen('sights', () => Sights()),
-    _Screen('recreation', () => const SportsAndRecreation()),
-    _Screen('about city', () => const AboutCity()),
-    _Screen('hotel and restaurant menu', () => const HotelsAndRestaurants()),
-    _Screen('hotels', () => const Hotels()),
-    _Screen('restaurants', () => const Restaurants()),
+    _Screen('sights', () => SightsPage()),
+    _Screen('recreation', () => const RecreationPage()),
+    _Screen('about city', () => const AboutCityPage()),
+    _Screen('hotel and restaurant menu', () => const HospitalityPage()),
+    _Screen('hotels', () => const HotelsPage()),
+    _Screen('restaurants', () => const RestaurantsPage()),
     _Screen('map', () => const MapPage()),
     _Screen('sight details', () => const SightDetailsPage(sightId: 'Sights1')),
     _Screen('park details', () => const ParkDetailsPage(parkId: 'Parks1')),
@@ -312,7 +313,7 @@ void main() {
                   appBar: customAppBar(
                     context,
                     AppLocalizations.of(context)!.menu,
-                    const Color.fromRGBO(11, 20, 32, 1),
+                    AppColors.navy,
                   ),
                 ),
               ),

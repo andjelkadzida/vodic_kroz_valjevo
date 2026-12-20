@@ -2,11 +2,9 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../l10n/app_localizations.dart';
 
-/// SharedPreferences key under which the selected language is stored.
-/// The name is unchanged, so values saved by earlier app versions still load.
-const String SCRIPT_CODE = 'scriptCode';
+import '../core/preference_keys.dart';
+import '../l10n/app_localizations.dart';
 
 // Selection keys: the values stored in SharedPreferences.
 // They are unchanged from the previous version ('Latn', 'Cyrl', 'en', 'de').
@@ -40,13 +38,13 @@ const List<Locale> appSupportedLocales = <Locale>[
 
 Future<Locale> setLocale(String key) async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setString(SCRIPT_CODE, key);
+  await prefs.setString(PreferenceKeys.language, key);
   return localeForKey(key);
 }
 
 Future<Locale> getLocale() async {
   final prefs = await SharedPreferences.getInstance();
-  return localeForKey(prefs.getString(SCRIPT_CODE) ?? SERBIAN_CYRL);
+  return localeForKey(prefs.getString(PreferenceKeys.language) ?? SERBIAN_CYRL);
 }
 
 Locale localeForKey(String key) {

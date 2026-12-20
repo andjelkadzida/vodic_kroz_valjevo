@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vodic_kroz_valjevo/helper/theme_controller.dart';
+import 'package:vodic_kroz_valjevo/core/theme/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/localization/language.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/navigation/bottom_navigation.dart';
-import 'package:vodic_kroz_valjevo/navigation/custom_app_bar.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/bottom_navigation.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/custom_app_bar.dart';
 
 void main() {
   const scenarios = [
@@ -45,25 +45,30 @@ void main() {
       _setViewport(tester, scenario);
       final controller = ThemeController();
       addTearDown(controller.dispose);
-      await tester.pumpWidget(ThemeScope(
-        controller: controller,
-        child: _app(
-          scenario,
-          Builder(builder: (context) {
-            return Scaffold(
-              appBar: customAppBar(
-                context,
-                AppLocalizations.of(context)!.restaurantsAndHotels,
-                Colors.blue,
-                onRefresh: () {},
-              ),
-              bottomNavigationBar:
-                  const CustomBottomNavigationBar(unselectedColor: Colors.blue),
-              body: const SizedBox.expand(),
-            );
-          }),
+      await tester.pumpWidget(
+        ThemeScope(
+          controller: controller,
+          child: _app(
+            scenario,
+            Builder(
+              builder: (context) {
+                return Scaffold(
+                  appBar: customAppBar(
+                    context,
+                    AppLocalizations.of(context)!.restaurantsAndHotels,
+                    Colors.blue,
+                    onRefresh: () {},
+                  ),
+                  bottomNavigationBar: const CustomBottomNavigationBar(
+                    unselectedColor: Colors.blue,
+                  ),
+                  body: const SizedBox.expand(),
+                );
+              },
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
 
@@ -71,8 +76,10 @@ void main() {
       final messages = AppLocalizations.of(context)!;
       final title = find.text(messages.restaurantsAndHotels);
       expect(title, findsOneWidget);
-      expect(tester.widget<Text>(title).textScaler?.scale(20),
-          20 * scenario.textScale);
+      expect(
+        tester.widget<Text>(title).textScaler?.scale(20),
+        20 * scenario.textScale,
+      );
       final titleRect = tester.getRect(title);
       final appBarRect = tester.getRect(find.byType(AppBar));
       expect(titleRect.top, greaterThanOrEqualTo(appBarRect.top));
@@ -89,8 +96,10 @@ void main() {
         );
         await tester.drag(scrollable, const Offset(0, -1000));
         await tester.pumpAndSettle();
-        expect(tester.getRect(title).bottom,
-            closeTo(tester.getRect(titleScroll).bottom, 0.1));
+        expect(
+          tester.getRect(title).bottom,
+          closeTo(tester.getRect(titleScroll).bottom, 0.1),
+        );
       }
       _expectTextFits(tester, title);
       expect(find.byType(BottomNavigationBar), findsOneWidget);
@@ -104,48 +113,62 @@ void main() {
       }
     });
 
-    testWidgets('app bar never splits a word on ${scenario.name}',
-        (tester) async {
+    testWidgets('app bar never splits a word on ${scenario.name}', (
+      tester,
+    ) async {
       _setViewport(tester, scenario);
       final controller = ThemeController();
       addTearDown(controller.dispose);
       late String titleText;
-      await tester.pumpWidget(ThemeScope(
-        controller: controller,
-        child: _app(
-          scenario,
-          Builder(builder: (context) {
-            titleText = AppLocalizations.of(context)!.sights;
-            return Scaffold(
-              appBar: customAppBar(context, titleText, Colors.blue,
-                  onRefresh: () {}),
-              body: const SizedBox.expand(),
-            );
-          }),
+      await tester.pumpWidget(
+        ThemeScope(
+          controller: controller,
+          child: _app(
+            scenario,
+            Builder(
+              builder: (context) {
+                titleText = AppLocalizations.of(context)!.sights;
+                return Scaffold(
+                  appBar: customAppBar(
+                    context,
+                    titleText,
+                    Colors.blue,
+                    onRefresh: () {},
+                  ),
+                  body: const SizedBox.expand(),
+                );
+              },
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
       _expectNoWordSplit(tester, find.text(titleText));
     });
 
-    testWidgets('language choices remain reachable on ${scenario.name}',
-        (tester) async {
+    testWidgets('language choices remain reachable on ${scenario.name}', (
+      tester,
+    ) async {
       _setViewport(tester, scenario);
-      await tester.pumpWidget(_app(
-        scenario,
-        Builder(builder: (context) {
-          return Scaffold(
-            body: Center(
-              child: ElevatedButton(
-                onPressed: () =>
-                    showLanguageMenu(context, calledFromNavBar: true),
-                child: const Text('Open languages'),
-              ),
-            ),
-          );
-        }),
-      ));
+      await tester.pumpWidget(
+        _app(
+          scenario,
+          Builder(
+            builder: (context) {
+              return Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    onPressed: () =>
+                        showLanguageMenu(context, calledFromNavBar: true),
+                    child: const Text('Open languages'),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
       await tester.tap(find.text('Open languages'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
@@ -174,9 +197,8 @@ Widget _app(_Scenario scenario, Widget home) {
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(scenario.textScale),
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
       child: child!,
     ),
     home: home,
@@ -216,10 +238,8 @@ void _expectNoWordSplit(WidgetTester tester, Finder text) {
   )..layout(maxWidth: tester.getSize(text).width);
   final plain = richText.text.toPlainText();
   for (final match in RegExp(r'\S+').allMatches(plain)) {
-    final first =
-        painter.getLineBoundary(TextPosition(offset: match.start));
-    final last =
-        painter.getLineBoundary(TextPosition(offset: match.end - 1));
+    final first = painter.getLineBoundary(TextPosition(offset: match.start));
+    final last = painter.getLineBoundary(TextPosition(offset: match.end - 1));
     expect(first, last, reason: '"${match[0]}" was split across lines');
   }
   painter.dispose();

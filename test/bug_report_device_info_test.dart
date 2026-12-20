@@ -2,15 +2,19 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:vodic_kroz_valjevo/helper/bug_report_device_info.dart';
+import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_device_info.dart';
 
 void main() {
   test('detects supported operating systems and omits unsupported ones', () {
-    expect(detectBugReportOperatingSystem(platform: TargetPlatform.android),
-        'Android');
+    expect(
+      detectBugReportOperatingSystem(platform: TargetPlatform.android),
+      'Android',
+    );
     expect(detectBugReportOperatingSystem(platform: TargetPlatform.iOS), 'iOS');
-    expect(detectBugReportOperatingSystem(platform: TargetPlatform.windows),
-        isNull);
+    expect(
+      detectBugReportOperatingSystem(platform: TargetPlatform.windows),
+      isNull,
+    );
   });
 
   test('reads Android model and OS release', () async {

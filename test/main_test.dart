@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vodic_kroz_valjevo/core/preference_keys.dart';
 import 'package:vodic_kroz_valjevo/localization/language.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
-import 'package:vodic_kroz_valjevo/pages/home_page.dart';
-import 'package:vodic_kroz_valjevo/pages/menu/menu_page.dart';
+import 'package:vodic_kroz_valjevo/features/home/home_page.dart';
+import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +52,7 @@ void main() {
       expect(locale?.languageCode, 'de');
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('scriptCode'), 'de');
-      expect(prefs.getBool('isFirstRun'), isFalse);
+      expect(prefs.getBool(PreferenceKeys.isFirstRun), isFalse);
 
       // The sheet closes and the menu opens, so Back does not return to it.
       for (var frame = 0; frame < 4; frame++) {
@@ -80,7 +81,7 @@ void main() {
       expect(find.byType(MenuPage), findsNothing);
       expect(find.byType(HomePage), findsOneWidget);
       final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getBool('isFirstRun') ?? true, isTrue);
+      expect(prefs.getBool(PreferenceKeys.isFirstRun) ?? true, isTrue);
     });
   });
 }

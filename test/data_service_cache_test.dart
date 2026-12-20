@@ -4,7 +4,7 @@ import 'dart:collection';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/data/data_service.dart';
 
-import 'support/tour_fixtures.dart';
+import 'support/place_fixtures.dart';
 
 void main() {
   late _CountingSource source;
@@ -149,7 +149,7 @@ void main() {
 
 class _CountingSource implements DataService {
   _CountingSource() {
-    final fixtures = makeTourFixtures();
+    final fixtures = makePlaceFixtures();
     for (final collection in Back4AppClass.values) {
       final name = DataMapper.className(collection);
       rows[name] = fixtures[collection]!.map((record) {

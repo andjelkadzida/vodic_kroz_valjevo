@@ -1,6 +1,6 @@
 import 'package:vodic_kroz_valjevo/data/data_mapper.dart';
 
-typedef TourFixtureData = Map<Back4AppClass, List<Map<String, dynamic>>>;
+typedef PlaceFixtureData = Map<Back4AppClass, List<Map<String, dynamic>>>;
 
 const fixtureCounts = {
   Back4AppClass.sights: 12,
@@ -11,7 +11,7 @@ const fixtureCounts = {
   Back4AppClass.aboutCity: 4,
 };
 
-TourFixtureData makeTourFixtures() => {
+PlaceFixtureData makePlaceFixtures() => {
   for (final entry in fixtureCounts.entries)
     entry.key: List.generate(
       entry.value,

@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:vodic_kroz_valjevo/data/data_mapper.dart';
 
-import 'tour_fixtures.dart';
+import 'place_fixtures.dart';
 
 class FakeParseClient extends ParseClient {
-  FakeParseClient(TourFixtureData fixtures) {
+  FakeParseClient(PlaceFixtureData fixtures) {
     for (final collection in Back4AppClass.values) {
       final name = DataMapper.className(collection);
       records[name] = fixtures[collection]!.map((row) {

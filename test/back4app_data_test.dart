@@ -6,13 +6,13 @@ import 'package:vodic_kroz_valjevo/data/back4app_config.dart';
 import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/core/widgets/photo_widget.dart';
 
-import 'support/tour_fixtures.dart';
+import 'support/place_fixtures.dart';
 
 void main() {
-  late TourFixtureData fixtures;
+  late PlaceFixtureData fixtures;
 
   setUpAll(() {
-    fixtures = makeTourFixtures();
+    fixtures = makePlaceFixtures();
   });
 
   test('maps all categories and localized fields', () {
@@ -187,7 +187,7 @@ void main() {
 class _FakeDataService implements DataService {
   _FakeDataService(this.fixtures);
 
-  final TourFixtureData fixtures;
+  final PlaceFixtureData fixtures;
   String? lastClass;
   String? lastObjectId;
 

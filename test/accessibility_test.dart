@@ -20,15 +20,15 @@ import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
+import 'support/place_fixtures.dart';
 import 'support/platform_mocks.dart';
 import 'support/test_app.dart';
 import 'support/test_parse.dart';
-import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() => initTestParse(FakeParseClient(makeTourFixtures())));
+  setUpAll(() => initTestParse(FakeParseClient(makePlaceFixtures())));
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});

@@ -12,17 +12,17 @@ import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
 import 'support/fake_parse_client.dart';
+import 'support/place_fixtures.dart';
 import 'support/test_app.dart';
 import 'support/test_parse.dart';
-import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  late TourFixtureData fixtures;
+  late PlaceFixtureData fixtures;
   late FakeParseClient client;
 
   setUpAll(() async {
-    fixtures = makeTourFixtures();
+    fixtures = makePlaceFixtures();
     client = FakeParseClient(fixtures);
     await initTestParse(client);
   });

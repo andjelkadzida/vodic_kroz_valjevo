@@ -16,10 +16,10 @@ import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/fake_tts_platform.dart';
+import 'support/place_fixtures.dart';
 import 'support/platform_mocks.dart';
 import 'support/test_app.dart';
 import 'support/test_parse.dart';
-import 'support/tour_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +29,7 @@ void main() {
 
   setUpAll(() async {
     TtsPlatform.instance = tts;
-    final client = FakeParseClient(makeTourFixtures());
+    final client = FakeParseClient(makePlaceFixtures());
     await initTestParse(client);
   });
 

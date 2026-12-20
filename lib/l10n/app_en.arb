@@ -1,203 +1,255 @@
 {
-    "appTitle": "VApp - Valjevo tour guide",
-    "homePage": "Home",
+    "aboutApp": "About the application",
+    "aboutAppAccessibility": "Accessibility: We are committed to ensuring our app is accessible to everyone, including users with disabilities. Our app includes features such as screen reader support and adjustable text sizes.",
+    "aboutAppDescription": "Explore effortlessly with VApp - Valjevo Tour Guide, your pocket-sized travel expert. Dive into the essence of each destination with detailed guides on sights, hotels, restaurants, parks, and sports facilities. Navigate with ease and listen to rich narratives about your surroundings, making every journey an immersive experience. Designed for accessibility, our app ensures a seamless experience for all travelers. Embark on a journey of discovery and let us guide you to the wonders of the world, all from the palm of your hand.",
+    "aboutAppLocalization": "Localization: Our application is designed for global accessibility, offering multilingual support that encompasses English, German, and Serbian, inclusive of both Latin and Cyrillic scripts.",
     "aboutCity": "About the city",
-    "sights": "Sights",
-    "sportRecreation": "Sport & recreation",
-    "restaurantsAndHotels": "Hotels & restaurants",
-    "hotels": "Hotels",
-    "close": "Close",
-    "serbian": "Serbian (Latin)",
-    "serbianCyrl": "Serbian (Cyrillic)",
-    "english": "English",
-    "german": "German",
-    "languageMenu": "Language menu",
-    "startNavigation": "Start navigation",
-    "tapToNavigateToPark" : "Tap to navigate to the park.",
-    "tapToNavigateToSportField": "Tap to navigate to the sports field.",
-    "tapToNavigateToRestaurant": "Tap to navigate to the restaurant.",
-    "tapToNavigateToHotel": "Tap to navigate to the hotel.",
-    "tapToNavigateToSight": "Tap to navigate to the sight.",
-    "settings": "Settings",
-    "appearance": "Theme",
-    "themeSystem": "Use system setting",
-    "themeLight": "Light",
-    "themeDark": "Dark",
-    "appearanceSaveFailed": "Could not save theme. Please try again.",
-    "openSettings": "Open Settings",
-    "connectionProblem": "Unable to complete the request. Check your internet connection and try again.",
-    "networkSettingsHint": "Turn on Wi-Fi or mobile data in your device settings.",
-    "networkSettingsIosHint": "Turn on Wi-Fi or mobile data in Settings or Control Center.",
-    "networkSettingsFailed": "Could not open device settings.",
-    "retryConnection": "Try again",
-    "image": "Image of {name}",
-    "loading": "Loading data, please wait...",
-    "errorLoadingData": "Error occured during loading data.",
-    "noDataAvailable": "No data available!",
-    "tapToHearSightDetails": "Read sight details aloud",
-    "tapToHearParkDetails": "Read park details aloud",
-    "tapToHearSportDetails": "Read sports field details aloud",
-    "tapToViewPark": "Tap to view park's details.",
-    "tapToViewSport": "Tap to view sport field's details.",
-    "tapToHearLegend": "Read the city legend aloud",
-    "tapToHearHistory": "Read the city history aloud",
-    "readCityFact": "Read {fact} aloud",
-    "@readCityFact": {
-        "placeholders": {"fact": {"type": "String"}}
-    },
-    "tapToSeeSightDetails": "To view further information regarding the sight named {name}, simply tap on it.",
-    "legendOfTheCity": "Legends about the name of the city",
-    "starCount": "{numberOfStars, plural, =1{1 star} other{{numberOfStars} stars}}",
-    "details": "Details",
-    "hotelImage": "Hotel image",
-    "restaurants": "Restaurants",
-    "restaurantImage": "Restaurant image",
-    "sportFields": "Sport fields",
-    "parks": "Parks",
-    "valjevoCityImage": "Image of the city of Valjevo",
-    "chooseLanguage": "Select language",
-    "menu": "Menu",
-    "getStarted": "Get Started",
-    "mapPage": "City map",
-    "map": "Map of the city of Valjevo",
-    "mapView": "Map view",
-    "listView": "List view",
-    "previousItem": "Previous item",
-    "nextItem": "Next item",
-    "previousPhoto": "Previous photo",
-    "nextPhoto": "Next photo",
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out",
-    "resetZoom": "Reset zoom",
-    "movePhotoUp": "Move photo up",
-    "movePhotoDown": "Move photo down",
-    "movePhotoLeft": "Move photo left",
-    "movePhotoRight": "Move photo right",
-    "moveMapUp": "Move map up",
-    "moveMapDown": "Move map down",
-    "moveMapLeft": "Move map left",
-    "moveMapRight": "Move map right",
-    "resetMap": "Reset map",
-    "stopReading": "Stop reading",
-    "pauseReading": "Pause reading",
-    "resumeReading": "Resume reading",
-    "speechUnavailable": "Speech is unavailable. Check your device's text-to-speech settings.",
-    "retryImage": "Retry loading image",
-    "positionInList": "{current} of {total}",
-    "@positionInList": {
+    "appAuthor": "© {year} Andjelka Dzida",
+    "@appAuthor": {
         "placeholders": {
-            "current": {"type": "int"},
-            "total": {"type": "int"}
+            "year": {
+                "type": "int"
+            }
         }
     },
-    "website": "Website",
-    "menuItem": "Menu Item: {item}",
-    "tapToOpen": "Tap to open {item}",
-    "imageOfSight": "Image of sight {name}",
-    "tapToHearSightName": "Touch to hear the name of the sight",
-    "historyOfTheCity": "City History",
-    "song": "When you come to any city\n\nAnd one comes to any city very late\n\nWhen you come very late to any city\n\nIn case that city happens to be Valjevo...",
+    "appearance": "Theme",
+    "appearanceSaveFailed": "Could not save theme. Please try again.",
+    "appLogo": "Application Logo",
+    "appTitle": "VApp - Valjevo tour guide",
+    "bugDescription": "Bug Description",
+    "bugDescriptionLabel": "Bug description input field",
     "bugReport": "Bug Report Form",
-    "bugReportIntro": "Tell us what went wrong so we can improve the app.",
+    "bugReportAttachment": "Attachment (optional)",
     "bugReportDetails": "Describe the issue",
     "bugReportDeviceDetails": "Device details",
     "bugReportDeviceNote": "These details are detected automatically.",
-    "bugReportAttachment": "Attachment (optional)",
-    "removeAttachment": "Remove attachment",
-    "bugTitle": "Bug Title",
-    "bugDescription": "Bug Description",
-    "operatingSystem": "Operating System",
-    "deviceModel": "Device Model",
-    "osVersion": "Operating System Version",
-    "deviceInfoUnavailable": "Some device details could not be detected and will not be included in the report.",
-    "deviceInfoNotAvailable": "Not available",
-    "uploadFile": "Upload File",
-    "submit": "Submit",
-    "enterDescription": "Please enter a description of the issue.",
-    "enterTitle": "Please enter a title for the issue.",
-    "submissionFailed": "Failed to submit bug report...",
-    "noFileSelected": "No file selected",
-    "bugTitleLabel": "Bug title input field",
-    "bugDescriptionLabel": "Bug description input field",
-    "fileUploadLabel": "File upload button",
-    "changeLanguageLabel": "Change language to {lang}",
-    "selectLanguageLabel": "Select {lang}",
+    "bugReportIntro": "Tell us what went wrong so we can improve the app.",
     "bugReportSent": "Bug report successfully sent.",
-    "ok": "OK",
-    "photoSource": "Source of the photos",
-    "noInternetConnection": "No Internet Connection!",
-    "aboutApp": "About the application",
-    "appAuthor": "© {year} Andjelka Dzida",
-    "@appAuthor": {
-        "placeholders": {"year": {"type": "int"}}
-    },
-    "appLogo": "Application Logo",
-    "aboutAppLocalization": "Localization: Our application is designed for global accessibility, offering multilingual support that encompasses English, German, and Serbian, inclusive of both Latin and Cyrillic scripts.",
-    "aboutAppAccessibility": "Accessibility: We are committed to ensuring our app is accessible to everyone, including users with disabilities. Our app includes features such as screen reader support, adjustable text sizes.",
-    "aboutAppDescription": "Explore effortlessly with VApp - Valjevo Tour Guide, your pocket-sized travel expert. Dive into the essence of each destination with detailed guides on sights, hotels, restaurants, parks, and sports facilities. Navigate with ease and listen to rich narratives about your surroundings, making every journey an immersive experience. Designed for accessibility, our app ensures a seamless experience for all travelers. Embark on a journey of discovery and let us guide you to the wonders of the world, all from the palm of your hand",
-    "privacyPolicy": "Privacy Policy",
+    "bugTitle": "Bug Title",
+    "bugTitleLabel": "Bug title input field",
     "buttonFor": "Button for {label}",
-    "songAuthor": "Matija Bećković - \"When You Come to Any City\"",
-    "surface": "Surface",
-    "elevation": "Elevation above sea level",
-    "populationDensity": "Population density",
-    "population": "Population",
-    "citySurfaceValue": "{value} ha",
-    "@citySurfaceValue": {
-        "placeholders": {"value": {"type": "int", "format": "decimalPattern"}}
-    },
-    "citySurfaceSpoken": "{value} hectares",
-    "@citySurfaceSpoken": {
-        "placeholders": {"value": {"type": "int", "format": "decimalPattern"}}
-    },
-    "cityElevationValue": "{value} m",
-    "@cityElevationValue": {
-        "placeholders": {"value": {"type": "int", "format": "decimalPattern"}}
-    },
-    "cityElevationSpoken": "{value} meters",
-    "@cityElevationSpoken": {
-        "placeholders": {"value": {"type": "int", "format": "decimalPattern"}}
+    "changeLanguageLabel": "Change language to {lang}",
+    "chooseLanguage": "Select language",
+    "cityDay": "City Day",
+    "cityDayDate": "March 20",
+    "cityDensitySpoken": "{value} people per square kilometer in {year}",
+    "@cityDensitySpoken": {
+        "placeholders": {
+            "value": {
+                "type": "double",
+                "format": "decimalPattern"
+            },
+            "year": {
+                "type": "int"
+            }
+        }
     },
     "cityDensityValue": "{value} people/km² ({year})",
     "@cityDensityValue": {
         "placeholders": {
-            "value": {"type": "double", "format": "decimalPattern"},
-            "year": {"type": "int"}
+            "value": {
+                "type": "double",
+                "format": "decimalPattern"
+            },
+            "year": {
+                "type": "int"
+            }
         }
     },
-    "cityDensitySpoken": "{value} people per square kilometer in {year}",
-    "@cityDensitySpoken": {
+    "cityElevationSpoken": "{value} meters",
+    "@cityElevationSpoken": {
         "placeholders": {
-            "value": {"type": "double", "format": "decimalPattern"},
-            "year": {"type": "int"}
+            "value": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "cityElevationValue": "{value} m",
+    "@cityElevationValue": {
+        "placeholders": {
+            "value": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "cityFactsTitle": "Key facts about Valjevo",
+    "cityPopulationSpoken": "{value} people in {year}",
+    "@cityPopulationSpoken": {
+        "placeholders": {
+            "value": {
+                "type": "int",
+                "format": "decimalPattern"
+            },
+            "year": {
+                "type": "int"
+            }
         }
     },
     "cityPopulationValue": "{value} ({year})",
     "@cityPopulationValue": {
         "placeholders": {
-            "value": {"type": "int", "format": "decimalPattern"},
-            "year": {"type": "int"}
+            "value": {
+                "type": "int",
+                "format": "decimalPattern"
+            },
+            "year": {
+                "type": "int"
+            }
         }
     },
-    "cityPopulationSpoken": "{value} people in {year}",
-    "@cityPopulationSpoken": {
+    "citySurfaceSpoken": "{value} hectares",
+    "@citySurfaceSpoken": {
         "placeholders": {
-            "value": {"type": "int", "format": "decimalPattern"},
-            "year": {"type": "int"}
+            "value": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
         }
     },
-    "district": "District",
-    "cityDay": "City Day",
-    "saint": "City Patron Saint Day",
-    "kolubaraDistrict": "Kolubara District",
-    "saintName": "Trojice (Duhovi)",
-    "cityFactsTitle": "Key facts about Valjevo",
-    "openAboutDialog": "Open about dialog.",
-    "cityDayDate": "20. March",
-    "termsOfUse": "Terms of Use",
-    "mapCredits": "Map Credits",
-    "legalPageUnavailable": "The page could not be opened in a web browser. Copy the link to open it another way.",
+    "citySurfaceValue": "{value} ha",
+    "@citySurfaceValue": {
+        "placeholders": {
+            "value": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "close": "Close",
+    "connectionProblem": "Unable to complete the request. Check your internet connection and try again.",
     "copyLink": "Copy link",
+    "details": "Details",
+    "deviceInfoNotAvailable": "Not available",
+    "deviceInfoUnavailable": "Some device details could not be detected and will not be included in the report.",
+    "deviceModel": "Device Model",
+    "district": "District",
+    "elevation": "Elevation above sea level",
+    "english": "English",
+    "enterDescription": "Please enter a description of the issue.",
+    "enterTitle": "Please enter a title for the issue.",
+    "errorLoadingData": "An error occurred while loading data.",
+    "fileSelectionFailed": "Could not attach the file. Please try again.",
+    "fileUploadLabel": "File upload button",
+    "german": "German",
+    "getStarted": "Get Started",
+    "historyOfTheCity": "City History",
+    "homePage": "Home",
+    "hotelImage": "Hotel image",
+    "hotels": "Hotels",
+    "image": "Image of {name}",
+    "imageOfSight": "Image of sight {name}",
+    "kolubaraDistrict": "Kolubara District",
+    "languageMenu": "Language menu",
+    "legalPageUnavailable": "The page could not be opened in a web browser. Copy the link to open it another way.",
+    "legendOfTheCity": "Legends about the name of the city",
     "linkCopied": "Link copied",
-    "fileSelectionFailed": "Could not attach the file. Please try again."
+    "listView": "List view",
+    "loading": "Loading data, please wait...",
+    "map": "Map of the city of Valjevo",
+    "mapCredits": "Map Credits",
+    "mapPage": "City map",
+    "mapView": "Map view",
+    "menu": "Menu",
+    "menuItem": "Menu Item: {item}",
+    "moveMapDown": "Move map down",
+    "moveMapLeft": "Move map left",
+    "moveMapRight": "Move map right",
+    "moveMapUp": "Move map up",
+    "movePhotoDown": "Move photo down",
+    "movePhotoLeft": "Move photo left",
+    "movePhotoRight": "Move photo right",
+    "movePhotoUp": "Move photo up",
+    "networkSettingsFailed": "Could not open device settings.",
+    "networkSettingsHint": "Turn on Wi-Fi or mobile data in your device settings.",
+    "networkSettingsIosHint": "Turn on Wi-Fi or mobile data in Settings or Control Center.",
+    "nextItem": "Next item",
+    "nextPhoto": "Next photo",
+    "noDataAvailable": "No data available!",
+    "noFileSelected": "No file selected",
+    "noInternetConnection": "No Internet Connection!",
+    "ok": "OK",
+    "openAboutDialog": "Open about dialog.",
+    "openSettings": "Open Settings",
+    "operatingSystem": "Operating System",
+    "osVersion": "Operating System Version",
+    "parks": "Parks",
+    "pauseReading": "Pause reading",
+    "photoSource": "Source of the photos",
+    "population": "Population",
+    "populationDensity": "Population density",
+    "positionInList": "{current} of {total}",
+    "@positionInList": {
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "previousItem": "Previous item",
+    "previousPhoto": "Previous photo",
+    "privacyPolicy": "Privacy Policy",
+    "readCityFact": "Read {fact} aloud",
+    "@readCityFact": {
+        "placeholders": {
+            "fact": {
+                "type": "String"
+            }
+        }
+    },
+    "removeAttachment": "Remove attachment",
+    "resetMap": "Reset map",
+    "resetZoom": "Reset zoom",
+    "restaurantImage": "Restaurant image",
+    "restaurants": "Restaurants",
+    "restaurantsAndHotels": "Hotels & restaurants",
+    "resumeReading": "Resume reading",
+    "retryConnection": "Try again",
+    "retryImage": "Retry loading image",
+    "saint": "City Patron Saint Day",
+    "saintName": "Holy Trinity (Pentecost)",
+    "selectLanguageLabel": "Select {lang}",
+    "serbian": "Serbian (Latin)",
+    "serbianCyrl": "Serbian (Cyrillic)",
+    "settings": "Settings",
+    "sights": "Sights",
+    "song": "When you come to any city\n\nAnd one comes to any city very late\n\nWhen you come very late to any city\n\nIn case that city happens to be Valjevo...",
+    "songAuthor": "Matija Bećković - \"When You Come to Any City\"",
+    "speechUnavailable": "Speech is unavailable. Check your device's text-to-speech settings.",
+    "sportFields": "Sport fields",
+    "sportRecreation": "Sport & recreation",
+    "starCount": "{numberOfStars, plural, =1{1 star} other{{numberOfStars} stars}}",
+    "startNavigation": "Start navigation",
+    "stopReading": "Stop reading",
+    "submissionFailed": "Failed to submit bug report...",
+    "submit": "Submit",
+    "surface": "Surface",
+    "tapToHearHistory": "Read the city history aloud",
+    "tapToHearLegend": "Read the city legend aloud",
+    "tapToHearParkDetails": "Read park details aloud",
+    "tapToHearSightDetails": "Read sight details aloud",
+    "tapToHearSightName": "Touch to hear the name of the sight",
+    "tapToHearSportDetails": "Read sports field details aloud",
+    "tapToNavigateToHotel": "Tap to navigate to the hotel.",
+    "tapToNavigateToPark": "Tap to navigate to the park.",
+    "tapToNavigateToRestaurant": "Tap to navigate to the restaurant.",
+    "tapToNavigateToSight": "Tap to navigate to the sight.",
+    "tapToNavigateToSportField": "Tap to navigate to the sports field.",
+    "tapToOpen": "Tap to open {item}",
+    "tapToSeeSightDetails": "To view further information regarding the sight named {name}, simply tap on it.",
+    "tapToViewPark": "Tap to view park's details.",
+    "tapToViewSport": "Tap to view sport field's details.",
+    "termsOfUse": "Terms of Use",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "themeSystem": "Use system setting",
+    "uploadFile": "Upload File",
+    "valjevoCityImage": "Image of the city of Valjevo",
+    "website": "Website",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
 }

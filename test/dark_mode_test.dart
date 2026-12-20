@@ -54,10 +54,10 @@ void main() {
       coreStore: CoreStoreMemoryImp(),
       fileDirectory: Directory.systemTemp.path,
       restRetryIntervals: [],
-      clientCreator: (
-              {required bool sendSessionId,
-              SecurityContext? securityContext}) =>
-          client,
+      clientCreator: ({
+        required bool sendSessionId,
+        SecurityContext? securityContext,
+      }) => client,
     );
   });
 
@@ -93,14 +93,17 @@ void main() {
     _Screen('park details', () => const ParkDetailsPage(parkId: 'Parks1')),
     _Screen('sport details', () => const SportDetailsPage(sportId: 'Sports1')),
     _Screen('hotel details', () => const HotelDetailsPage(hotelId: 'Hotels1')),
-    _Screen('restaurant details',
-        () => const RestaurantDetailsPage(restaurantId: 'Restaurants1')),
+    _Screen(
+      'restaurant details',
+      () => const RestaurantDetailsPage(restaurantId: 'Restaurants1'),
+    ),
     _Screen('bug report', () => const BugReportPage()),
   ];
 
   for (final screen in screens) {
-    testWidgets('${screen.name} renders a readable dark interface',
-        (tester) async {
+    testWidgets('${screen.name} renders a readable dark interface', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
@@ -160,101 +163,120 @@ void main() {
   });
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    testWidgets('appearance switches, persists and follows system on $platform',
-        (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'isFirstRun': false,
-        'scriptCode': 'en',
-      });
-      debugDefaultTargetPlatformOverride = platform;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      addTearDown(
-          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: false));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      final messages =
-          AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
-      await tester.tap(find.text(messages.getStarted));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byTooltip(messages.aboutApp));
-      await tester.pumpAndSettle();
-      expect(find.text(messages.aboutAppDescription), findsOneWidget);
-      expect(find.byType(AppearanceSettings), findsNothing);
-      final closeAbout = find.text(MaterialLocalizations.of(
-        tester.element(find.byType(Dialog)),
-      ).closeButtonLabel);
-      await tester.ensureVisible(closeAbout);
-      await tester.tap(closeAbout);
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byTooltip(messages.settings));
-      await tester.pumpAndSettle();
-      expect(find.text(messages.settings), findsOneWidget);
-      expect(find.text(messages.aboutAppDescription), findsNothing);
-
-      Future<void> choose(String label) async {
-        final option = find.text(label);
-        await tester.ensureVisible(option);
-        await tester.tap(option);
+    testWidgets(
+      'appearance switches, persists and follows system on $platform',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({
+          'isFirstRun': false,
+          'scriptCode': 'en',
+        });
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        tester.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light;
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: false));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        final messages = AppLocalizations.of(
+          tester.element(find.byType(Scaffold)),
+        )!;
+        await tester.tap(find.text(messages.getStarted));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.byTooltip(messages.aboutApp));
         await tester.pumpAndSettle();
-      }
+        expect(find.text(messages.aboutAppDescription), findsOneWidget);
+        expect(find.byType(AppearanceSettings), findsNothing);
+        final closeAbout = find.text(
+          MaterialLocalizations.of(tester.element(find.byType(Dialog)))
+              .closeButtonLabel,
+        );
+        await tester.ensureVisible(closeAbout);
+        await tester.tap(closeAbout);
+        await tester.pumpAndSettle();
 
-      Brightness brightness() =>
-          Theme.of(tester.element(find.byType(AppearanceSettings))).brightness;
+        await tester.tap(find.byTooltip(messages.settings));
+        await tester.pumpAndSettle();
+        expect(find.text(messages.settings), findsOneWidget);
+        expect(find.text(messages.aboutAppDescription), findsNothing);
 
-      await choose(messages.themeDark);
-      expect(brightness(), Brightness.dark);
-      expect((await SharedPreferences.getInstance()).getString('themeMode'),
-          'dark');
-      await choose(messages.themeLight);
-      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-      await tester.pumpAndSettle();
-      expect(brightness(), Brightness.light);
-      await choose(messages.themeSystem);
-      expect(brightness(), Brightness.dark);
-      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
-      await tester.pumpAndSettle();
-      expect(brightness(), Brightness.light);
-      await choose(messages.themeDark);
+        Future<void> choose(String label) async {
+          final option = find.text(label);
+          await tester.ensureVisible(option);
+          await tester.tap(option);
+          await tester.pumpAndSettle();
+        }
 
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: false));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
-          ThemeMode.dark);
-      expect(Theme.of(tester.element(find.byType(Scaffold))).brightness,
-          Brightness.dark);
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox.shrink());
-      debugDefaultTargetPlatformOverride = null;
-    });
+        Brightness brightness() =>
+            Theme.of(tester.element(find.byType(AppearanceSettings)))
+                .brightness;
+
+        await choose(messages.themeDark);
+        expect(brightness(), Brightness.dark);
+        expect(
+          (await SharedPreferences.getInstance()).getString('themeMode'),
+          'dark',
+        );
+        await choose(messages.themeLight);
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        await tester.pumpAndSettle();
+        expect(brightness(), Brightness.light);
+        await choose(messages.themeSystem);
+        expect(brightness(), Brightness.dark);
+        tester.platformDispatcher.platformBrightnessTestValue =
+            Brightness.light;
+        await tester.pumpAndSettle();
+        expect(brightness(), Brightness.light);
+        await choose(messages.themeDark);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: false));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+          ThemeMode.dark,
+        );
+        expect(
+          Theme.of(tester.element(find.byType(Scaffold))).brightness,
+          Brightness.dark,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
   }
 
-  testWidgets('saved appearance applies to the Flutter startup splash',
-      (tester) async {
+  testWidgets('saved appearance applies to the Flutter startup splash', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'themeMode': 'dark'});
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     final initialization = Completer<bool>();
     await tester.pumpWidget(
-        ApplicationBootstrap(initialize: () => initialization.future));
+      ApplicationBootstrap(initialize: () => initialization.future),
+    );
     await tester.pump();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
-        darkScaffoldColor);
+    expect(
+      tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+      darkScaffoldColor,
+    );
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  testWidgets('appearance choices reflow at 300% text in each language',
-      (tester) async {
+  testWidgets('appearance choices reflow at 300% text in each language', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(460, 480);
     tester.view.devicePixelRatio = 1;
     tester.view.displayFeatures = const [
@@ -272,46 +294,50 @@ void main() {
     final semantics = tester.ensureSemantics();
     try {
       for (final locale in AppLocalizations.supportedLocales) {
-        await tester.pumpWidget(ThemeScope(
-          controller: controller,
-          child: MaterialApp(
-            locale: locale,
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            theme: appTheme(Brightness.dark),
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: const TextScaler.linear(3),
+        await tester.pumpWidget(
+          ThemeScope(
+            controller: controller,
+            child: MaterialApp(
+              locale: locale,
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: appTheme(Brightness.dark),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(3)),
+                child: FoldableLayout(child: child!),
               ),
-              child: FoldableLayout(child: child!),
-            ),
-            home: Builder(
-              builder: (context) => Scaffold(
-                appBar: customAppBar(
-                  context,
-                  AppLocalizations.of(context)!.menu,
-                  const Color.fromRGBO(11, 20, 32, 1),
+              home: Builder(
+                builder: (context) => Scaffold(
+                  appBar: customAppBar(
+                    context,
+                    AppLocalizations.of(context)!.menu,
+                    const Color.fromRGBO(11, 20, 32, 1),
+                  ),
                 ),
               ),
             ),
           ),
-        ));
+        );
         await tester.pumpAndSettle();
-        final messages =
-            AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+        final messages = AppLocalizations.of(
+          tester.element(find.byType(Scaffold)),
+        )!;
         final gear = find.byTooltip(messages.settings);
         expect(gear.hitTestable(), findsOneWidget);
         await tester.tap(gear);
         await tester.pumpAndSettle();
-        expect(tester.getRect(find.byType(AlertDialog)).right,
-            lessThanOrEqualTo(220));
+        expect(
+          tester.getRect(find.byType(AlertDialog)).right,
+          lessThanOrEqualTo(220),
+        );
         final expectedThemeLabel = locale.languageCode == 'en'
             ? 'Theme'
             : locale.languageCode == 'de'
-                ? 'Thema'
-                : locale.scriptCode == 'Latn'
-                    ? 'Tema'
-                    : 'Тема';
+            ? 'Thema'
+            : locale.scriptCode == 'Cyrl'
+            ? 'Тема'
+            : 'Tema';
         expect(messages.appearance, expectedThemeLabel);
         final themeLabel = find.descendant(
           of: find.byType(AlertDialog),
@@ -329,8 +355,10 @@ void main() {
           messages.themeDark,
         ]) {
           final option = find.text(label);
-          await Scrollable.ensureVisible(tester.element(option),
-              alignment: 0.5);
+          await Scrollable.ensureVisible(
+            tester.element(option),
+            alignment: 0.5,
+          );
           await tester.pump();
           expect(option.hitTestable(), findsOneWidget, reason: label);
         }
@@ -349,20 +377,24 @@ void main() {
     }
   });
 
-  testWidgets('appearance save failure is visible and retains selection',
-      (tester) async {
+  testWidgets('appearance save failure is visible and retains selection', (
+    tester,
+  ) async {
     final controller = _FailingThemeController();
     addTearDown(controller.dispose);
-    await tester.pumpWidget(ThemeScope(
-      controller: controller,
-      child: const MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(body: AppearanceSettings()),
+    await tester.pumpWidget(
+      ThemeScope(
+        controller: controller,
+        child: const MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: AppearanceSettings()),
+        ),
       ),
-    ));
-    final messages =
-        AppLocalizations.of(tester.element(find.byType(AppearanceSettings)))!;
+    );
+    final messages = AppLocalizations.of(
+      tester.element(find.byType(AppearanceSettings)),
+    )!;
     await tester.tap(find.text(messages.themeDark));
     await tester.pumpAndSettle();
     expect(find.text(messages.appearanceSaveFailed), findsOneWidget);

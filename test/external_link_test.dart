@@ -158,7 +158,7 @@ void main() {
     final messages = await _pumpLink(tester, (_) async => true);
     expect(
       tester.getSemantics(find.text(messages.openInBrowserTitle)),
-      containsSemantics(label: messages.openInBrowserTitle, isHeader: true),
+      isSemantics(label: messages.openInBrowserTitle, isHeader: true),
     );
     expect(find.bySemanticsLabel(_url), findsOneWidget);
     semantics.dispose();

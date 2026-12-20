@@ -214,6 +214,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadingData => 'An error occurred while loading data.';
 
   @override
+  String get fileSelectionFailed =>
+      'Could not attach the file. Please try again.';
+
+  @override
   String get fileUploadLabel => 'File upload button';
 
   @override

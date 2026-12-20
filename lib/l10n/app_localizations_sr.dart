@@ -216,6 +216,10 @@ class AppLocalizationsSr extends AppLocalizations {
       'Došlo je do greške prilikom učitavanja podataka.';
 
   @override
+  String get fileSelectionFailed =>
+      'Nije moguće priložiti datoteku. Pokušajte ponovo.';
+
+  @override
   String get fileUploadLabel => 'Dugme za otpremanje datoteke';
 
   @override
@@ -772,6 +776,10 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
       'Дошло је до грешке приликом учитавања података.';
 
   @override
+  String get fileSelectionFailed =>
+      'Није могуће приложити датотеку. Покушајте поново.';
+
+  @override
   String get fileUploadLabel => 'Дугме за отпремање датотеке';
 
   @override
@@ -1326,6 +1334,10 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   @override
   String get errorLoadingData =>
       'Došlo je do greške prilikom učitavanja podataka.';
+
+  @override
+  String get fileSelectionFailed =>
+      'Nije moguće priložiti datoteku. Pokušajte ponovo.';
 
   @override
   String get fileUploadLabel => 'Dugme za otpremanje datoteke';

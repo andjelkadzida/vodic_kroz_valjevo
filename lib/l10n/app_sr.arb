@@ -47,7 +47,7 @@
     "enterDescription": "Molimo unesite opis problema.",
     "enterTitle": "Molimo unesite naslov problema.",
     "errorLoadingData": "Došlo je do greške prilikom učitavanja podataka.",
-    "fileSelectionFailed": "Datoteku nije moguće priložiti. Pokušajte ponovo.",
+    "fileSelectionFailed": "Nije moguće priložiti datoteku. Pokušajte ponovo.",
     "fileUploadLabel": "Dugme za otpremanje datoteke",
     "german": "Nemački",
     "getStarted": "Počni",

@@ -217,6 +217,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Beim Laden der Daten ist ein Fehler aufgetreten.';
 
   @override
+  String get fileSelectionFailed =>
+      'Die Datei konnte nicht angehängt werden. Bitte versuchen Sie es erneut.';
+
+  @override
   String get fileUploadLabel => 'Datei-Upload-Button';
 
   @override

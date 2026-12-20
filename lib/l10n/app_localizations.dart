@@ -390,6 +390,12 @@ abstract class AppLocalizations {
   /// **'An error occurred while loading data.'**
   String get errorLoadingData;
 
+  /// No description provided for @fileSelectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not attach the file. Please try again.'**
+  String get fileSelectionFailed;
+
   /// No description provided for @fileUploadLabel.
   ///
   /// In en, this message translates to:

@@ -87,7 +87,7 @@
     "imageOfSight": "Slika znamenitosti {name}",
     "tapToHearSightName": "Dodirnite da biste čuli naziv znamenitosti",
     "historyOfTheCity": "Istorija grada",
-    "song": "Kad dođes u bilo koji grad\n\nA u bilo koji grad se dolazi vrlo kasno\n\nKad dođes vrlo kasno u bilo koji grad\n\nAko taj grad slučajno bude Valjevo...",
+    "song": "Kad dođeš u bilo koji grad\n\nA u bilo koji grad se dolazi vrlo kasno\n\nKad dođeš vrlo kasno u bilo koji grad\n\nAko taj grad slučajno bude Valjevo...",
     "bugReport": "Formular za prijavu grešaka",
     "bugReportIntro": "Opišite problem kako bismo unapredili aplikaciju.",
     "bugReportDetails": "Opišite problem",
@@ -125,7 +125,7 @@
     "aboutAppDescription": "Istražite bez napora uz VApp - Vodič kroz Valjevo, vaš džepni stručnjak za putovanja. Zaronite u suštinu svake destinacije sa detaljnim vodičima za znamenitosti, hotele, restorane, parkove i sportske objekte. Navigacija je jednostavna, a uz bogate narative o vašem okruženju svako putovanje postaje doživljaj za pamćenje. Dizajnirana za pristupačnost, naša aplikacija osigurava besprekorno iskustvo za sve putnike. Krenite na put otkrića i dozvolite nam da vas vodimo do čuda sveta, sve iz dlana vaše ruke.",
     "privacyPolicy": "Politika privatnosti",
     "buttonFor": "Dugme za {label}",
-    "songAuthor": "Stihovi Matije Bećkovića iz pesme 'Kad dođeš u bilo koji grad'",
+    "songAuthor": "Matija Bećković - \"Kad dođeš u bilo koji grad\"",
     "surface": "Površina",
     "elevation": "Nadmorska visina",
     "populationDensity": "Gustina naseljenosti",
@@ -146,9 +146,6 @@
     "cityFactsTitle": "Osnovni podaci o Valjevu",
     "openAboutDialog": "Otvori dijalog o programu.",
     "cityDayDate": "20. mart",
-
-
-
     "termsOfUse": "Uslovi korišćenja",
     "mapCredits": "Zasluge za mape",
     "legalPageUnavailable": "Stranica nije mogla da se otvori u veb pregledaču. Kopirajte link da biste je otvorili na drugi način.",

@@ -307,7 +307,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get song =>
-      'Kad dođes u bilo koji grad\n\nA u bilo koji grad se dolazi vrlo kasno\n\nKad dođes vrlo kasno u bilo koji grad\n\nAko taj grad slučajno bude Valjevo...';
+      'Kad dođeš u bilo koji grad\n\nA u bilo koji grad se dolazi vrlo kasno\n\nKad dođeš vrlo kasno u bilo koji grad\n\nAko taj grad slučajno bude Valjevo...';
 
   @override
   String get bugReport => 'Formular za prijavu grešaka';
@@ -434,8 +434,7 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get songAuthor =>
-      'Stihovi Matije Bećkovića iz pesme \'Kad dođeš u bilo koji grad\'';
+  String get songAuthor => 'Matija Bećković - \"Kad dođeš u bilo koji grad\"';
 
   @override
   String get surface => 'Površina';

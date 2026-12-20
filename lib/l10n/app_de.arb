@@ -125,7 +125,7 @@
     "aboutAppDescription": "Erkunden Sie mühelos mit VApp - Valjevo-Reiseführer, Ihrem Taschenreiseexperten. Tauchen Sie ein in das Wesen jedes Ziels mit detaillierten Führern zu Sehenswürdigkeiten, Hotels, Restaurants, Parks und Sportanlagen. Navigieren Sie mit Leichtigkeit und hören Sie sich reiche Erzählungen über Ihre Umgebung an, die jede Reise zu einem immersiven Erlebnis machen. Unsere App ist für Barrierefreiheit konzipiert und gewährleistet ein nahtloses Erlebnis für alle Reisenden. Begeben Sie sich auf eine Entdeckungsreise und lassen Sie sich von uns zu den Wundern der Welt führen, alles aus der Handfläche.",
     "privacyPolicy": "Datenschutzrichtlinie",
     "buttonFor": "Taste für {label}",
-    "songAuthor": "Matija Bećković - 'Wenn du in eine beliebige Stadt kommst'",
+    "songAuthor": "Matija Bećković - \"Wenn du in irgendeine Stadt kommst\"",
     "surface": "Fläche",
     "elevation": "Höhe über dem Meeresspiegel",
     "populationDensity": "Bevölkerungsdichte",
@@ -146,10 +146,6 @@
     "cityFactsTitle": "Wichtige Fakten über Valjevo",
     "openAboutDialog": "Öffnen Sie den Info-Dialog.",
     "cityDayDate": "20. März",
-
-
-
-
     "termsOfUse": "Nutzungsbedingungen",
     "mapCredits": "Kartencredits",
     "legalPageUnavailable": "Die Seite konnte nicht in einem Webbrowser geöffnet werden. Kopieren Sie den Link, um sie auf andere Weise zu öffnen.",

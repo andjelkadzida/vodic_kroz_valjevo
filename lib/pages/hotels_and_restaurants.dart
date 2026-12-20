@@ -23,14 +23,16 @@ class HotelsAndRestaurants extends StatelessWidget {
         localization(context).restaurantsAndHotels,
         color,
       ),
-      bottomNavigationBar:
-          const CustomBottomNavigationBar(unselectedColor: color),
+      bottomNavigationBar: const CustomBottomNavigationBar(
+        unselectedColor: color,
+      ),
       body: Container(
         width: double.infinity,
         decoration: BoxDecoration(
           image: DecorationImage(
             image: const AssetImage(
-                'images/backgroundAndCoverImages/hotelsBackground.jpg'),
+              'images/backgroundAndCoverImages/hotelsBackground.jpg',
+            ),
             fit: BoxFit.cover,
             colorFilter: photoBackgroundFilter(context),
           ),
@@ -41,8 +43,10 @@ class HotelsAndRestaurants extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final padding = (constraints.maxWidth * 0.05).clamp(16.0, 40.0);
-              final width =
-                  min(520.0, max(0.0, constraints.maxWidth - 2 * padding));
+              final width = min(
+                520.0,
+                max(0.0, constraints.maxWidth - 2 * padding),
+              );
               return SingleChildScrollView(
                 padding: EdgeInsets.all(padding),
                 child: ConstrainedBox(
@@ -54,6 +58,7 @@ class HotelsAndRestaurants extends StatelessWidget {
                       width: width,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _buildItem(
                             context,
@@ -87,8 +92,10 @@ class HotelsAndRestaurants extends StatelessWidget {
     required IconData icon,
     required VoidCallback onTap,
   }) {
-    final accent =
-        adaptiveAccentColor(context, const Color.fromRGBO(11, 20, 32, 1));
+    final accent = adaptiveAccentColor(
+      context,
+      const Color.fromRGBO(11, 20, 32, 1),
+    );
     return Semantics(
       label: localization(context).buttonFor(label),
       button: true,
@@ -131,9 +138,7 @@ class HotelsAndRestaurants extends StatelessWidget {
                             child: Text(
                               label,
                               textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
                                     color: accent,
                                     fontWeight: FontWeight.w400,

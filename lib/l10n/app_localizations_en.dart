@@ -345,6 +345,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openAboutDialog => 'Open about dialog.';
 
   @override
+  String get openInBrowserMessage =>
+      'You are about to leave the app and open this page in your web browser:';
+
+  @override
+  String get openInBrowserTitle => 'Open in browser?';
+
+  @override
+  String get openLink => 'Open';
+
+  @override
   String get openSettings => 'Open Settings';
 
   @override

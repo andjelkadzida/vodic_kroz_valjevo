@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
+import '../../helper/external_link.dart';
 import '../../localization/supported_languages.dart';
 import 'tour_photo_gallery.dart';
 
@@ -27,9 +27,9 @@ class HospitalityDetailsContent extends StatelessWidget {
   final String? website;
   final int? stars;
 
-  void _openUrl(String url) {
-    launchUrlString(url);
+  void _openUrl(BuildContext context, String url) {
     HapticFeedback.selectionClick();
+    openExternalLink(context, url);
   }
 
   @override
@@ -40,8 +40,10 @@ class HospitalityDetailsContent extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final padding = (constraints.maxWidth * 0.04).clamp(12.0, 24.0);
-          final galleryHeight =
-              (constraints.maxHeight * 0.4).clamp(160.0, 380.0);
+          final galleryHeight = (constraints.maxHeight * 0.4).clamp(
+            160.0,
+            380.0,
+          );
           return SingleChildScrollView(
             padding: EdgeInsets.all(padding),
             child: Center(
@@ -60,7 +62,7 @@ class HospitalityDetailsContent extends StatelessWidget {
                       child: Semantics(
                         link: true,
                         child: InkWell(
-                          onTap: () => _openUrl(photoSourceUrl),
+                          onTap: () => _openUrl(context, photoSourceUrl),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 48),
                             child: Padding(
@@ -93,9 +95,8 @@ class HospitalityDetailsContent extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       title,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const Divider(thickness: 2),
                     if (stars != null)
@@ -113,16 +114,14 @@ class HospitalityDetailsContent extends StatelessWidget {
                       Semantics(
                         link: true,
                         child: InkWell(
-                          onTap: () => _openUrl(website!),
+                          onTap: () => _openUrl(context, website!),
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(minHeight: 48),
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               child: Text(
                                 localization(context).website,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
+                                style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
                                       decoration: TextDecoration.underline,
                                     ),

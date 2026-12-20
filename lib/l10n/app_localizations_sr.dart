@@ -348,6 +348,16 @@ class AppLocalizationsSr extends AppLocalizations {
   String get openAboutDialog => 'Otvori dijalog o programu.';
 
   @override
+  String get openInBrowserMessage =>
+      'Napustićete aplikaciju i otvoriti ovu stranicu u veb pregledaču:';
+
+  @override
+  String get openInBrowserTitle => 'Otvoriti u pregledaču?';
+
+  @override
+  String get openLink => 'Otvori';
+
+  @override
   String get openSettings => 'Otvori podešavanja';
 
   @override
@@ -901,6 +911,16 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get openAboutDialog => 'Отвори дијалог о програму.';
 
   @override
+  String get openInBrowserMessage =>
+      'Напустићете апликацију и отворити ову страницу у веб прегледачу:';
+
+  @override
+  String get openInBrowserTitle => 'Отворити у прегледачу?';
+
+  @override
+  String get openLink => 'Отвори';
+
+  @override
   String get openSettings => 'Отвори подешавања';
 
   @override
@@ -1452,6 +1472,16 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get openAboutDialog => 'Otvori dijalog o programu.';
+
+  @override
+  String get openInBrowserMessage =>
+      'Napustićete aplikaciju i otvoriti ovu stranicu u veb pregledaču:';
+
+  @override
+  String get openInBrowserTitle => 'Otvoriti u pregledaču?';
+
+  @override
+  String get openLink => 'Otvori';
 
   @override
   String get openSettings => 'Otvori podešavanja';

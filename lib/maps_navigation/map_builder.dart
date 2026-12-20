@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 import '../helper/accessibility_theme.dart';
 import '../helper/connection_problem_view.dart';
+import '../helper/external_link.dart';
 import '../helper/images_loader_helper.dart';
 import '../helper/internet_connectivity.dart';
 import '../helper/responsive_layout.dart';
@@ -93,8 +93,10 @@ class _PlacesViewState extends State<_PlacesView> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final headerHeight =
-            min(constraints.maxHeight, max(48.0, constraints.maxHeight * 0.4));
+        final headerHeight = min(
+          constraints.maxHeight,
+          max(48.0, constraints.maxHeight * 0.4),
+        );
         return Column(
           children: [
             ConstrainedBox(
@@ -136,7 +138,9 @@ class _PlacesViewState extends State<_PlacesView> {
                             child: Icon(Icons.chevron_right),
                           ),
                           onTap: () => showDetailsPage(
-                              context, widget.buildDetailsPage(item)),
+                            context,
+                            widget.buildDetailsPage(item),
+                          ),
                         );
                       },
                     ),
@@ -297,7 +301,8 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
         },
       );
     } finally {
-      final retryAgain = mounted &&
+      final retryAgain =
+          mounted &&
           _retryTilesAgain &&
           _networkStatus.status == NetworkStatus.connected &&
           _failedTileImages.isNotEmpty;
@@ -317,7 +322,9 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
   }
 
   bool _needsFullConnectionView(
-      BuildContext context, BoxConstraints constraints) {
+    BuildContext context,
+    BoxConstraints constraints,
+  ) {
     if (!_tileConnectionFailure ||
         !constraints.hasBoundedWidth ||
         !constraints.hasBoundedHeight) {
@@ -332,8 +339,12 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
     final creditWidth = max(1.0, min(400.0, constraints.maxWidth) - 8);
     final creditStyle =
         Theme.of(context).textTheme.bodySmall ?? const TextStyle(fontSize: 12);
-    final textHeight =
-        measureTextHeight(context, _mapAttribution, creditStyle, creditWidth);
+    final textHeight = measureTextHeight(
+      context,
+      _mapAttribution,
+      creditStyle,
+      creditWidth,
+    );
     final creditHeight = max(48.0, textHeight + 8);
     return mapHeight < creditHeight;
   }
@@ -377,96 +388,97 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
         ),
       );
     }
-    return LayoutBuilder(builder: (context, constraints) {
-      if (_needsFullConnectionView(context, constraints)) {
-        _mapVisible = false;
-        _rememberCamera();
-        _activeTileProvider = null;
-        return ConnectionProblemView(
-          disconnected: false,
-          onRetry: () => _retryTiles(),
-        );
-      }
-      _mapVisible = true;
-      final tileProvider = _activeTileProvider ??= widget.tileProvider == null
-          ? NetworkTileProvider()
-          : _BorrowedTileProvider(widget.tileProvider!);
-      final tileRevision = _tileRevision;
-      return Column(
-        children: [
-          Expanded(
-            child: Column(
-              children: [
-                if (_tileConnectionFailure)
-                  Flexible(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxHeight: 160),
-                      child: ConnectionProblemView(
-                        disconnected: false,
-                        compact: true,
-                        onRetry: () => _retryTiles(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (_needsFullConnectionView(context, constraints)) {
+          _mapVisible = false;
+          _rememberCamera();
+          _activeTileProvider = null;
+          return ConnectionProblemView(
+            disconnected: false,
+            onRetry: () => _retryTiles(),
+          );
+        }
+        _mapVisible = true;
+        final tileProvider = _activeTileProvider ??= widget.tileProvider == null
+            ? NetworkTileProvider()
+            : _BorrowedTileProvider(widget.tileProvider!);
+        final tileRevision = _tileRevision;
+        return Column(
+          children: [
+            Expanded(
+              child: Column(
+                children: [
+                  if (_tileConnectionFailure)
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxHeight: 160),
+                        child: ConnectionProblemView(
+                          disconnected: false,
+                          compact: true,
+                          onRetry: () => _retryTiles(),
+                        ),
                       ),
                     ),
-                  ),
-                Expanded(
-                  key: const ValueKey('map'),
-                  flex: 2,
-                  child: FlutterMap(
-                    mapController: _mapController,
-                    options: MapOptions(
-                      initialCenter:
-                          _lastCamera?.center ?? const LatLng(44.267, 19.886),
-                      initialZoom: _lastCamera?.zoom ?? 13,
-                      initialRotation: _lastCamera?.rotation ?? 0,
-                      minZoom: widget.restrictZoom ? 10 : null,
-                      maxZoom: widget.restrictZoom ? 18 : null,
-                      onMapReady: () {
-                        if (mounted && _mapVisible) {
-                          setState(() => _mapReady = true);
-                        }
-                      },
-                    ),
-                    children: [
-                      Stack(
-                        children: [
-                          Semantics(
-                            label: localization(context).map,
-                            child: TileLayer(
-                              key: ValueKey(_tileRevision),
-                              urlTemplate:
-                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                              userAgentPackageName:
-                                  'com.andjelkadzida.vodic_kroz_valjevo',
-                              tileProvider: tileProvider,
-                              evictErrorTileStrategy:
-                                  EvictErrorTileStrategy.dispose,
-                              errorTileCallback: (tile, error, stackTrace) =>
-                                  _onTileError(tileRevision, tile, error),
-                            ),
-                          ),
-                          if (widget.markers.isNotEmpty)
-                            MarkerLayer(markers: widget.markers),
-                          const Positioned(
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            child: Align(
-                              alignment: AlignmentDirectional.bottomEnd,
-                              child: _MapCredits(),
-                            ),
-                          ),
-                        ],
+                  Expanded(
+                    key: const ValueKey('map'),
+                    flex: 2,
+                    child: FlutterMap(
+                      mapController: _mapController,
+                      options: MapOptions(
+                        initialCenter:
+                            _lastCamera?.center ?? const LatLng(44.267, 19.886),
+                        initialZoom: _lastCamera?.zoom ?? 13,
+                        initialRotation: _lastCamera?.rotation ?? 0,
+                        minZoom: widget.restrictZoom ? 10 : null,
+                        maxZoom: widget.restrictZoom ? 18 : null,
+                        onMapReady: () {
+                          if (mounted && _mapVisible) {
+                            setState(() => _mapReady = true);
+                          }
+                        },
                       ),
-                    ],
+                      children: [
+                        Stack(
+                          children: [
+                            Semantics(
+                              label: localization(context).map,
+                              child: TileLayer(
+                                key: ValueKey(_tileRevision),
+                                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName:
+                                    'com.andjelkadzida.vodic_kroz_valjevo',
+                                tileProvider: tileProvider,
+                                evictErrorTileStrategy:
+                                    EvictErrorTileStrategy.dispose,
+                                errorTileCallback: (tile, error, stackTrace) =>
+                                    _onTileError(tileRevision, tile, error),
+                              ),
+                            ),
+                            if (widget.markers.isNotEmpty)
+                              MarkerLayer(markers: widget.markers),
+                            const Positioned(
+                              bottom: 0,
+                              left: 0,
+                              right: 0,
+                              child: Align(
+                                alignment: AlignmentDirectional.bottomEnd,
+                                child: _MapCredits(),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          _MapControls(controller: _mapController, enabled: _mapReady),
-        ],
-      );
-    });
+            _MapControls(controller: _mapController, enabled: _mapReady),
+          ],
+        );
+      },
+    );
   }
 
   Widget _connectionError(BuildContext context) {
@@ -477,8 +489,8 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
           Text(localization(context).errorLoadingData),
           IconButton(
             onPressed: _retry,
-            tooltip:
-                MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+            tooltip: MaterialLocalizations.of(context)
+                .refreshIndicatorSemanticLabel,
             icon: Icon(
               Icons.refresh,
               semanticLabel: MaterialLocalizations.of(context)
@@ -508,12 +520,11 @@ class _BorrowedTileProvider extends TileProvider {
     TileCoordinates coordinates,
     TileLayer options,
     Future<void> cancelLoading,
-  ) =>
-      provider.getImageWithCancelLoadingSupport(
-        coordinates,
-        options,
-        cancelLoading,
-      );
+  ) => provider.getImageWithCancelLoadingSupport(
+    coordinates,
+    options,
+    cancelLoading,
+  );
 }
 
 class _MapControls extends StatelessWidget {
@@ -551,8 +562,10 @@ class _MapControls extends StatelessWidget {
           IconButton(
             tooltip: messages.moveMapDown,
             onPressed: enabled ? () => _move(const Offset(0, 96)) : null,
-            icon:
-                Icon(Icons.arrow_downward, semanticLabel: messages.moveMapDown),
+            icon: Icon(
+              Icons.arrow_downward,
+              semanticLabel: messages.moveMapDown,
+            ),
           ),
           IconButton(
             tooltip: messages.moveMapLeft,
@@ -562,8 +575,10 @@ class _MapControls extends StatelessWidget {
           IconButton(
             tooltip: messages.moveMapRight,
             onPressed: enabled ? () => _move(const Offset(96, 0)) : null,
-            icon:
-                Icon(Icons.arrow_forward, semanticLabel: messages.moveMapRight),
+            icon: Icon(
+              Icons.arrow_forward,
+              semanticLabel: messages.moveMapRight,
+            ),
           ),
           IconButton(
             tooltip: messages.zoomOut,
@@ -580,8 +595,10 @@ class _MapControls extends StatelessWidget {
             onPressed: enabled
                 ? () => controller.move(const LatLng(44.267, 19.886), 13)
                 : null,
-            icon: Icon(Icons.center_focus_strong,
-                semanticLabel: messages.resetMap),
+            icon: Icon(
+              Icons.center_focus_strong,
+              semanticLabel: messages.resetMap,
+            ),
           ),
         ],
       ),
@@ -600,8 +617,10 @@ class _MapCredits extends StatelessWidget {
       child: Material(
         color: surfaceColor(context),
         child: InkWell(
-          onTap: () =>
-              launchUrlString('https://www.openstreetmap.org/copyright'),
+          onTap: () => openExternalLink(
+            context,
+            'https://www.openstreetmap.org/copyright',
+          ),
           child: Semantics(
             link: true,
             label: '${localization(context).mapCredits}: $_mapAttribution',
@@ -613,9 +632,9 @@ class _MapCredits extends StatelessWidget {
                   child: Text(
                     _mapAttribution,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: linkColor(context),
-                          decoration: TextDecoration.underline,
-                        ),
+                      color: linkColor(context),
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
                 ),
               ),

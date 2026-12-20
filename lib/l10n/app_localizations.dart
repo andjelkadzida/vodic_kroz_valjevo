@@ -630,6 +630,24 @@ abstract class AppLocalizations {
   /// **'Open about dialog.'**
   String get openAboutDialog;
 
+  /// No description provided for @openInBrowserMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are about to leave the app and open this page in your web browser:'**
+  String get openInBrowserMessage;
+
+  /// No description provided for @openInBrowserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser?'**
+  String get openInBrowserTitle;
+
+  /// No description provided for @openLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLink;
+
   /// No description provided for @openSettings.
   ///
   /// In en, this message translates to:

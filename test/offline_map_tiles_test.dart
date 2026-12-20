@@ -27,12 +27,15 @@ void main() {
     _MapLayout('short large text', Size(320, 400), 3, false),
   ];
   for (final layout in layouts) {
-    testWidgets('map tile connection guidance works with ${layout.name}',
-        (tester) async {
-      const connectivity =
-          MethodChannel('dev.fluttercommunity.plus/connectivity');
-      const events =
-          MethodChannel('dev.fluttercommunity.plus/connectivity_status');
+    testWidgets('map tile connection guidance works with ${layout.name}', (
+      tester,
+    ) async {
+      const connectivity = MethodChannel(
+        'dev.fluttercommunity.plus/connectivity',
+      );
+      const events = MethodChannel(
+        'dev.fluttercommunity.plus/connectivity_status',
+      );
       const settings = MethodChannel('com.spencerccf.app_settings/methods');
       const urlLauncher = MethodChannel('plugins.flutter.io/url_launcher');
       final settingsCalls = <MethodCall>[];
@@ -92,13 +95,21 @@ void main() {
           );
           final creditNode = tester.getSemantics(creditLink);
           expect(creditNode.label, contains('OpenStreetMap'));
-          expect(creditNode.getSemanticsData().hasAction(SemanticsAction.tap),
-              isTrue);
+          expect(
+            creditNode.getSemanticsData().hasAction(SemanticsAction.tap),
+            isTrue,
+          );
           await tester.tap(credits);
           await tester.pump();
+          // The link asks before leaving the app.
+          expect(openedUrls, isEmpty);
+          await tester.tap(find.text(messages.openLink));
+          await tester.pump();
+          await tester.pump();
           expect(openedUrls, ['https://www.openstreetmap.org/copyright']);
-          final controller =
-              tester.widget<FlutterMap>(find.byType(FlutterMap)).mapController!;
+          final controller = tester
+              .widget<FlutterMap>(find.byType(FlutterMap))
+              .mapController!;
           final zoom = find.byWidgetPredicate(
             (widget) =>
                 widget is IconButton && widget.tooltip == messages.zoomIn,
@@ -117,8 +128,10 @@ void main() {
           expect(credits, findsNothing);
         }
         final settingsButton = find.text(messages.openSettings);
-        await Scrollable.ensureVisible(tester.element(settingsButton),
-            alignment: 0.5);
+        await Scrollable.ensureVisible(
+          tester.element(settingsButton),
+          alignment: 0.5,
+        );
         await tester.pump();
         expect(settingsButton.hitTestable(), findsOneWidget);
         await tester.tap(settingsButton);
@@ -178,12 +191,15 @@ void main() {
     });
   }
 
-  testWidgets('the real network tile provider reports client failures',
-      (tester) async {
-    const connectivity =
-        MethodChannel('dev.fluttercommunity.plus/connectivity');
-    const events =
-        MethodChannel('dev.fluttercommunity.plus/connectivity_status');
+  testWidgets('the real network tile provider reports client failures', (
+    tester,
+  ) async {
+    const connectivity = MethodChannel(
+      'dev.fluttercommunity.plus/connectivity',
+    );
+    const events = MethodChannel(
+      'dev.fluttercommunity.plus/connectivity_status',
+    );
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(connectivity, (_) async => ['wifi']);
@@ -224,7 +240,8 @@ void main() {
                 )
                 .evaluate()
                 .isNotEmpty,
-        debug: () => 'requests=$requestsBeforeRetry/${client.requests}, '
+        debug: () =>
+            'requests=$requestsBeforeRetry/${client.requests}, '
             'notice=${find.text(messages.connectionProblem).evaluate().length}, '
             'images=${find.byType(RawImage).evaluate().length}',
       );
@@ -239,17 +256,22 @@ void main() {
     expect(client.closeCount, 1);
   });
 
-  testWidgets('the real tile provider reloads when a connection returns',
-      (tester) async {
-    const connectivity =
-        MethodChannel('dev.fluttercommunity.plus/connectivity');
-    const events =
-        MethodChannel('dev.fluttercommunity.plus/connectivity_status');
+  testWidgets('the real tile provider reloads when a connection returns', (
+    tester,
+  ) async {
+    const connectivity = MethodChannel(
+      'dev.fluttercommunity.plus/connectivity',
+    );
+    const events = MethodChannel(
+      'dev.fluttercommunity.plus/connectivity_status',
+    );
     var connected = true;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
-        connectivity, (_) async => [connected ? 'wifi' : 'none']);
+      connectivity,
+      (_) async => [connected ? 'wifi' : 'none'],
+    );
     messenger.setMockMethodCallHandler(events, (_) async => null);
     final client = _ControlledHttpClient();
     final provider = _ControlledNetworkTileProvider('reconnect', client);
@@ -288,7 +310,8 @@ void main() {
                 )
                 .evaluate()
                 .isNotEmpty,
-        debug: () => 'requests=$requestsBeforeReconnect/${client.requests}, '
+        debug: () =>
+            'requests=$requestsBeforeReconnect/${client.requests}, '
             'notice=${find.text(messages.connectionProblem).evaluate().length}',
       );
       expect(find.text(messages.noInternetConnection), findsNothing);
@@ -303,85 +326,94 @@ void main() {
   });
 
   testWidgets(
-      'a reconnect during tile eviction finishes without duplicate retries',
-      (tester) async {
-    const connectivity =
-        MethodChannel('dev.fluttercommunity.plus/connectivity');
-    const events =
-        MethodChannel('dev.fluttercommunity.plus/connectivity_status');
-    var connected = true;
-    final gate = Completer<void>();
-    final provider = _ControlledTileProvider()..evictionGate = gate.future;
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(
-        connectivity, (_) async => [connected ? 'wifi' : 'none']);
-    messenger.setMockMethodCallHandler(events, (_) async => null);
-    try {
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: MapPage(tileProvider: provider),
-        ),
+    'a reconnect during tile eviction finishes without duplicate retries',
+    (tester) async {
+      const connectivity = MethodChannel(
+        'dev.fluttercommunity.plus/connectivity',
       );
-      final context = tester.element(find.byType(MapPage));
-      final messages = AppLocalizations.of(context)!;
-      await waitForWidgetCondition(
-        tester,
-        () => find.text(messages.connectionProblem).evaluate().isNotEmpty,
+      const events = MethodChannel(
+        'dev.fluttercommunity.plus/connectivity_status',
       );
-      final retry = find.text(messages.retryConnection);
-      await tester.ensureVisible(retry);
-      await tester.pump();
-      await tester.tap(retry);
-      await tester.pump();
-      await tester.pump();
-      expect(provider.evictions, greaterThan(0));
-      final evictionsBeforeReconnect = provider.evictions;
+      var connected = true;
+      final gate = Completer<void>();
+      final provider = _ControlledTileProvider()..evictionGate = gate.future;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(
+        connectivity,
+        (_) async => [connected ? 'wifi' : 'none'],
+      );
+      messenger.setMockMethodCallHandler(events, (_) async => null);
+      try {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: MapPage(tileProvider: provider),
+          ),
+        );
+        final context = tester.element(find.byType(MapPage));
+        final messages = AppLocalizations.of(context)!;
+        await waitForWidgetCondition(
+          tester,
+          () => find.text(messages.connectionProblem).evaluate().isNotEmpty,
+        );
+        final retry = find.text(messages.retryConnection);
+        await tester.ensureVisible(retry);
+        await tester.pump();
+        await tester.tap(retry);
+        await tester.pump();
+        await tester.pump();
+        expect(provider.evictions, greaterThan(0));
+        final evictionsBeforeReconnect = provider.evictions;
 
-      connected = false;
-      await NetworkStatusMonitor.instance.refresh();
-      await tester.pump();
-      expect(find.text(messages.noInternetConnection), findsOneWidget);
-      provider.offline = false;
-      connected = true;
-      await NetworkStatusMonitor.instance.refresh();
-      await tester.pump();
-      gate.complete();
-      await waitForWidgetCondition(
-        tester,
-        () =>
-            find.byType(FlutterMap).evaluate().isNotEmpty &&
-            find.text(messages.connectionProblem).evaluate().isEmpty &&
-            find
-                .byWidgetPredicate(
-                  (widget) => widget is RawImage && widget.image != null,
-                )
-                .evaluate()
-                .isNotEmpty,
-        debug: () =>
-            'evictions=$evictionsBeforeReconnect/${provider.evictions}, '
-            'map=${find.byType(FlutterMap).evaluate().length}, '
-            'notice=${find.text(messages.connectionProblem).evaluate().length}, '
-            'status=${NetworkStatusMonitor.instance.status}',
-      );
-      expect(provider.evictions, evictionsBeforeReconnect);
-      expect(tester.takeException(), isNull);
-    } finally {
-      if (!gate.isCompleted) gate.complete();
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-      messenger.setMockMethodCallHandler(connectivity, null);
-      messenger.setMockMethodCallHandler(events, null);
-    }
-  });
+        connected = false;
+        await NetworkStatusMonitor.instance.refresh();
+        await tester.pump();
+        expect(find.text(messages.noInternetConnection), findsOneWidget);
+        provider.offline = false;
+        connected = true;
+        await NetworkStatusMonitor.instance.refresh();
+        await tester.pump();
+        gate.complete();
+        await waitForWidgetCondition(
+          tester,
+          () =>
+              find.byType(FlutterMap).evaluate().isNotEmpty &&
+              find.text(messages.connectionProblem).evaluate().isEmpty &&
+              find
+                  .byWidgetPredicate(
+                    (widget) => widget is RawImage && widget.image != null,
+                  )
+                  .evaluate()
+                  .isNotEmpty,
+          debug: () =>
+              'evictions=$evictionsBeforeReconnect/${provider.evictions}, '
+              'map=${find.byType(FlutterMap).evaluate().length}, '
+              'notice=${find.text(messages.connectionProblem).evaluate().length}, '
+              'status=${NetworkStatusMonitor.instance.status}',
+        );
+        expect(provider.evictions, evictionsBeforeReconnect);
+        expect(tester.takeException(), isNull);
+      } finally {
+        if (!gate.isCompleted) gate.complete();
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        messenger.setMockMethodCallHandler(connectivity, null);
+        messenger.setMockMethodCallHandler(events, null);
+      }
+    },
+  );
 }
 
 class _MapLayout {
   const _MapLayout(
-      this.name, this.size, this.textScale, this.mapVisibleDuringFailure);
+    this.name,
+    this.size,
+    this.textScale,
+    this.mapVisibleDuringFailure,
+  );
 
   final String name;
   final Size size;
@@ -433,10 +465,11 @@ class _OfflineImageProvider extends ImageProvider<_OfflineImageProvider> {
 
   @override
   ImageStreamCompleter loadImage(
-          _OfflineImageProvider key, ImageDecoderCallback decode) =>
-      OneFrameImageStreamCompleter(
-        Future<ImageInfo>.error(const SocketException('network unavailable')),
-      );
+    _OfflineImageProvider key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(
+    Future<ImageInfo>.error(const SocketException('network unavailable')),
+  );
 
   @override
   Future<bool> evict({
@@ -451,7 +484,7 @@ class _OfflineImageProvider extends ImageProvider<_OfflineImageProvider> {
 
 class _ControlledNetworkTileProvider extends NetworkTileProvider {
   _ControlledNetworkTileProvider(this.namespace, http.BaseClient client)
-      : super(httpClient: client);
+    : super(httpClient: client);
 
   final String namespace;
 

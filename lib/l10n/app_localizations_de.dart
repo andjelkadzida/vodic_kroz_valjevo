@@ -349,6 +349,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get openAboutDialog => 'Öffnen Sie den Info-Dialog.';
 
   @override
+  String get openInBrowserMessage =>
+      'Sie verlassen die App und öffnen diese Seite in Ihrem Webbrowser:';
+
+  @override
+  String get openInBrowserTitle => 'Im Browser öffnen?';
+
+  @override
+  String get openLink => 'Öffnen';
+
+  @override
   String get openSettings => 'Einstellungen öffnen';
 
   @override

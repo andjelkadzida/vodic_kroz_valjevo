@@ -434,8 +434,7 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get songAuthor =>
-      'Stihovi Matije Bećkovića iz pesme \'Kad dođeš u bilo koji grad\'';
+  String get songAuthor => 'Matija Bećković - \"Kad dođeš u bilo koji grad\"';
 
   @override
   String get surface => 'Površina';

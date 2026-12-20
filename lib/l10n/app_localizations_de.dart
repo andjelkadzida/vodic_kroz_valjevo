@@ -438,7 +438,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get songAuthor =>
-      'Matija Bećković - \'Wenn du in eine beliebige Stadt kommst\'';
+      'Matija Bećković - \"Wenn du in irgendeine Stadt kommst\"';
 
   @override
   String get surface => 'Fläche';

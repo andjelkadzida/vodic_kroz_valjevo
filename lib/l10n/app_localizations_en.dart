@@ -429,7 +429,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get songAuthor => 'Matija Bećković - \'When You Come to Any City\'';
+  String get songAuthor => 'Matija Bećković - \"When You Come to Any City\"';
 
   @override
   String get surface => 'Surface';

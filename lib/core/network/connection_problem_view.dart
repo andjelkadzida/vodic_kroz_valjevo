@@ -11,7 +11,7 @@ import '../theme/app_theme.dart';
 import 'internet_connectivity.dart';
 
 String networkSettingsGuidance(BuildContext context) {
-  final messages = localization(context);
+  final messages = context.l10n;
   return defaultTargetPlatform == TargetPlatform.iOS
       ? messages.networkSettingsIosHint
       : messages.networkSettingsHint;
@@ -30,7 +30,7 @@ Future<void> openNetworkSettings(BuildContext context) async {
       error: error,
       stackTrace: stackTrace,
       operation: 'Opening network settings',
-      message: (context) => localization(context).networkSettingsFailed,
+      message: (context) => context.l10n.networkSettingsFailed,
       hint: networkSettingsGuidance,
     );
   }
@@ -69,7 +69,7 @@ Future<void> showOperationFailure(
             style: TextButton.styleFrom(
               minimumSize: AppDimensions.minTapTargetSize,
             ),
-            child: Text(localization(dialogContext).ok),
+            child: Text(dialogContext.l10n.ok),
           ),
         ],
       );
@@ -84,7 +84,7 @@ Future<void> showConnectionProblemDialog(
   return showDialog<void>(
     context: context,
     builder: (dialogContext) {
-      final messages = localization(dialogContext);
+      final messages = dialogContext.l10n;
       final height = (MediaQuery.sizeOf(dialogContext).height - 32).clamp(
         0.0,
         double.infinity,
@@ -138,7 +138,7 @@ class ConnectionProblemView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final messages = localization(context);
+    final messages = context.l10n;
     final message = disconnected
         ? messages.noInternetConnection
         : messages.connectionProblem;

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
+import 'package:vodic_kroz_valjevo/localization/l10n_extension.dart';
 
 import '../../data/tour_data_service.dart';
 import '../../core/theme/app_theme.dart';
@@ -9,7 +10,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/tour_image.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../core/layout/responsive_layout.dart';
-import '../../localization/supported_languages.dart';
 import '../map/directions_launcher.dart';
 import '../../core/navigation/bottom_navigation.dart';
 import '../../core/navigation/custom_app_bar.dart';
@@ -24,11 +24,11 @@ class SightsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = localization(context).localeName;
+    final languageCode = context.l10n.localeName;
     return Scaffold(
       appBar: customAppBar(
         context,
-        localization(context).sights,
+        context.l10n.sights,
         AppColors.sights,
         onRefresh: () =>
             TourDataService.instance.refresh(TourCollection.sights),
@@ -103,7 +103,7 @@ class SightsPage extends StatelessWidget {
             .fold<double>(0, max);
         final navigationHeight = measureTextHeight(
           context,
-          localization(context).startNavigation,
+          context.l10n.startNavigation,
           navigationStyle,
           max(1, itemWidth - 24),
         );
@@ -174,7 +174,7 @@ class SightListItem extends StatelessWidget {
             child: InkWell(
               onTap: showDetails,
               child: Semantics(
-                label: localization(context).tapToSeeSightDetails(title),
+                label: context.l10n.tapToSeeSightDetails(title),
                 child: TourImage(
                   image: sightData['sight_image_path'] as String,
                   cacheWidth: cacheWidth,
@@ -191,7 +191,7 @@ class SightListItem extends StatelessWidget {
               children: [
                 Semantics(
                   button: true,
-                  label: localization(context).tapToSeeSightDetails(title),
+                  label: context.l10n.tapToSeeSightDetails(title),
                   child: InkWell(
                     onTap: showDetails,
                     child: ConstrainedBox(
@@ -214,7 +214,7 @@ class SightListItem extends StatelessWidget {
                   child: SpeechControls(
                     contentId: 'sight-title:${sightData['id']}',
                     text: title,
-                    readLabel: localization(context).tapToHearSightName,
+                    readLabel: context.l10n.tapToHearSightName,
                   ),
                 ),
               ],
@@ -222,7 +222,7 @@ class SightListItem extends StatelessWidget {
           ),
           Semantics(
             button: true,
-            onTapHint: localization(context).tapToNavigateToSight,
+            onTapHint: context.l10n.tapToNavigateToSight,
             child: InkWell(
               onTap: () => mapScreen.navigateToDestination(
                 context,
@@ -241,7 +241,7 @@ class SightListItem extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      localization(context).startNavigation,
+                      context.l10n.startNavigation,
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ),

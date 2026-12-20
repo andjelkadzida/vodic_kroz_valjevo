@@ -16,7 +16,7 @@ class HotelDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = localization(context).localeName;
+    final languageCode = context.l10n.localeName;
     return RemoteDataBuilder<Map<String, dynamic>>(
       queryKey: '$hotelId:$languageCode',
       load: () => TourDataService.instance.get(
@@ -49,11 +49,11 @@ class HotelDetailsPage extends StatelessWidget {
               data['hotel_image_path'] as String,
               data['hotel_image_path2'] as String,
             ],
-            imageLabel: localization(context).hotelImage,
+            imageLabel: context.l10n.hotelImage,
             photoSourceUrl: website,
             website: website,
             stars: data['noStars'] as int,
-            navigationHint: localization(context).tapToNavigateToHotel,
+            navigationHint: context.l10n.tapToNavigateToHotel,
             onNavigate: () => DirectionsLauncher().navigateToDestination(
               context,
               data['latitude'],

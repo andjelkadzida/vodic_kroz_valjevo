@@ -202,7 +202,7 @@ class BugReportPageState extends State<BugReportPage> {
         _file = null;
       });
       HapticFeedback.mediumImpact();
-      _showMessage(localization(context).bugReportSent);
+      _showMessage(context.l10n.bugReportSent);
     } catch (error) {
       debugPrint('Bug report submission failed: ${error.runtimeType}');
       if (!mounted) return;
@@ -224,7 +224,7 @@ class BugReportPageState extends State<BugReportPage> {
           }
         }
       } else {
-        _showMessage(localization(context).submissionFailed);
+        _showMessage(context.l10n.submissionFailed);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -241,7 +241,7 @@ class BugReportPageState extends State<BugReportPage> {
       setState(() => _file = result.files.first);
     } catch (error) {
       debugPrint('File selection failed: ${error.runtimeType}');
-      if (mounted) _showMessage(localization(context).fileSelectionFailed);
+      if (mounted) _showMessage(context.l10n.fileSelectionFailed);
     }
   }
 
@@ -253,10 +253,7 @@ class BugReportPageState extends State<BugReportPage> {
           duration: const Duration(seconds: 5),
           behavior: SnackBarBehavior.floating,
           content: Text(message),
-          action: SnackBarAction(
-            label: localization(context).ok,
-            onPressed: () {},
-          ),
+          action: SnackBarAction(label: context.l10n.ok, onPressed: () {}),
         ),
       );
   }
@@ -317,9 +314,7 @@ class BugReportPageState extends State<BugReportPage> {
         maxLines: null,
         decoration: _inputDecoration(
           readOnly: true,
-          hintText: unavailable
-              ? localization(context).deviceInfoNotAvailable
-              : null,
+          hintText: unavailable ? context.l10n.deviceInfoNotAvailable : null,
         ),
       ),
     );
@@ -375,7 +370,7 @@ class BugReportPageState extends State<BugReportPage> {
   }
 
   Widget _buildReportForm() {
-    final messages = localization(context);
+    final messages = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -567,11 +562,7 @@ class BugReportPageState extends State<BugReportPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: customAppBar(
-        context,
-        localization(context).bugReport,
-        _accentColor,
-      ),
+      appBar: customAppBar(context, context.l10n.bugReport, _accentColor),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: _accentColor,
       ),
@@ -611,7 +602,7 @@ class BugReportPageState extends State<BugReportPage> {
                 color: Colors.black26,
                 child: Center(
                   child: CircularProgressIndicator(
-                    semanticsLabel: localization(context).loading,
+                    semanticsLabel: context.l10n.loading,
                   ),
                 ),
               ),

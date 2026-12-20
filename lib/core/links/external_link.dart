@@ -67,7 +67,7 @@ class _LeaveAppDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final messages = localization(context);
+    final messages = context.l10n;
     final buttonStyle = _buttonStyle();
     return AlertDialog(
       scrollable: true,
@@ -130,7 +130,7 @@ class _LinkUnavailableDialogState extends State<_LinkUnavailableDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final messages = localization(context);
+    final messages = context.l10n;
     final buttonStyle = _buttonStyle();
     return AlertDialog(
       scrollable: true,

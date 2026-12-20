@@ -225,7 +225,7 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                     ),
                     loadingBuilder: (context, _) => Center(
                       child: CircularProgressIndicator(
-                        semanticsLabel: localization(context).loading,
+                        semanticsLabel: context.l10n.loading,
                       ),
                     ),
                   ),
@@ -246,20 +246,22 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                         minWidth: AppDimensions.minTapTarget,
                         minHeight: AppDimensions.minTapTarget,
                       ),
-                      tooltip: localization(context).previousPhoto,
+                      tooltip: context.l10n.previousPhoto,
                       onPressed: _current > 0
                           ? () => _changePage(_current - 1)
                           : null,
                       icon: Icon(
                         Icons.chevron_left,
-                        semanticLabel: localization(context).previousPhoto,
+                        semanticLabel: context.l10n.previousPhoto,
                       ),
                     ),
                     Semantics(
                       liveRegion: true,
                       child: Text(
-                        localization(context)
-                            .positionInList(_current + 1, widget.images.length),
+                        context.l10n.positionInList(
+                          _current + 1,
+                          widget.images.length,
+                        ),
                       ),
                     ),
                     IconButton(
@@ -267,13 +269,13 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                         minWidth: AppDimensions.minTapTarget,
                         minHeight: AppDimensions.minTapTarget,
                       ),
-                      tooltip: localization(context).nextPhoto,
+                      tooltip: context.l10n.nextPhoto,
                       onPressed: _current + 1 < widget.images.length
                           ? () => _changePage(_current + 1)
                           : null,
                       icon: Icon(
                         Icons.chevron_right,
-                        semanticLabel: localization(context).nextPhoto,
+                        semanticLabel: context.l10n.nextPhoto,
                       ),
                     ),
                     IconButton(
@@ -281,13 +283,13 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                         minWidth: AppDimensions.minTapTarget,
                         minHeight: AppDimensions.minTapTarget,
                       ),
-                      tooltip: localization(context).zoomOut,
+                      tooltip: context.l10n.zoomOut,
                       onPressed: base != null && scale != null && scale > base
                           ? () => _zoom(1 / 1.5, base)
                           : null,
                       icon: Icon(
                         Icons.zoom_out,
-                        semanticLabel: localization(context).zoomOut,
+                        semanticLabel: context.l10n.zoomOut,
                       ),
                     ),
                     IconButton(
@@ -295,14 +297,14 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                         minWidth: AppDimensions.minTapTarget,
                         minHeight: AppDimensions.minTapTarget,
                       ),
-                      tooltip: localization(context).zoomIn,
+                      tooltip: context.l10n.zoomIn,
                       onPressed:
                           base != null && scale != null && scale < base * 5
                           ? () => _zoom(1.5, base)
                           : null,
                       icon: Icon(
                         Icons.zoom_in,
-                        semanticLabel: localization(context).zoomIn,
+                        semanticLabel: context.l10n.zoomIn,
                       ),
                     ),
                     IconButton(
@@ -310,7 +312,7 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                         minWidth: AppDimensions.minTapTarget,
                         minHeight: AppDimensions.minTapTarget,
                       ),
-                      tooltip: localization(context).resetZoom,
+                      tooltip: context.l10n.resetZoom,
                       onPressed: base == null
                           ? null
                           : () => controller.updateMultiple(
@@ -319,7 +321,7 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                             ),
                       icon: Icon(
                         Icons.fit_screen,
-                        semanticLabel: localization(context).resetZoom,
+                        semanticLabel: context.l10n.resetZoom,
                       ),
                     ),
                     if (base != null && scale != null && scale > base) ...[
@@ -328,11 +330,11 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                           minWidth: AppDimensions.minTapTarget,
                           minHeight: AppDimensions.minTapTarget,
                         ),
-                        tooltip: localization(context).movePhotoUp,
+                        tooltip: context.l10n.movePhotoUp,
                         onPressed: () => _moveImage(const Offset(0, -48)),
                         icon: Icon(
                           Icons.arrow_upward,
-                          semanticLabel: localization(context).movePhotoUp,
+                          semanticLabel: context.l10n.movePhotoUp,
                         ),
                       ),
                       IconButton(
@@ -340,11 +342,11 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                           minWidth: AppDimensions.minTapTarget,
                           minHeight: AppDimensions.minTapTarget,
                         ),
-                        tooltip: localization(context).movePhotoDown,
+                        tooltip: context.l10n.movePhotoDown,
                         onPressed: () => _moveImage(const Offset(0, 48)),
                         icon: Icon(
                           Icons.arrow_downward,
-                          semanticLabel: localization(context).movePhotoDown,
+                          semanticLabel: context.l10n.movePhotoDown,
                         ),
                       ),
                       IconButton(
@@ -352,11 +354,11 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                           minWidth: AppDimensions.minTapTarget,
                           minHeight: AppDimensions.minTapTarget,
                         ),
-                        tooltip: localization(context).movePhotoLeft,
+                        tooltip: context.l10n.movePhotoLeft,
                         onPressed: () => _moveImage(const Offset(-48, 0)),
                         icon: Icon(
                           Icons.arrow_back,
-                          semanticLabel: localization(context).movePhotoLeft,
+                          semanticLabel: context.l10n.movePhotoLeft,
                         ),
                       ),
                       IconButton(
@@ -364,11 +366,11 @@ class _TourPhotoGalleryState extends State<TourPhotoGallery> {
                           minWidth: AppDimensions.minTapTarget,
                           minHeight: AppDimensions.minTapTarget,
                         ),
-                        tooltip: localization(context).movePhotoRight,
+                        tooltip: context.l10n.movePhotoRight,
                         onPressed: () => _moveImage(const Offset(48, 0)),
                         icon: Icon(
                           Icons.arrow_forward,
-                          semanticLabel: localization(context).movePhotoRight,
+                          semanticLabel: context.l10n.movePhotoRight,
                         ),
                       ),
                     ],

@@ -16,7 +16,7 @@ class Language {
   final String name;
 
   /// Selection key stored in SharedPreferences and passed to
-  /// LocaleScope.select(): SERBIAN_LATIN, SERBIAN_CYRL, ENGLISH or GERMAN.
+  /// LocaleScope.select(): one of the LanguageKeys values.
   final String key;
 
   const Language(this.id, this.flag, this.name, this.key);
@@ -28,10 +28,10 @@ class Language {
   /// current one, so someone who lands in the wrong language can still find
   /// theirs.
   static const List<Language> nativeLanguages = <Language>[
-    Language(1, '🇷🇸', 'Srpski (latinica)', SERBIAN_LATIN),
-    Language(2, '🇷🇸', 'Српски (ћирилица)', SERBIAN_CYRL),
-    Language(3, '🇺🇸', 'English', ENGLISH),
-    Language(4, '🇩🇪', 'Deutsch', GERMAN),
+    Language(1, '🇷🇸', 'Srpski (latinica)', LanguageKeys.serbianLatin),
+    Language(2, '🇷🇸', 'Српски (ћирилица)', LanguageKeys.serbianCyrillic),
+    Language(3, '🇺🇸', 'English', LanguageKeys.english),
+    Language(4, '🇩🇪', 'Deutsch', LanguageKeys.german),
   ];
 
   static List<Language> languageList(BuildContext context) => nativeLanguages;
@@ -63,7 +63,7 @@ class LanguageButton extends StatelessWidget {
       width: double.infinity,
       child: Semantics(
         button: true,
-        label: localization(context).changeLanguageLabel(language.name),
+        label: context.l10n.changeLanguageLabel(language.name),
         child: InkWell(
           onTap: () => _select(context),
           child: ConstrainedBox(
@@ -138,7 +138,7 @@ Future<bool?> showLanguageMenu(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Semantics(
                     child: Text(
-                      localization(context).chooseLanguage,
+                      context.l10n.chooseLanguage,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w500),
@@ -149,8 +149,7 @@ Future<bool?> showLanguageMenu(
                   (language) => Semantics(
                     button: true,
                     enabled: true,
-                    onTapHint: localization(context)
-                        .selectLanguageLabel(language.name),
+                    onTapHint: context.l10n.selectLanguageLabel(language.name),
                     child: LanguageButton(
                       language: language,
                       calledFromNavBar: calledFromNavBar,

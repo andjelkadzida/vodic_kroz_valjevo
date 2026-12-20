@@ -11,7 +11,7 @@ Future<void> showSettingsDialog(BuildContext context) => showDialog<void>(
       ? AnimationStyle.noAnimation
       : null,
   builder: (context) {
-    final messages = localization(context);
+    final messages = context.l10n;
     return AlertDialog(
       scrollable: true,
       insetPadding: AppDimensions.dialogInset,
@@ -62,7 +62,7 @@ class _AppearanceSettingsState extends State<AppearanceSettings> {
         error: error,
         stackTrace: stackTrace,
         operation: 'Saving appearance',
-        message: (context) => localization(context).appearanceSaveFailed,
+        message: (context) => context.l10n.appearanceSaveFailed,
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -73,7 +73,7 @@ class _AppearanceSettingsState extends State<AppearanceSettings> {
   Widget build(BuildContext context) {
     final controller = ThemeScope.maybeOf(context);
     if (controller == null) return const SizedBox.shrink();
-    final messages = localization(context);
+    final messages = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -31,7 +31,7 @@ class HomePage extends StatelessWidget {
                   1,
                   (width * MediaQuery.devicePixelRatioOf(context)).ceil(),
                 ),
-                semanticLabel: localization(context).valjevoCityImage,
+                semanticLabel: context.l10n.valjevoCityImage,
               );
             },
           ),
@@ -62,7 +62,7 @@ class HomePage extends StatelessWidget {
                         children: [
                           const SizedBox(height: 8),
                           Text(
-                            localization(context).song,
+                            context.l10n.song,
                             style: Theme.of(context).textTheme.titleLarge
                                 ?.copyWith(
                                   color: Colors.white,
@@ -72,7 +72,7 @@ class HomePage extends StatelessWidget {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            localization(context).songAuthor,
+                            context.l10n.songAuthor,
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(color: Colors.white),
                             textAlign: TextAlign.center,
@@ -80,7 +80,7 @@ class HomePage extends StatelessWidget {
                           const SizedBox(height: 24),
                           Semantics(
                             button: true,
-                            label: localization(context).getStarted,
+                            label: context.l10n.getStarted,
                             child: ElevatedButton(
                               onPressed: () {
                                 HapticFeedback.selectionClick();
@@ -95,7 +95,7 @@ class HomePage extends StatelessWidget {
                                   vertical: 12,
                                 ),
                               ),
-                              child: Text(localization(context).getStarted),
+                              child: Text(context.l10n.getStarted),
                             ),
                           ),
                           const SizedBox(height: 8),

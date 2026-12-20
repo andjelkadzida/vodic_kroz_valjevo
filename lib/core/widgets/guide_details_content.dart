@@ -67,7 +67,7 @@ class GuideDetailsContent extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               child: Text(
-                                localization(context).startNavigation,
+                                context.l10n.startNavigation,
                                 style: Theme.of(context).textTheme.bodyLarge,
                               ),
                             ),
@@ -84,7 +84,7 @@ class GuideDetailsContent extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              localization(context).details,
+                              context.l10n.details,
                               style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(
                                     color: onSurfaceColor(context),

@@ -13,11 +13,11 @@ class HotelsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = localization(context).localeName;
+    final languageCode = context.l10n.localeName;
     return Scaffold(
       appBar: customAppBar(
         context,
-        localization(context).hotels,
+        context.l10n.hotels,
         AppColors.navy,
         onRefresh: () =>
             TourDataService.instance.refresh(TourCollection.hotels),

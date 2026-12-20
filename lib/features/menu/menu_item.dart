@@ -23,10 +23,10 @@ class MenuItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = adaptiveAccentColor(context, AppColors.navy);
     return Semantics(
-      label: localization(context).menuItem(label),
+      label: context.l10n.menuItem(label),
       button: true,
       enabled: true,
-      onTapHint: localization(context).tapToOpen(label),
+      onTapHint: context.l10n.tapToOpen(label),
       onTap: onTap,
       child: Card(
         elevation: 4,

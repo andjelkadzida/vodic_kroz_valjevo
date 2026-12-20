@@ -16,12 +16,12 @@ class AboutCityPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = localization(context).localeName;
+    final languageCode = context.l10n.localeName;
     const color = AppColors.aboutCity;
     return Scaffold(
       appBar: customAppBar(
         context,
-        localization(context).aboutCity,
+        context.l10n.aboutCity,
         color,
         onRefresh: () =>
             TourDataService.instance.refresh(TourCollection.aboutCity),
@@ -69,7 +69,7 @@ class _AboutCityContent extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Semantics(
-                      label: localization(context).valjevoCityImage,
+                      label: context.l10n.valjevoCityImage,
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxHeight: 400),
                         child: LayoutBuilder(
@@ -91,17 +91,17 @@ class _AboutCityContent extends StatelessWidget {
                     const _CityFacts(),
                     const SizedBox(height: 16),
                     ExpansionTile(
-                      title: Text(localization(context).historyOfTheCity),
+                      title: Text(context.l10n.historyOfTheCity),
                       children: [
                         _NarratedText(
                           contentId: 'city-history',
                           text: data.first['history'] as String,
-                          tooltip: localization(context).tapToHearHistory,
+                          tooltip: context.l10n.tapToHearHistory,
                         ),
                       ],
                     ),
                     ExpansionTile(
-                      title: Text(localization(context).legendOfTheCity),
+                      title: Text(context.l10n.legendOfTheCity),
                       children: [
                         for (final legend in data)
                           Card(
@@ -111,8 +111,7 @@ class _AboutCityContent extends StatelessWidget {
                                 _NarratedText(
                                   contentId: 'city-legend:${legend['id']}',
                                   text: legend['description'] as String,
-                                  tooltip: localization(context)
-                                      .tapToHearLegend,
+                                  tooltip: context.l10n.tapToHearLegend,
                                 ),
                               ],
                             ),
@@ -135,7 +134,7 @@ class _CityFacts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final messages = localization(context);
+    final messages = context.l10n;
     const surface = 2256;
     const elevation = 185;
     const populationDensity = 90.79;
@@ -265,7 +264,7 @@ class _CityFacts extends StatelessWidget {
     final controls = SpeechControls(
       contentId: 'city-fact:${fact.id}',
       text: description,
-      readLabel: localization(context).readCityFact(fact.label),
+      readLabel: context.l10n.readCityFact(fact.label),
     );
 
     return Padding(

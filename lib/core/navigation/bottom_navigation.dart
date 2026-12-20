@@ -78,32 +78,32 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
       NavItem(
         Icons.home,
         Icons.home_filled,
-        (context) => localization(context).homePage,
-        (context) => localization(context).homePage,
+        (context) => context.l10n.homePage,
+        (context) => context.l10n.homePage,
       ),
       NavItem(
         Icons.map,
         Icons.map_outlined,
-        (context) => localization(context).mapPage,
-        (context) => localization(context).mapPage,
+        (context) => context.l10n.mapPage,
+        (context) => context.l10n.mapPage,
       ),
       NavItem(
         Icons.menu,
         Icons.menu_open,
-        (context) => localization(context).menu,
-        (context) => localization(context).menu,
+        (context) => context.l10n.menu,
+        (context) => context.l10n.menu,
       ),
       NavItem(
         Icons.language,
         Icons.language_outlined,
-        (context) => localization(context).languageMenu,
-        (context) => localization(context).languageMenu,
+        (context) => context.l10n.languageMenu,
+        (context) => context.l10n.languageMenu,
       ),
       NavItem(
         Icons.bug_report,
         Icons.bug_report_outlined,
-        (context) => localization(context).bugReport,
-        (context) => localization(context).bugReport,
+        (context) => context.l10n.bugReport,
+        (context) => context.l10n.bugReport,
       ),
     ];
 

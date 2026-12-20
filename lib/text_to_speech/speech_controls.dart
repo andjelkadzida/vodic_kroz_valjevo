@@ -4,8 +4,8 @@ import 'package:fluent_tts/fluent_tts.dart';
 import 'package:fluent_tts/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
+import 'package:vodic_kroz_valjevo/localization/l10n_extension.dart';
 
-import '../localization/supported_languages.dart';
 import 'missing_voice_texts_de.dart';
 
 /// Displays text-to-speech controls for the current page.
@@ -195,11 +195,8 @@ class _SpeechControlsState extends State<SpeechControls> {
       ..removeCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(localization(context).speechUnavailable),
-          action: SnackBarAction(
-            label: localization(context).ok,
-            onPressed: () {},
-          ),
+          content: Text(context.l10n.speechUnavailable),
+          action: SnackBarAction(label: context.l10n.ok, onPressed: () {}),
         ),
       );
   }
@@ -225,7 +222,7 @@ class _SpeechControlsState extends State<SpeechControls> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = localization(context);
+    final l10n = context.l10n;
     final isMine = _owns(_tts.current);
 
     final IconData primaryIcon;

@@ -28,7 +28,7 @@ class DirectionsLauncher {
     } catch (error) {
       debugPrint('Could not open directions: $error');
       if (!context.mounted) return;
-      final messages = localization(context);
+      final messages = context.l10n;
       ScaffoldMessenger.of(context)
         ..removeCurrentSnackBar()
         ..showSnackBar(

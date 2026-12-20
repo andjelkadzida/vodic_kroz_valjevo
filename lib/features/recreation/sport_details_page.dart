@@ -16,7 +16,7 @@ class SportDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = localization(context).localeName;
+    final languageCode = context.l10n.localeName;
     return RemoteDataBuilder<Map<String, dynamic>>(
       queryKey: '$sportId:$languageCode',
       load: () => TourDataService.instance.get(
@@ -50,11 +50,11 @@ class SportDetailsPage extends StatelessWidget {
               data['sport_image_path2'] as String,
               data['sport_image_path3'] as String,
             ],
-            imageLabel: localization(context).image(title),
+            imageLabel: context.l10n.image(title),
             description: data['description'] as String,
-            readTooltip: localization(context).tapToHearSportDetails,
+            readTooltip: context.l10n.tapToHearSportDetails,
             accentColor: color,
-            navigationHint: localization(context).tapToNavigateToSportField,
+            navigationHint: context.l10n.tapToNavigateToSportField,
             onNavigate: () => DirectionsLauncher().navigateToDestination(
               context,
               data['latitude'],

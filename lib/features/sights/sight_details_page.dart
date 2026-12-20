@@ -15,7 +15,7 @@ class SightDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = localization(context).localeName;
+    final languageCode = context.l10n.localeName;
     return RemoteDataBuilder<Map<String, dynamic>>(
       queryKey: '$sightId:$languageCode',
       load: () => TourDataService.instance.get(
@@ -49,9 +49,9 @@ class SightDetailsPage extends StatelessWidget {
               data['sight_image_path2'] as String,
               data['sight_image_path3'] as String,
             ],
-            imageLabel: localization(context).imageOfSight(title),
+            imageLabel: context.l10n.imageOfSight(title),
             description: data['description'] as String,
-            readTooltip: localization(context).tapToHearSightDetails,
+            readTooltip: context.l10n.tapToHearSightDetails,
             accentColor: color,
           ),
         );

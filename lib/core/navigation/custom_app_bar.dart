@@ -17,7 +17,7 @@ AppBar customAppBar(
   VoidCallback? onRefresh,
 }) {
   const appVersion = '2.1.3';
-  final messages = localization(context);
+  final messages = context.l10n;
   const actionSize = AppDimensions.minTapTarget;
   final buttons = <Widget>[
     if (onRefresh != null)
@@ -48,7 +48,7 @@ AppBar customAppBar(
                 ? AnimationStyle.noAnimation
                 : null,
             builder: (dialogContext) {
-              final messages = localization(dialogContext);
+              final messages = dialogContext.l10n;
               final theme = Theme.of(dialogContext);
               final material = MaterialLocalizations.of(dialogContext);
               final legalese = messages.appAuthor(DateTime.now().year);

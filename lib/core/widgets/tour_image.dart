@@ -32,7 +32,7 @@ Widget tourImageLoadingBuilder(
       value: total != null && total > 0
           ? progress.cumulativeBytesLoaded / total
           : null,
-      semanticsLabel: localization(context).loading,
+      semanticsLabel: context.l10n.loading,
     ),
   );
 }
@@ -75,7 +75,7 @@ Future<void> retryImageProviders({
       error: error,
       stackTrace: stackTrace,
       operation: 'Image retry',
-      message: (context) => localization(context).errorLoadingData,
+      message: (context) => context.l10n.errorLoadingData,
     );
   }
 }
@@ -167,7 +167,7 @@ class TourImageFailure extends StatelessWidget {
         networkStatus: networkStatus,
       );
     }
-    final message = localization(context).errorLoadingData;
+    final message = context.l10n.errorLoadingData;
     if (compact) {
       return Center(
         child: Tooltip(
@@ -191,7 +191,7 @@ class TourImageFailure extends StatelessWidget {
               TextButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: Text(localization(context).retryImage),
+                label: Text(context.l10n.retryImage),
               ),
           ],
         ),

@@ -22,7 +22,7 @@ class MenuPage extends StatelessWidget {
     const color = AppColors.navy;
     const animation = 'animations/menu_item.json';
     return Scaffold(
-      appBar: customAppBar(context, localization(context).menu, color),
+      appBar: customAppBar(context, context.l10n.menu, color),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: color,
       ),
@@ -52,25 +52,25 @@ class MenuPage extends StatelessWidget {
               );
               final items = [
                 MenuItem(
-                  label: localization(context).aboutCity,
+                  label: context.l10n.aboutCity,
                   icon: Icons.travel_explore,
                   lottieAsset: animation,
                   onTap: () => navigateTo(context, const AboutCityPage()),
                 ),
                 MenuItem(
-                  label: localization(context).sights,
+                  label: context.l10n.sights,
                   icon: Icons.location_city,
                   lottieAsset: animation,
                   onTap: () => navigateTo(context, SightsPage()),
                 ),
                 MenuItem(
-                  label: localization(context).sportRecreation,
+                  label: context.l10n.sportRecreation,
                   icon: Icons.sports_gymnastics,
                   lottieAsset: animation,
                   onTap: () => navigateTo(context, const RecreationPage()),
                 ),
                 MenuItem(
-                  label: localization(context).restaurantsAndHotels,
+                  label: context.l10n.restaurantsAndHotels,
                   icon: Icons.restaurant_menu,
                   lottieAsset: animation,
                   onTap: () => navigateTo(context, const HospitalityPage()),

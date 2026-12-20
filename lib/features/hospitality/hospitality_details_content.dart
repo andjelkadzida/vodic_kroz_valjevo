@@ -79,7 +79,7 @@ class HospitalityDetailsContent extends StatelessWidget {
                                     child: Icon(Icons.copyright, size: 20),
                                   ),
                                   Text(
-                                    localization(context).photoSource,
+                                    context.l10n.photoSource,
                                     textAlign: TextAlign.center,
                                     style: Theme.of(context)
                                         .textTheme
@@ -104,8 +104,8 @@ class HospitalityDetailsContent extends StatelessWidget {
                     const Divider(thickness: 2),
                     if (stars != null)
                       Semantics(
-                        label: localization(context).starCount(stars!),
-                        tooltip: localization(context).starCount(stars!),
+                        label: context.l10n.starCount(stars!),
+                        tooltip: context.l10n.starCount(stars!),
                         child: Wrap(
                           children: List.generate(
                             stars!,
@@ -125,7 +125,7 @@ class HospitalityDetailsContent extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               child: Text(
-                                localization(context).website,
+                                context.l10n.website,
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(
                                       decoration: TextDecoration.underline,
@@ -147,7 +147,7 @@ class HospitalityDetailsContent extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Text(
-                              localization(context).startNavigation,
+                              context.l10n.startNavigation,
                               style: Theme.of(context).textTheme.bodyLarge,
                             ),
                           ),

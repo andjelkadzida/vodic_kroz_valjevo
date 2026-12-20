@@ -13,11 +13,11 @@ class RestaurantsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = localization(context).localeName;
+    final languageCode = context.l10n.localeName;
     return Scaffold(
       appBar: customAppBar(
         context,
-        localization(context).restaurants,
+        context.l10n.restaurants,
         AppColors.navy,
         onRefresh: () =>
             TourDataService.instance.refresh(TourCollection.restaurants),

@@ -19,11 +19,7 @@ class HospitalityPage extends StatelessWidget {
   Widget build(BuildContext context) {
     const color = AppColors.navy;
     return Scaffold(
-      appBar: customAppBar(
-        context,
-        localization(context).restaurantsAndHotels,
-        color,
-      ),
+      appBar: customAppBar(context, context.l10n.restaurantsAndHotels, color),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: color,
       ),
@@ -63,14 +59,14 @@ class HospitalityPage extends StatelessWidget {
                         children: [
                           _buildItem(
                             context,
-                            label: localization(context).hotels,
+                            label: context.l10n.hotels,
                             icon: Icons.hotel,
                             onTap: () =>
                                 navigateTo(context, const HotelsPage()),
                           ),
                           _buildItem(
                             context,
-                            label: localization(context).restaurants,
+                            label: context.l10n.restaurants,
                             icon: Icons.restaurant,
                             onTap: () =>
                                 navigateTo(context, const RestaurantsPage()),
@@ -96,7 +92,7 @@ class HospitalityPage extends StatelessWidget {
   }) {
     final accent = adaptiveAccentColor(context, AppColors.navy);
     return Semantics(
-      label: localization(context).buttonFor(label),
+      label: context.l10n.buttonFor(label),
       button: true,
       enabled: true,
       onTap: onTap,

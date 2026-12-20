@@ -29,11 +29,7 @@ class MapPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: customAppBar(
-        context,
-        localization(context).mapPage,
-        AppColors.navy,
-      ),
+      appBar: customAppBar(context, context.l10n.mapPage, AppColors.navy),
       bottomNavigationBar: const CustomBottomNavigationBar(
         unselectedColor: AppColors.navy,
       ),
@@ -111,12 +107,12 @@ class _PlacesViewState extends State<_PlacesView> {
                   spacing: 8,
                   children: [
                     _ViewToggle(
-                      label: localization(context).mapView,
+                      label: context.l10n.mapView,
                       selected: _showMap,
                       onPressed: () => setState(() => _showMap = true),
                     ),
                     _ViewToggle(
-                      label: localization(context).listView,
+                      label: context.l10n.listView,
                       selected: !_showMap,
                       onPressed: () => setState(() => _showMap = false),
                     ),
@@ -364,9 +360,7 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
     if (_networkStatus.status == NetworkStatus.unknown) {
       _mapVisible = false;
       return Center(
-        child: CircularProgressIndicator(
-          semanticsLabel: localization(context).loading,
-        ),
+        child: CircularProgressIndicator(semanticsLabel: context.l10n.loading),
       );
     }
     if (_networkStatus.status == NetworkStatus.error) {
@@ -385,9 +379,7 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
       _rememberCamera();
       _activeTileProvider = null;
       return Center(
-        child: CircularProgressIndicator(
-          semanticsLabel: localization(context).loading,
-        ),
+        child: CircularProgressIndicator(semanticsLabel: context.l10n.loading),
       );
     }
     return LayoutBuilder(
@@ -444,7 +436,7 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
                         Stack(
                           children: [
                             Semantics(
-                              label: localization(context).map,
+                              label: context.l10n.map,
                               child: TileLayer(
                                 key: ValueKey(_tileRevision),
                                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -488,7 +480,7 @@ class _ConnectivityAwareMapState extends State<_ConnectivityAwareMap> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(localization(context).errorLoadingData),
+          Text(context.l10n.errorLoadingData),
           IconButton(
             onPressed: _retry,
             tooltip: MaterialLocalizations.of(context)
@@ -550,7 +542,7 @@ class _MapControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final messages = localization(context);
+    final messages = context.l10n;
     return Material(
       color: surfaceColor(context),
       child: Wrap(
@@ -625,7 +617,7 @@ class _MapCredits extends StatelessWidget {
           ),
           child: Semantics(
             link: true,
-            label: '${localization(context).mapCredits}: $_mapAttribution',
+            label: '${context.l10n.mapCredits}: $_mapAttribution',
             child: ExcludeSemantics(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(

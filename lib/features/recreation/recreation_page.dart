@@ -20,11 +20,11 @@ class RecreationPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final languageCode = localization(context).localeName;
+    final languageCode = context.l10n.localeName;
     return Scaffold(
       appBar: customAppBar(
         context,
-        localization(context).sportRecreation,
+        context.l10n.sportRecreation,
         AppColors.recreation,
         onRefresh: () {
           TourDataService.instance.refresh(TourCollection.parks);
@@ -52,13 +52,13 @@ class RecreationPage extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 children: [
                   _RecreationSection(
-                    title: localization(context).parks,
+                    title: context.l10n.parks,
                     collection: TourCollection.parks,
                     languageCode: languageCode,
                   ),
                   const SizedBox(height: 20),
                   _RecreationSection(
-                    title: localization(context).sportFields,
+                    title: context.l10n.sportFields,
                     collection: TourCollection.sports,
                     languageCode: languageCode,
                   ),
@@ -227,8 +227,8 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
                 button: true,
                 label: title,
                 onTapHint: widget.isPark
-                    ? localization(context).tapToViewPark
-                    : localization(context).tapToViewSport,
+                    ? context.l10n.tapToViewPark
+                    : context.l10n.tapToViewSport,
                 child: Card(
                   margin: const EdgeInsets.symmetric(horizontal: 6),
                   clipBehavior: Clip.antiAlias,
@@ -250,7 +250,7 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
                             cacheWidth: widget.cacheWidth,
                             fit: BoxFit.cover,
                             width: double.infinity,
-                            semanticLabel: localization(context).image(title),
+                            semanticLabel: context.l10n.image(title),
                           ),
                         ),
                         Padding(
@@ -288,13 +288,13 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   IconButton(
-                    tooltip: localization(context).previousItem,
+                    tooltip: context.l10n.previousItem,
                     onPressed: _currentPage > 0
                         ? () => moveTo(_currentPage - 1)
                         : null,
                     icon: Icon(
                       Icons.chevron_left,
-                      semanticLabel: localization(context).previousItem,
+                      semanticLabel: context.l10n.previousItem,
                     ),
                   ),
                   Semantics(
@@ -302,20 +302,21 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text(
-                        localization(
-                          context,
-                        ).positionInList(_currentPage + 1, widget.data.length),
+                        context.l10n.positionInList(
+                          _currentPage + 1,
+                          widget.data.length,
+                        ),
                       ),
                     ),
                   ),
                   IconButton(
-                    tooltip: localization(context).nextItem,
+                    tooltip: context.l10n.nextItem,
                     onPressed: _currentPage < lastPage
                         ? () => moveTo(_currentPage + 1)
                         : null,
                     icon: Icon(
                       Icons.chevron_right,
-                      semanticLabel: localization(context).nextItem,
+                      semanticLabel: context.l10n.nextItem,
                     ),
                   ),
                 ],

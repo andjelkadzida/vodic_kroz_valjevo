@@ -160,9 +160,9 @@ class _RemoteDataBuilderState<T> extends State<RemoteDataBuilder<T>> {
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Semantics(
-                    tooltip: localization(context).loading,
+                    tooltip: context.l10n.loading,
                     child: CircularProgressIndicator(
-                      semanticsLabel: localization(context).loading,
+                      semanticsLabel: context.l10n.loading,
                     ),
                   ),
                 ),
@@ -191,8 +191,8 @@ class _RemoteDataBuilderState<T> extends State<RemoteDataBuilder<T>> {
                       liveRegion: true,
                       child: Text(
                         snapshot.hasError
-                            ? localization(context).errorLoadingData
-                            : localization(context).noDataAvailable,
+                            ? context.l10n.errorLoadingData
+                            : context.l10n.noDataAvailable,
                         textAlign: TextAlign.center,
                       ),
                     ),

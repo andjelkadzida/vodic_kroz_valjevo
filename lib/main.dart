@@ -11,6 +11,7 @@ import 'core/network/connection_problem_view.dart';
 import 'core/network/internet_connectivity.dart';
 import 'core/layout/responsive_layout.dart';
 import 'core/theme/theme_controller.dart';
+import 'localization/l10n_extension.dart';
 import 'localization/locale_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'features/home/home_page.dart';
@@ -140,7 +141,7 @@ class _ApplicationBootstrapState extends State<ApplicationBootstrap> {
             builder: (context, child) => FoldableLayout(child: child!),
             home: Builder(
               builder: (context) {
-                final messages = AppLocalizations.of(context)!;
+                final messages = context.l10n;
                 final hasError =
                     snapshot.connectionState == ConnectionState.done &&
                     snapshot.hasError;
@@ -188,7 +189,7 @@ class _LaunchSplash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final messages = AppLocalizations.of(context)!;
+    final messages = context.l10n;
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {

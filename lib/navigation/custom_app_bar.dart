@@ -15,6 +15,7 @@ AppBar customAppBar(
   Color color, {
   VoidCallback? onRefresh,
 }) {
+  const appVersion = '2.1.3';
   final messages = localization(context);
   const actionSize = 48.0;
   final buttons = <Widget>[
@@ -93,7 +94,7 @@ AppBar customAppBar(
                                       ),
                                     ),
                                     Text(
-                                      '2.1.3',
+                                      appVersion,
                                       style: theme.textTheme.bodyMedium,
                                     ),
                                     const SizedBox(height: 8),
@@ -153,7 +154,7 @@ AppBar customAppBar(
                                 onPressed: () => showLicensePage(
                                   context: dialogContext,
                                   applicationName: messages.appTitle,
-                                  applicationVersion: '2.0.0',
+                                  applicationVersion: appVersion,
                                   applicationIcon: icon,
                                   applicationLegalese: legalese,
                                 ),

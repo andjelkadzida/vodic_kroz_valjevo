@@ -203,9 +203,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get elevation => 'Höhe über dem Meeresspiegel';
 
   @override
-  String get english => 'Englisch';
-
-  @override
   String get enterDescription =>
       'Bitte geben Sie eine Beschreibung des Problems ein.';
 
@@ -222,9 +219,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fileUploadLabel => 'Datei-Upload-Button';
-
-  @override
-  String get german => 'Deutsch';
 
   @override
   String get getStarted => 'Loslegen';
@@ -434,12 +428,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String selectLanguageLabel(Object lang) {
     return '$lang auswählen';
   }
-
-  @override
-  String get serbian => 'Serbisch (lateinisch)';
-
-  @override
-  String get serbianCyrl => 'Serbisch (kyrillisch)';
 
   @override
   String get settings => 'Einstellungen';

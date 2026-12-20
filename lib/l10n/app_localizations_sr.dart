@@ -203,9 +203,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get elevation => 'Nadmorska visina';
 
   @override
-  String get english => 'Engleski';
-
-  @override
   String get enterDescription => 'Molimo unesite opis problema.';
 
   @override
@@ -221,9 +218,6 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get fileUploadLabel => 'Dugme za otpremanje datoteke';
-
-  @override
-  String get german => 'Nemački';
 
   @override
   String get getStarted => 'Počni';
@@ -433,12 +427,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String selectLanguageLabel(Object lang) {
     return 'Izaberi $lang';
   }
-
-  @override
-  String get serbian => 'Srpski (Latinica)';
-
-  @override
-  String get serbianCyrl => 'Srpski (Ćirilica)';
 
   @override
   String get settings => 'Podešavanja';
@@ -768,9 +756,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get elevation => 'Надморска висина';
 
   @override
-  String get english => 'Енглески';
-
-  @override
   String get enterDescription => 'Молимо унесите опис проблема.';
 
   @override
@@ -786,9 +771,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get fileUploadLabel => 'Дугме за отпремање датотеке';
-
-  @override
-  String get german => 'Немачки';
 
   @override
   String get getStarted => 'Почни';
@@ -998,12 +980,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String selectLanguageLabel(Object lang) {
     return 'Изабери $lang';
   }
-
-  @override
-  String get serbian => 'Српски (Латиница)';
-
-  @override
-  String get serbianCyrl => 'Српски (Ћирилица)';
 
   @override
   String get settings => 'Подешавања';
@@ -1333,9 +1309,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get elevation => 'Nadmorska visina';
 
   @override
-  String get english => 'Engleski';
-
-  @override
   String get enterDescription => 'Molimo unesite opis problema.';
 
   @override
@@ -1351,9 +1324,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get fileUploadLabel => 'Dugme za otpremanje datoteke';
-
-  @override
-  String get german => 'Nemački';
 
   @override
   String get getStarted => 'Počni';
@@ -1563,12 +1533,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String selectLanguageLabel(Object lang) {
     return 'Izaberi $lang';
   }
-
-  @override
-  String get serbian => 'Srpski (Latinica)';
-
-  @override
-  String get serbianCyrl => 'Srpski (Ćirilica)';
 
   @override
   String get settings => 'Podešavanja';

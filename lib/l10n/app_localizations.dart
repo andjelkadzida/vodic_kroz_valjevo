@@ -366,12 +366,6 @@ abstract class AppLocalizations {
   /// **'Elevation above sea level'**
   String get elevation;
 
-  /// No description provided for @english.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get english;
-
   /// No description provided for @enterDescription.
   ///
   /// In en, this message translates to:
@@ -401,12 +395,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File upload button'**
   String get fileUploadLabel;
-
-  /// No description provided for @german.
-  ///
-  /// In en, this message translates to:
-  /// **'German'**
-  String get german;
 
   /// No description provided for @getStarted.
   ///
@@ -791,18 +779,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select {lang}'**
   String selectLanguageLabel(Object lang);
-
-  /// No description provided for @serbian.
-  ///
-  /// In en, this message translates to:
-  /// **'Serbian (Latin)'**
-  String get serbian;
-
-  /// No description provided for @serbianCyrl.
-  ///
-  /// In en, this message translates to:
-  /// **'Serbian (Cyrillic)'**
-  String get serbianCyrl;
 
   /// No description provided for @settings.
   ///

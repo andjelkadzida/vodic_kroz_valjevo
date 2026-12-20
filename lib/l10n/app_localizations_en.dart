@@ -302,7 +302,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get song =>
-      'When you come to any city\n\nAnd one comes to any ctiy very late\n\nWhen you come very late to any city\n\nIn case that city happens to be Valjevo...';
+      'When you come to any city\n\nAnd one comes to any city very late\n\nWhen you come very late to any city\n\nIn case that city happens to be Valjevo...';
 
   @override
   String get bugReport => 'Bug Report Form';

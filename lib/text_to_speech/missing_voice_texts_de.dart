@@ -1,7 +1,6 @@
 import 'package:fluent_tts/widgets.dart';
 
-/// German texts for the fluent_tts missing-voice dialog, which has no
-/// built-in German translation.
+/// German texts for the fluent_tts missing-voice dialog, which has no built-in German translation.
 const MissingVoiceTexts germanMissingVoiceTexts = MissingVoiceTexts(
   title: 'Stimme nicht installiert',
   noVoice: 'Auf diesem Gerät ist keine Stimme für {language} installiert.',
@@ -25,8 +24,7 @@ const MissingVoiceTexts germanMissingVoiceTexts = MissingVoiceTexts(
     'cnr': 'Montenegrinisch',
   },
   installHints: {
-    'ios':
-        'Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen',
+    'ios': 'Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen',
     'android':
         'Einstellungen → System → Sprachen → Sprachausgabe → Einstellungen '
         'des bevorzugten Moduls → Sprachdaten installieren',

@@ -2,9 +2,9 @@ name: Flutter
 
 on:
   push:
-    branches: [ "master" ]
+    branches: ["master"]
   pull_request:
-    branches: [ "master" ]
+    branches: ["master"]
 
 concurrency:
   group: flutter-${{ github.ref }}
@@ -41,8 +41,8 @@ jobs:
         run: flutter pub get
 
       # Uncomment to enforce formatting on each commit.
-      # - name: Verify formatting
-      #   run: dart format --output=none --set-exit-if-changed .
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed .
 
       - name: Analyze project source
         run: flutter analyze

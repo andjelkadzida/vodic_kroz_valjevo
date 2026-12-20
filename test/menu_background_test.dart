@@ -1,31 +1,44 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/navigation/bottom_navigation.dart';
-import 'package:vodic_kroz_valjevo/pages/menu/menu_item.dart';
-import 'package:vodic_kroz_valjevo/pages/menu/menu_page.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/bottom_navigation.dart';
+import 'package:vodic_kroz_valjevo/features/menu/menu_item.dart';
+import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
+
+import 'support/test_app.dart';
 
 void main() {
   const scenarios = <_Scenario>[
     _Scenario('phone portrait', Size(390, 844), Locale('en'), 1),
     _Scenario('tall portrait', Size(400, 1100), Locale('de'), 1),
     _Scenario('phone landscape', Size(640, 360), Locale('en'), 2),
-    _Scenario('tablet landscape', Size(1280, 800),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'), 1),
-    _Scenario('large text', Size(320, 480),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'), 3),
-    _Scenario('landscape cutout', Size(800, 360), Locale('de'), 2,
-        horizontalInset: 28),
+    _Scenario(
+      'tablet landscape',
+      Size(1280, 800),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
+      1,
+    ),
+    _Scenario(
+      'large text',
+      Size(320, 480),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
+      3,
+    ),
+    _Scenario(
+      'landscape cutout',
+      Size(800, 360),
+      Locale('de'),
+      2,
+      horizontalInset: 28,
+    ),
   ];
 
   for (final scenario in scenarios) {
-    testWidgets('menu background fills the content area on ${scenario.name}',
-        (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = scenario.size;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+    testWidgets('menu background fills the content area on ${scenario.name}', (
+      tester,
+    ) async {
+      setTestViewport(tester, scenario.size);
       if (scenario.horizontalInset > 0) {
         tester.view.padding = FakeViewPadding(
           left: scenario.horizontalInset,
@@ -35,18 +48,11 @@ void main() {
       }
 
       await tester.pumpWidget(
-        MaterialApp(
+        testApp(
+          const MenuPage(),
           locale: scenario.locale,
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(scenario.textScale),
-              disableAnimations: true,
-            ),
-            child: child!,
-          ),
-          home: const MenuPage(),
+          textScale: scenario.textScale,
+          disableAnimations: true,
         ),
       );
       await tester.pump();
@@ -65,16 +71,18 @@ void main() {
           tester.widget<Container>(background).decoration! as BoxDecoration;
       expect(decoration.image!.fit, BoxFit.cover);
       Object? imageError;
-      await tester.runAsync(() => precacheImage(
-            const AssetImage('images/backgroundAndCoverImages/background.jpg'),
-            tester.element(background),
-            onError: (error, stackTrace) => imageError = error,
-          ));
+      await tester.runAsync(
+        () => precacheImage(
+          const AssetImage('images/backgroundAndCoverImages/background.jpg'),
+          tester.element(background),
+          onError: (error, stackTrace) => imageError = error,
+        ),
+      );
       await tester.pump();
       expect(imageError, isNull);
       expect(
         tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
-        const Color.fromRGBO(11, 20, 32, 1),
+        AppColors.navy,
       );
       expect(
         tester
@@ -111,17 +119,15 @@ void main() {
         messages.restaurantsAndHotels,
       ]) {
         final title = find.text(label);
-        final item = find.ancestor(
-          of: title,
-          matching: find.byType(MenuItem),
-        );
+        final item = find.ancestor(of: title, matching: find.byType(MenuItem));
         expect(item, findsOneWidget);
         await Scrollable.ensureVisible(tester.element(title), alignment: 0.5);
         await tester.pump();
         expect(
           title.hitTestable(),
           findsOneWidget,
-          reason: 'title=${tester.getRect(title)}, '
+          reason:
+              'title=${tester.getRect(title)}, '
               'item=${tester.getRect(item)}, '
               'viewport=${tester.getRect(scrollable)}, '
               'scroll=${position.pixels}/${position.maxScrollExtent}',
@@ -134,8 +140,13 @@ void main() {
 }
 
 class _Scenario {
-  const _Scenario(this.name, this.size, this.locale, this.textScale,
-      {this.horizontalInset = 0});
+  const _Scenario(
+    this.name,
+    this.size,
+    this.locale,
+    this.textScale, {
+    this.horizontalInset = 0,
+  });
 
   final String name;
   final Size size;

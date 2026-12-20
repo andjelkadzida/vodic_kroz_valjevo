@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/pages/hotels_and_restaurants.dart';
+import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
+
+import 'support/test_app.dart';
 
 void main() {
   const scenarios = [
@@ -29,27 +30,18 @@ void main() {
     testWidgets('menu labels fit without clipping: ${scenario.name}', (
       WidgetTester tester,
     ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = scenario.size;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
+      setTestViewport(tester, scenario.size);
 
       await tester.pumpWidget(
-        MaterialApp(
+        testApp(
+          const HospitalityPage(),
           locale: scenario.locale,
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(scenario.textScale)),
-            child: child!,
-          ),
-          home: const HotelsAndRestaurants(),
+          textScale: scenario.textScale,
         ),
       );
 
       expect(tester.takeException(), isNull);
-      final context = tester.element(find.byType(HotelsAndRestaurants));
+      final context = tester.element(find.byType(HospitalityPage));
       final localizations = AppLocalizations.of(context)!;
       final background = find.byWidgetPredicate((widget) {
         if (widget is! Container) return false;

@@ -1,7 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:vodic_kroz_valjevo/navigation/navigation_helper.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/app_routes.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/navigation_helper.dart';
 
 void main() {
   for (final reduced in [false, true]) {
@@ -24,7 +25,7 @@ void main() {
                       if (details) {
                         showDetailsPage(context, destination);
                       } else {
-                        navigateTo(context, destination);
+                        navigateTo(context, destination, route: '/destination');
                       }
                     },
                     child: const Text('Open'),
@@ -67,23 +68,23 @@ void main() {
     );
     BuildContext top() => tester.element(find.byType(Scaffold).last);
 
-    navigateTo(homeContext, const _MenuTab());
+    navigateTo(homeContext, const _MenuTab(), route: AppRoutes.menu);
     await tester.pumpAndSettle();
     showDetailsPage(top(), const Scaffold(body: Text('Details')));
     await tester.pumpAndSettle();
 
     // Map replaces the menu and the details page above home.
-    navigateToTab(top(), const _MapTab());
+    navigateToTab(top(), const _MapTab(), route: AppRoutes.map);
     await tester.pumpAndSettle();
     expect(find.text('Map'), findsOneWidget);
-    navigateToTab(top(), const _MapTab());
+    navigateToTab(top(), const _MapTab(), route: AppRoutes.map);
     await tester.pumpAndSettle();
     Navigator.of(top()).pop();
     await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
     expect(Navigator.of(top()).canPop(), isFalse);
 
-    navigateToTab(top(), const _MenuTab());
+    navigateToTab(top(), const _MenuTab(), route: AppRoutes.menu);
     await tester.pumpAndSettle();
     showDetailsPage(top(), const Scaffold(body: Text('Details')));
     await tester.pumpAndSettle();

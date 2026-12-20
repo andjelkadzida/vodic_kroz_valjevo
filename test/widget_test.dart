@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 
 import 'support/network_image_test_support.dart';
+import 'support/test_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,8 +20,9 @@ void main() {
       await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: true));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      final locale =
-          tester.widget<MaterialApp>(find.byType(MaterialApp)).locale;
+      final locale = tester
+          .widget<MaterialApp>(find.byType(MaterialApp))
+          .locale;
       expect(locale?.languageCode, 'de');
     });
 
@@ -28,12 +30,14 @@ void main() {
       _BackgroundScenario(Size(390, 844), 1, 633),
       _BackgroundScenario(Size(844, 390), 2, 1688),
     ]) {
-      testWidgets('home background is downsampled for ${scenario.size}',
-          (tester) async {
-        tester.view.devicePixelRatio = scenario.devicePixelRatio;
-        tester.view.physicalSize = scenario.size * scenario.devicePixelRatio;
-        addTearDown(tester.view.resetDevicePixelRatio);
-        addTearDown(tester.view.resetPhysicalSize);
+      testWidgets('home background is downsampled for ${scenario.size}', (
+        tester,
+      ) async {
+        setTestViewport(
+          tester,
+          scenario.size,
+          devicePixelRatio: scenario.devicePixelRatio,
+        );
 
         await tester.pumpWidget(const VodicKrozValjevo(isFirstRun: true));
         await tester.pump();

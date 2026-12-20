@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 
+import 'support/test_app.dart';
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   const scenarios = <_SplashScenario>[
@@ -25,12 +27,13 @@ void main() {
   for (final scenario in scenarios) {
     testWidgets('startup splash fits ${scenario.name}', (tester) async {
       final semantics = tester.ensureSemantics();
-      tester.view.devicePixelRatio = scenario.pixelRatio;
-      tester.view.physicalSize = scenario.size * scenario.pixelRatio;
+      setTestViewport(
+        tester,
+        scenario.size,
+        devicePixelRatio: scenario.pixelRatio,
+      );
       tester.platformDispatcher.localeTestValue = scenario.locale;
       tester.platformDispatcher.textScaleFactorTestValue = scenario.textScale;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.platformDispatcher.clearLocaleTestValue);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final initialization = Completer<bool>();
@@ -72,8 +75,9 @@ void main() {
     });
   }
 
-  testWidgets('splash is replaced by the app when initialization completes',
-      (tester) async {
+  testWidgets('splash is replaced by the app when initialization completes', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final initialization = Completer<bool>();
     await tester.pumpWidget(
@@ -93,7 +97,12 @@ void main() {
 
 class _SplashScenario {
   const _SplashScenario(
-      this.name, this.size, this.locale, this.textScale, this.pixelRatio);
+    this.name,
+    this.size,
+    this.locale,
+    this.textScale,
+    this.pixelRatio,
+  );
 
   final String name;
   final Size size;

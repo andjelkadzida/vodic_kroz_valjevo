@@ -4,13 +4,14 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show FlutterError;
 import 'package:flutter/services.dart' show CachingAssetBundle;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:vodic_kroz_valjevo/database_config/back4app_config_loader.dart';
+import 'package:vodic_kroz_valjevo/data/back4app_config_loader.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const assetName = '.env';
-  const validContents = 'KEY_APPLICATION_ID=test-app\n'
+  const validContents =
+      'KEY_APPLICATION_ID=test-app\n'
       'KEY_CLIENT_KEY=test-client\n'
       'KEY_PARSE_SERVER_URL=https://example.test/parse\n';
 
@@ -38,73 +39,88 @@ void main() {
     });
   });
 
-  test('supports dotenv comments, quotes, exports, and known references',
-      () async {
-    final bundle = _TestAssetBundle({
-      assetName: '# Client settings\n'
-          'export KEY_APPLICATION_ID = "test-app" # comment\n'
-          r'KEY_CLIENT_KEY="${KEY_APPLICATION_ID}-client"'
-          '\n'
-          'KEY_PARSE_SERVER_URL=https://example.test/parse\n',
-    });
+  test(
+    'supports dotenv comments, quotes, exports, and known references',
+    () async {
+      final bundle = _TestAssetBundle({
+        assetName:
+            '# Client settings\n'
+            'export KEY_APPLICATION_ID = "test-app" # comment\n'
+            r'KEY_CLIENT_KEY="${KEY_APPLICATION_ID}-client"'
+            '\n'
+            'KEY_PARSE_SERVER_URL=https://example.test/parse\n',
+      });
 
-    final config = await loadBack4AppConfig(bundle: bundle);
+      final config = await loadBack4AppConfig(bundle: bundle);
 
-    expect(config.applicationId, 'test-app');
-    expect(config.clientKey, 'test-app-client');
-  });
+      expect(config.applicationId, 'test-app');
+      expect(config.clientKey, 'test-app-client');
+    },
+  );
 
-  test('preserves literal variable references in single-quoted values',
-      () async {
-    final bundle = _TestAssetBundle({
-      assetName: 'KEY_APPLICATION_ID=test-app\n'
-          r"KEY_CLIENT_KEY='private$literal'"
-          '\n'
-          'KEY_PARSE_SERVER_URL=https://example.test/parse\n',
-    });
+  test(
+    'preserves literal variable references in single-quoted values',
+    () async {
+      final bundle = _TestAssetBundle({
+        assetName:
+            'KEY_APPLICATION_ID=test-app\n'
+            r"KEY_CLIENT_KEY='private$literal'"
+            '\n'
+            'KEY_PARSE_SERVER_URL=https://example.test/parse\n',
+      });
 
-    expect((await loadBack4AppConfig(bundle: bundle)).clientKey,
-        r'private$literal');
-  });
+      expect(
+        (await loadBack4AppConfig(bundle: bundle)).clientKey,
+        r'private$literal',
+      );
+    },
+  );
 
-  test('rejects malformed entries, duplicate keys and invalid references',
-      () async {
-    final invalidEntries = [
-      'KEY_APPLICATION_ID\nKEY_CLIENT_KEY=test-client\n'
-          'KEY_PARSE_SERVER_URL=https://example.test/parse',
-      'KEY APPLICATION_ID=test-app\nKEY_CLIENT_KEY=test-client\n'
-          'KEY_PARSE_SERVER_URL=https://example.test/parse',
-      'exportKEY_APPLICATION_ID=test-app\nKEY_CLIENT_KEY=test-client\n'
-          'KEY_PARSE_SERVER_URL=https://example.test/parse',
-      'KEY_APPLICATION_ID="unterminated\nKEY_CLIENT_KEY=test-client\n'
-          'KEY_PARSE_SERVER_URL=https://example.test/parse',
-      'KEY_APPLICATION_ID="test-app" trailing\nKEY_CLIENT_KEY=test-client\n'
-          'KEY_PARSE_SERVER_URL=https://example.test/parse',
-      '$validContents\nKEY_APPLICATION_ID=another-app',
-      'KEY_APPLICATION_ID=test-app\n'
-          r'KEY_CLIENT_KEY=prefix$UNKNOWN'
-          '\nKEY_PARSE_SERVER_URL=https://example.test/parse',
-      'KEY_APPLICATION_ID=test-app\n'
-          r'KEY_CLIENT_KEY=${KEY_APPLICATION_ID'
-          '\nKEY_PARSE_SERVER_URL=https://example.test/parse',
-    ];
-    for (final contents in invalidEntries) {
-      final bundle = _TestAssetBundle({assetName: contents});
+  test(
+    'rejects malformed entries, duplicate keys and invalid references',
+    () async {
+      final invalidEntries = [
+        'KEY_APPLICATION_ID\nKEY_CLIENT_KEY=test-client\n'
+            'KEY_PARSE_SERVER_URL=https://example.test/parse',
+        'KEY APPLICATION_ID=test-app\nKEY_CLIENT_KEY=test-client\n'
+            'KEY_PARSE_SERVER_URL=https://example.test/parse',
+        'exportKEY_APPLICATION_ID=test-app\nKEY_CLIENT_KEY=test-client\n'
+            'KEY_PARSE_SERVER_URL=https://example.test/parse',
+        'KEY_APPLICATION_ID="unterminated\nKEY_CLIENT_KEY=test-client\n'
+            'KEY_PARSE_SERVER_URL=https://example.test/parse',
+        'KEY_APPLICATION_ID="test-app" trailing\nKEY_CLIENT_KEY=test-client\n'
+            'KEY_PARSE_SERVER_URL=https://example.test/parse',
+        '$validContents\nKEY_APPLICATION_ID=another-app',
+        'KEY_APPLICATION_ID=test-app\n'
+            r'KEY_CLIENT_KEY=prefix$UNKNOWN'
+            '\nKEY_PARSE_SERVER_URL=https://example.test/parse',
+        'KEY_APPLICATION_ID=test-app\n'
+            r'KEY_CLIENT_KEY=${KEY_APPLICATION_ID'
+            '\nKEY_PARSE_SERVER_URL=https://example.test/parse',
+      ];
+      for (final contents in invalidEntries) {
+        final bundle = _TestAssetBundle({assetName: contents});
+        await expectLater(
+          loadBack4AppConfig(bundle: bundle),
+          throwsFormatException,
+        );
+      }
+    },
+  );
+
+  test(
+    'rejects unexpected settings instead of silently filtering them',
+    () async {
+      const contents =
+          '$validContents'
+          'SERVER_ONLY_SECRET=private-test-value\n';
+      expect(contents, contains('private-test-value'));
       await expectLater(
-          loadBack4AppConfig(bundle: bundle), throwsFormatException);
-    }
-  });
-
-  test('rejects unexpected settings instead of silently filtering them',
-      () async {
-    const contents = '$validContents'
-        'SERVER_ONLY_SECRET=private-test-value\n';
-    expect(contents, contains('private-test-value'));
-    await expectLater(
-      loadBack4AppConfig(bundle: _TestAssetBundle({assetName: contents})),
-      throwsFormatException,
-    );
-  });
+        loadBack4AppConfig(bundle: _TestAssetBundle({assetName: contents})),
+        throwsFormatException,
+      );
+    },
+  );
 
   test('rejects missing and empty client settings', () async {
     for (final contents in [
@@ -124,7 +140,8 @@ void main() {
 
   test('reports invalid server URLs and missing assets', () async {
     final invalidUrl = _TestAssetBundle({
-      assetName: 'KEY_APPLICATION_ID=test-app\n'
+      assetName:
+          'KEY_APPLICATION_ID=test-app\n'
           'KEY_CLIENT_KEY=test-client\n'
           'KEY_PARSE_SERVER_URL=http://example.test/parse\n',
     });

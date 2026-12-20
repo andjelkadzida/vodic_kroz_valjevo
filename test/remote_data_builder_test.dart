@@ -3,21 +3,21 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/helper/remote_data_builder.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/remote_data_builder.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 
+import 'support/test_app.dart';
+
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets('shows a localized error and retries the online request',
-      (tester) async {
+  testWidgets('shows a localized error and retries the online request', (
+    tester,
+  ) async {
     var attempts = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: RemoteDataBuilder<List<String>>(
+      testApp(
+        RemoteDataBuilder<List<String>>(
           queryKey: 'de',
           standalone: true,
           load: () async {
@@ -27,19 +27,25 @@ void main() {
           },
           onData: (data) => Scaffold(body: Text(data.single)),
         ),
+        locale: const Locale('de'),
       ),
     );
     await tester.pump();
 
-    final context =
-        tester.element(find.byType(RemoteDataBuilder<List<String>>));
-    expect(find.text(AppLocalizations.of(context)!.errorLoadingData),
-        findsOneWidget);
+    final context = tester.element(
+      find.byType(RemoteDataBuilder<List<String>>),
+    );
+    expect(
+      find.text(AppLocalizations.of(context)!.errorLoadingData),
+      findsOneWidget,
+    );
     expect(find.byType(Scaffold), findsOneWidget);
     expect(
-        find.byTooltip(
-            MaterialLocalizations.of(context).refreshIndicatorSemanticLabel),
-        findsOneWidget);
+      find.byTooltip(
+        MaterialLocalizations.of(context).refreshIndicatorSemanticLabel,
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byIcon(Icons.refresh));
     await tester.pump();
@@ -50,18 +56,16 @@ void main() {
 
   testWidgets('re-fetches when the selected language changes', (tester) async {
     final requests = <String>[];
-    Widget app(String locale) => MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: RemoteDataBuilder<String>(
-            queryKey: locale,
-            load: () async {
-              requests.add(locale);
-              return locale;
-            },
-            onData: (data) => Text(data, textDirection: TextDirection.ltr),
-          ),
-        );
+    Widget app(String locale) => testApp(
+      RemoteDataBuilder<String>(
+        queryKey: locale,
+        load: () async {
+          requests.add(locale);
+          return locale;
+        },
+        onData: (data) => Text(data, textDirection: TextDirection.ltr),
+      ),
+    );
 
     await tester.pumpWidget(app('en'));
     await tester.pump();
@@ -75,10 +79,8 @@ void main() {
 
   testWidgets('reports empty results and offers a retry', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: RemoteDataBuilder<List<String>>(
+      testApp(
+        RemoteDataBuilder<List<String>>(
           queryKey: 'empty',
           load: () async => [],
           onData: (_) => const Text('unexpected'),
@@ -86,10 +88,13 @@ void main() {
       ),
     );
     await tester.pump();
-    final context =
-        tester.element(find.byType(RemoteDataBuilder<List<String>>));
-    expect(find.text(AppLocalizations.of(context)!.noDataAvailable),
-        findsOneWidget);
+    final context = tester.element(
+      find.byType(RemoteDataBuilder<List<String>>),
+    );
+    expect(
+      find.text(AppLocalizations.of(context)!.noDataAvailable),
+      findsOneWidget,
+    );
     expect(find.byIcon(Icons.refresh), findsOneWidget);
   });
 
@@ -99,10 +104,8 @@ void main() {
     var loads = 0;
     var invalidations = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: RemoteDataBuilder<List<String>>(
+      testApp(
+        RemoteDataBuilder<List<String>>(
           queryKey: 'cache',
           refreshSignal: signal,
           onRetry: () {
@@ -126,29 +129,39 @@ void main() {
     expect(find.text('refreshed'), findsOneWidget);
   });
 
-  testWidgets('startup failures are visible and initialization can be retried',
-      (tester) async {
-    var attempts = 0;
-    final retry = Completer<bool>();
-    await tester.pumpWidget(ApplicationBootstrap(
-      initialize: () {
-        attempts++;
-        if (attempts == 1) return Future.error(StateError('bad configuration'));
-        return retry.future;
-      },
-    ));
-    await tester.pump();
-    final context = tester.element(find.byType(Scaffold));
-    expect(find.text(AppLocalizations.of(context)!.errorLoadingData),
-        findsOneWidget);
+  testWidgets(
+    'startup failures are visible and initialization can be retried',
+    (tester) async {
+      var attempts = 0;
+      final retry = Completer<bool>();
+      await tester.pumpWidget(
+        ApplicationBootstrap(
+          initialize: () {
+            attempts++;
+            if (attempts == 1) {
+              return Future.error(StateError('bad configuration'));
+            }
+            return retry.future;
+          },
+        ),
+      );
+      await tester.pump();
+      final context = tester.element(find.byType(Scaffold));
+      expect(
+        find.text(AppLocalizations.of(context)!.errorLoadingData),
+        findsOneWidget,
+      );
 
-    await tester.tap(find.byIcon(Icons.refresh));
-    await tester.pump();
-    expect(attempts, 2);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    retry.completeError(StateError('still unavailable'));
-    await tester.pump();
-    expect(find.text(AppLocalizations.of(context)!.errorLoadingData),
-        findsOneWidget);
-  });
+      await tester.tap(find.byIcon(Icons.refresh));
+      await tester.pump();
+      expect(attempts, 2);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      retry.completeError(StateError('still unavailable'));
+      await tester.pump();
+      expect(
+        find.text(AppLocalizations.of(context)!.errorLoadingData),
+        findsOneWidget,
+      );
+    },
+  );
 }

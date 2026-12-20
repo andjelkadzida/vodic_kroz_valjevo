@@ -9,32 +9,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 
-import 'package:vodic_kroz_valjevo/helper/bug_report_device_info.dart';
+import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_device_info.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
-import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/pages/bug_report.dart';
+import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
+
+import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
+import 'support/test_parse.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final client = _RecordingParseClient();
-  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
 
   setUpAll(() async {
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: (
-              {required bool sendSessionId,
-              SecurityContext? securityContext}) =>
-          client,
-    );
+    await initTestParse(client);
   });
 
   setUp(() {
@@ -42,13 +30,7 @@ void main() {
     client.payloads.clear();
     client.uploads.clear();
     client.statusCode = 201;
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(connectivity, (_) async => ['wifi']);
-  });
-
-  tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(connectivity, null);
+    mockConnectivity();
   });
 
   test('saves the requested fields in the Back4App BugReport class', () async {
@@ -62,11 +44,9 @@ void main() {
     );
 
     expect(
-        client.requests.single.pathSegments,
-        containsAllInOrder([
-          'classes',
-          'BugReport',
-        ]));
+      client.requests.single.pathSegments,
+      containsAllInOrder(['classes', 'BugReport']),
+    );
     expect(client.payloads.single, {
       'title': 'Crash',
       'description': 'Steps to reproduce',
@@ -180,8 +160,9 @@ void main() {
     );
   });
 
-  testWidgets('submits the detected values from the form to Back4App',
-      (tester) async {
+  testWidgets('submits the detected values from the form to Back4App', (
+    tester,
+  ) async {
     await _submitForm(
       tester,
       () async => const BugReportDeviceInfo(
@@ -194,19 +175,23 @@ void main() {
     expect(client.payloads.single['operatingSystemVersion'], '18.1');
   });
 
-  testWidgets('submits the form when device details are unavailable',
-      (tester) async {
+  testWidgets('submits the form when device details are unavailable', (
+    tester,
+  ) async {
     await _submitForm(
       tester,
       () async => throw PlatformException(code: 'unavailable'),
     );
     expect(client.payloads.single.containsKey('deviceModel'), isFalse);
     expect(
-        client.payloads.single.containsKey('operatingSystemVersion'), isFalse);
+      client.payloads.single.containsKey('operatingSystemVersion'),
+      isFalse,
+    );
   });
 
-  testWidgets('submits the form when the operating system is unavailable',
-      (tester) async {
+  testWidgets('submits the form when the operating system is unavailable', (
+    tester,
+  ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
       await _submitForm(
@@ -225,13 +210,12 @@ void main() {
 }
 
 Future<void> _submitForm(
-    WidgetTester tester, BugReportDeviceInfoLoader deviceInfoLoader) async {
-  await tester.pumpWidget(MaterialApp(
-    locale: const Locale('en'),
-    localizationsDelegates: appLocalizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: BugReportPage(deviceInfoLoader: deviceInfoLoader),
-  ));
+  WidgetTester tester,
+  BugReportDeviceInfoLoader deviceInfoLoader,
+) async {
+  await tester.pumpWidget(
+    testApp(BugReportPage(deviceInfoLoader: deviceInfoLoader)),
+  );
   await tester.pump();
 
   await tester.enterText(find.byType(TextFormField).at(0), 'Crash');
@@ -246,7 +230,9 @@ Future<void> _submitForm(
   await tester.pump();
   await tester.pump();
   expect(
-      find.text(AppLocalizations.of(context)!.bugReportSent), findsOneWidget);
+    find.text(AppLocalizations.of(context)!.bugReportSent),
+    findsOneWidget,
+  );
 }
 
 class _RecordingParseClient extends ParseClient {

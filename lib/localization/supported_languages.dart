@@ -1,22 +1,20 @@
-// ignore_for_file: constant_identifier_names
-
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../l10n/app_localizations.dart';
 
-/// SharedPreferences key under which the selected language is stored.
-/// The name is unchanged, so values saved by earlier app versions still load.
-const String SCRIPT_CODE = 'scriptCode';
+import '../core/preference_keys.dart';
 
-// Selection keys: the values stored in SharedPreferences.
-// They are unchanged from the previous version ('Latn', 'Cyrl', 'en', 'de').
-const String SERBIAN_LATIN = 'Latn';
-const String SERBIAN_CYRL = 'Cyrl';
-const String ENGLISH = 'en';
-const String GERMAN = 'de';
+export 'l10n_extension.dart';
 
-// The locales the app can run in. Country codes are plain region codes
-// (RS, US, DE), and only Serbian carries a script code.
+/// The values saved for each language choice.
+/// Never change them: they are already stored on users' phones, and a new value would reset their language. They are the same as in earlier versions ('Latn', 'Cyrl', 'en', 'de').
+abstract final class LanguageKeys {
+  static const String serbianLatin = 'Latn';
+  static const String serbianCyrillic = 'Cyrl';
+  static const String english = 'en';
+  static const String german = 'de';
+}
+
+// The locales the app can run in. Country codes are plain region codes (RS, US, DE), and only Serbian carries a script code.
 const Locale serbianLatinLocale = Locale.fromSubtags(
   languageCode: 'sr',
   scriptCode: 'Latn',
@@ -40,29 +38,27 @@ const List<Locale> appSupportedLocales = <Locale>[
 
 Future<Locale> setLocale(String key) async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.setString(SCRIPT_CODE, key);
+  await prefs.setString(PreferenceKeys.language, key);
   return localeForKey(key);
 }
 
 Future<Locale> getLocale() async {
   final prefs = await SharedPreferences.getInstance();
-  return localeForKey(prefs.getString(SCRIPT_CODE) ?? SERBIAN_CYRL);
+  return localeForKey(
+    prefs.getString(PreferenceKeys.language) ?? LanguageKeys.serbianCyrillic,
+  );
 }
 
 Locale localeForKey(String key) {
   switch (key) {
-    case SERBIAN_CYRL:
+    case LanguageKeys.serbianCyrillic:
       return serbianCyrillicLocale;
-    case ENGLISH:
+    case LanguageKeys.english:
       return englishLocale;
-    case GERMAN:
+    case LanguageKeys.german:
       return germanLocale;
-    case SERBIAN_LATIN:
+    case LanguageKeys.serbianLatin:
     default:
       return serbianLatinLocale;
   }
-}
-
-AppLocalizations localization(BuildContext context) {
-  return AppLocalizations.of(context)!;
 }

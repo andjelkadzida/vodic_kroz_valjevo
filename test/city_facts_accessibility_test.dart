@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:ui' show SemanticsAction;
 
 import 'package:fluent_tts/fluent_tts.dart';
@@ -6,70 +5,46 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
+import 'package:vodic_kroz_valjevo/data/place_repository.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/localization/locale_controller.dart';
 import 'package:vodic_kroz_valjevo/main.dart' show appLocalizationsDelegates;
-import 'package:vodic_kroz_valjevo/pages/about_city.dart';
+import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
 import 'package:vodic_kroz_valjevo/text_to_speech/speech_language_scope.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/fake_tts_platform.dart';
-import 'support/tour_fixtures.dart';
+import 'support/place_fixtures.dart';
+import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
+import 'support/test_parse.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final tts = FakeTtsPlatform();
-  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
-  const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
   final calls = tts.calls;
   var connectivityChecks = 0;
 
   setUpAll(() async {
     TtsPlatform.instance = tts;
-    final client = FakeParseClient(makeTourFixtures());
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: (
-              {required bool sendSessionId,
-              SecurityContext? securityContext}) =>
-          client,
-    );
+    final client = FakeParseClient(makePlaceFixtures());
+    await initTestParse(client);
   });
 
   setUp(() async {
     FluentTts.resetForTesting();
     SharedPreferences.setMockInitialValues({});
-    TourDataService.instance.refresh(TourCollection.aboutCity);
+    PlaceRepository.instance.refresh(Back4AppClass.aboutCity);
     tts.failSpeak = false;
     connectivityChecks = 0;
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, (_) async {
+    mockConnectivityFrom(() {
       connectivityChecks++;
-      return ['none'];
+      return false;
     });
-    messenger.setMockMethodCallHandler(events, (_) async => null);
     await FluentTts().stop();
     calls.clear();
-  });
-
-  tearDown(() {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, null);
-    messenger.setMockMethodCallHandler(events, null);
   });
 
   const languages = <_LanguageCase>[
@@ -89,8 +64,7 @@ void main() {
       readSurface: 'Fläche vorlesen',
       surfaceValue: '2.256 ha',
       surfaceSpeech: 'Fläche: 2.256 Hektar',
-      densitySpeech:
-          'Bevölkerungsdichte: 90,79 Einwohner pro Quadratkilometer im Jahr 2022',
+      densitySpeech: 'Bevölkerungsdichte: 90,79 Einwohner pro Quadratkilometer im Jahr 2022',
       populationSpeech: 'Bevölkerung: 82.541 Einwohner im Jahr 2022',
     ),
     _LanguageCase(
@@ -99,8 +73,7 @@ void main() {
       readSurface: 'Naglas pročitaj: Površina',
       surfaceValue: '2.256 ha',
       surfaceSpeech: 'Površina: 2.256 hektara',
-      densitySpeech:
-          'Gustina naseljenosti: 90,79 stanovnika po kvadratnom kilometru 2022. godine',
+      densitySpeech: 'Gustina naseljenosti: 90,79 stanovnika po kvadratnom kilometru 2022. godine',
       populationSpeech: 'Broj stanovnika: 82.541 stanovnika 2022. godine',
     ),
     _LanguageCase(
@@ -109,8 +82,7 @@ void main() {
       readSurface: 'Naglas pročitaj: Površina',
       surfaceValue: '2.256 ha',
       surfaceSpeech: 'Površina: 2.256 hektara',
-      densitySpeech:
-          'Gustina naseljenosti: 90,79 stanovnika po kvadratnom kilometru 2022. godine',
+      densitySpeech: 'Gustina naseljenosti: 90,79 stanovnika po kvadratnom kilometru 2022. godine',
       populationSpeech: 'Broj stanovnika: 82.541 stanovnika 2022. godine',
     ),
     _LanguageCase(
@@ -119,15 +91,15 @@ void main() {
       readSurface: 'Наглас прочитај: Површина',
       surfaceValue: '2.256 ха',
       surfaceSpeech: 'Површина: 2.256 хектара',
-      densitySpeech:
-          'Густина насељености: 90,79 становника по квадратном километру 2022. године',
+      densitySpeech: 'Густина насељености: 90,79 становника по квадратном километру 2022. године',
       populationSpeech: 'Број становника: 82.541 становника 2022. године',
     ),
   ];
 
   for (final language in languages) {
-    testWidgets('each city fact is spoken and labeled in ${language.locale}',
-        (tester) async {
+    testWidgets('each city fact is spoken and labeled in ${language.locale}', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       try {
         FluentTts().language = 'test-other-language';
@@ -136,7 +108,7 @@ void main() {
         controller.dispose();
 
         await _pumpCity(tester, language.locale);
-        final context = tester.element(find.byType(AboutCity));
+        final context = tester.element(find.byType(AboutCityPage));
         final messages = AppLocalizations.of(context)!;
         final facts = _facts(messages);
 
@@ -158,7 +130,9 @@ void main() {
         expect('${facts[0].label}: ${facts[0].spoken}', language.surfaceSpeech);
         expect('${facts[2].label}: ${facts[2].spoken}', language.densitySpeech);
         expect(
-            '${facts[3].label}: ${facts[3].spoken}', language.populationSpeech);
+          '${facts[3].label}: ${facts[3].spoken}',
+          language.populationSpeech,
+        );
         expect(find.byType(SpeechControls), findsNWidgets(7));
 
         for (var index = 0; index < facts.length; index++) {
@@ -173,13 +147,14 @@ void main() {
           expect(read.hitTestable(), findsOneWidget);
 
           final controls = find.byWidgetPredicate(
-            (widget) =>
-                widget is SpeechControls && widget.text == description,
+            (widget) => widget is SpeechControls && widget.text == description,
           );
           expect(controls, findsOneWidget);
           expect(
             find.descendant(
-                of: controls, matching: find.byIcon(Icons.play_arrow)),
+              of: controls,
+              matching: find.byIcon(Icons.play_arrow),
+            ),
             findsOneWidget,
           );
           final stop = find.descendant(
@@ -191,15 +166,19 @@ void main() {
 
           final readNode = tester.getSemantics(read);
           expect(readNode.label, contains(messages.readCityFact(fact.label)));
-          expect(readNode.getSemanticsData().hasAction(SemanticsAction.tap),
-              isTrue);
+          expect(
+            readNode.getSemanticsData().hasAction(SemanticsAction.tap),
+            isTrue,
+          );
 
           final checksBefore = connectivityChecks;
           if (index == 0) {
             tester.semantics.tap(find.semantics.byLabel(readNode.label));
           } else if (index == 1) {
             final readIcon = find.descendant(
-                of: read, matching: find.byIcon(Icons.play_arrow));
+              of: read,
+              matching: find.byIcon(Icons.play_arrow),
+            );
             Focus.of(tester.element(readIcon)).requestFocus();
             await tester.pump();
             await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -209,8 +188,9 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 350));
           await tester.pump();
-          final speakCalls =
-              calls.where((call) => call.method == 'speak').toList();
+          final speakCalls = calls
+              .where((call) => call.method == 'speak')
+              .toList();
           expect(speakCalls, hasLength(index + 1));
           final arguments = speakCalls.last.arguments;
           final spoken = arguments is Map ? arguments['text'] : arguments;
@@ -226,8 +206,7 @@ void main() {
             matching: find.byTooltip(messages.stopReading),
           );
           expect(
-            find.descendant(
-                of: controls, matching: find.byIcon(Icons.pause)),
+            find.descendant(of: controls, matching: find.byIcon(Icons.pause)),
             findsOneWidget,
           );
           expect(pause, findsOneWidget);
@@ -241,7 +220,9 @@ void main() {
           );
           expect(
             find.descendant(
-                of: controls, matching: find.byIcon(Icons.play_arrow)),
+              of: controls,
+              matching: find.byIcon(Icons.play_arrow),
+            ),
             findsOneWidget,
           );
           expect(resume, findsOneWidget);
@@ -257,8 +238,10 @@ void main() {
           await tester.ensureVisible(stop);
           await tester.pump();
           if (index == 0) {
-            final stopIcon =
-                find.descendant(of: stop, matching: find.byIcon(Icons.stop));
+            final stopIcon = find.descendant(
+              of: stop,
+              matching: find.byIcon(Icons.stop),
+            );
             Focus.of(tester.element(stopIcon)).requestFocus();
             await tester.pump();
             await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -266,8 +249,10 @@ void main() {
             await tester.tap(stop);
           }
           await tester.pump();
-          expect(calls.where((call) => call.method == 'stop'),
-              hasLength(index + 1));
+          expect(
+            calls.where((call) => call.method == 'stop'),
+            hasLength(index + 1),
+          );
           expect(tester.takeException(), isNull);
         }
 
@@ -292,14 +277,15 @@ void main() {
     });
   }
 
-  testWidgets('changing language updates fact speech and its voice',
-      (tester) async {
+  testWidgets('changing language updates fact speech and its voice', (
+    tester,
+  ) async {
     final controller = LocaleController();
     try {
       FluentTts().language = 'test-other-language';
       await controller.select('en');
       await _pumpCity(tester, const Locale('en'));
-      var context = tester.element(find.byType(AboutCity));
+      var context = tester.element(find.byType(AboutCityPage));
       var messages = AppLocalizations.of(context)!;
       var read = find.byTooltip(messages.readCityFact(messages.surface));
       await tester.ensureVisible(read);
@@ -310,7 +296,7 @@ void main() {
 
       await controller.select('de');
       await _pumpCity(tester, const Locale('de'));
-      context = tester.element(find.byType(AboutCity));
+      context = tester.element(find.byType(AboutCityPage));
       messages = AppLocalizations.of(context)!;
       read = find.byTooltip(messages.readCityFact(messages.surface));
       await tester.ensureVisible(read);
@@ -339,32 +325,48 @@ void main() {
   const layouts = <_LayoutCase>[
     _LayoutCase('large German portrait', Size(320, 480), Locale('de'), 3),
     _LayoutCase('large English portrait', Size(320, 480), Locale('en'), 3),
-    _LayoutCase('large Latin portrait', Size(320, 480),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'), 3),
-    _LayoutCase('large Cyrillic portrait', Size(320, 480),
-        Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'), 3),
+    _LayoutCase(
+      'large Latin portrait',
+      Size(320, 480),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
+      3,
+    ),
+    _LayoutCase(
+      'large Cyrillic portrait',
+      Size(320, 480),
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
+      3,
+    ),
     _LayoutCase('phone landscape', Size(640, 360), Locale('en'), 2),
     _LayoutCase('tablet landscape', Size(1280, 800), Locale('de'), 1),
   ];
 
   for (final layout in layouts) {
-    testWidgets('city fact controls remain reachable on ${layout.name}',
-        (tester) async {
+    testWidgets('city fact controls remain reachable on ${layout.name}', (
+      tester,
+    ) async {
       final semantics = tester.ensureSemantics();
       try {
-        await _pumpCity(tester, layout.locale,
-            size: layout.size, textScale: layout.textScale);
-        final context = tester.element(find.byType(AboutCity));
+        await _pumpCity(
+          tester,
+          layout.locale,
+          size: layout.size,
+          textScale: layout.textScale,
+        );
+        final context = tester.element(find.byType(AboutCityPage));
         final messages = AppLocalizations.of(context)!;
         final title = find.text(messages.cityFactsTitle);
         await tester.ensureVisible(title);
         await tester.pump();
-        expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
-            isFalse);
+        expect(
+          tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
+          isFalse,
+        );
         expect(
           tester.getRect(title).left,
           greaterThanOrEqualTo(
-              tester.getRect(find.byIcon(Icons.location_city_outlined)).right),
+            tester.getRect(find.byIcon(Icons.location_city_outlined)).right,
+          ),
         );
         for (final fact in _facts(messages)) {
           final label = find.text(fact.label);
@@ -392,11 +394,12 @@ void main() {
     });
   }
 
-  testWidgets('an unavailable voice reports a localized error for a fact',
-      (tester) async {
+  testWidgets('an unavailable voice reports a localized error for a fact', (
+    tester,
+  ) async {
     tts.failSpeak = true;
     await _pumpCity(tester, const Locale('de'));
-    final context = tester.element(find.byType(AboutCity));
+    final context = tester.element(find.byType(AboutCityPage));
     final messages = AppLocalizations.of(context)!;
     final read = find.byTooltip(messages.readCityFact(messages.surface));
     await tester.ensureVisible(read);
@@ -409,12 +412,13 @@ void main() {
   });
 }
 
-Future<void> _pumpCity(WidgetTester tester, Locale locale,
-    {Size size = const Size(390, 844), double textScale = 1}) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = size;
-  addTearDown(tester.view.resetDevicePixelRatio);
-  addTearDown(tester.view.resetPhysicalSize);
+Future<void> _pumpCity(
+  WidgetTester tester,
+  Locale locale, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+}) async {
+  setTestViewport(tester, size);
   await tester.pumpWidget(
     MaterialApp(
       locale: locale,
@@ -429,7 +433,7 @@ Future<void> _pumpCity(WidgetTester tester, Locale locale,
           child: child!,
         ),
       ),
-      home: const AboutCity(),
+      home: const AboutCityPage(),
     ),
   );
   await tester.pump();
@@ -438,26 +442,34 @@ Future<void> _pumpCity(WidgetTester tester, Locale locale,
 }
 
 List<_ExpectedFact> _facts(AppLocalizations messages) => [
-      _ExpectedFact(messages.surface, messages.citySurfaceValue(2256),
-          messages.citySurfaceSpoken(2256)),
-      _ExpectedFact(messages.elevation, messages.cityElevationValue(185),
-          messages.cityElevationSpoken(185)),
-      _ExpectedFact(
-        messages.populationDensity,
-        messages.cityDensityValue(90.79, 2022),
-        messages.cityDensitySpoken(90.79, 2022),
-      ),
-      _ExpectedFact(
-        messages.population,
-        messages.cityPopulationValue(82541, 2022),
-        messages.cityPopulationSpoken(82541, 2022),
-      ),
-      _ExpectedFact(messages.district, messages.kolubaraDistrict,
-          messages.kolubaraDistrict),
-      _ExpectedFact(
-          messages.cityDay, messages.cityDayDate, messages.cityDayDate),
-      _ExpectedFact(messages.saint, messages.saintName, messages.saintName),
-    ];
+  _ExpectedFact(
+    messages.surface,
+    messages.citySurfaceValue(2256),
+    messages.citySurfaceSpoken(2256),
+  ),
+  _ExpectedFact(
+    messages.elevation,
+    messages.cityElevationValue(185),
+    messages.cityElevationSpoken(185),
+  ),
+  _ExpectedFact(
+    messages.populationDensity,
+    messages.cityDensityValue(90.79, 2022),
+    messages.cityDensitySpoken(90.79, 2022),
+  ),
+  _ExpectedFact(
+    messages.population,
+    messages.cityPopulationValue(82541, 2022),
+    messages.cityPopulationSpoken(82541, 2022),
+  ),
+  _ExpectedFact(
+    messages.district,
+    messages.kolubaraDistrict,
+    messages.kolubaraDistrict,
+  ),
+  _ExpectedFact(messages.cityDay, messages.cityDayDate, messages.cityDayDate),
+  _ExpectedFact(messages.saint, messages.saintName, messages.saintName),
+];
 
 class _ExpectedFact {
   const _ExpectedFact(this.label, this.value, this.spoken);

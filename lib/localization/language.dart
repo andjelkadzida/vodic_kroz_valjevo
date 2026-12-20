@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vodic_kroz_valjevo/core/layout/dimensions.dart';
 
-import '../helper/accessibility_theme.dart';
-import '../pages/menu/menu_page.dart';
-import '../navigation/navigation_helper.dart';
+import '../core/preference_keys.dart';
+import '../core/theme/app_theme.dart';
+import '../features/menu/menu_page.dart';
+import '../core/navigation/navigation_helper.dart';
 import 'locale_controller.dart';
 import 'supported_languages.dart';
+import '../core/navigation/app_routes.dart';
 
 class Language {
   final int id;
@@ -14,7 +17,7 @@ class Language {
   final String name;
 
   /// Selection key stored in SharedPreferences and passed to
-  /// LocaleScope.select(): SERBIAN_LATIN, SERBIAN_CYRL, ENGLISH or GERMAN.
+  /// LocaleScope.select(): one of the LanguageKeys values.
   final String key;
 
   const Language(this.id, this.flag, this.name, this.key);
@@ -22,14 +25,12 @@ class Language {
   /// The real locale this entry stands for.
   Locale get locale => localeForKey(key);
 
-  /// Each language is listed in its own name, not translated into the
-  /// current one, so someone who lands in the wrong language can still find
-  /// theirs.
+  /// Each language is listed in its own name, not translated into the current one, so someone who lands in the wrong language can still find theirs.
   static const List<Language> nativeLanguages = <Language>[
-    Language(1, '🇷🇸', 'Srpski (latinica)', SERBIAN_LATIN),
-    Language(2, '🇷🇸', 'Српски (ћирилица)', SERBIAN_CYRL),
-    Language(3, '🇺🇸', 'English', ENGLISH),
-    Language(4, '🇩🇪', 'Deutsch', GERMAN),
+    Language(1, '🇷🇸', 'Srpski (Latinica)', LanguageKeys.serbianLatin),
+    Language(2, '🇷🇸', 'Српски (Ћирилица)', LanguageKeys.serbianCyrillic),
+    Language(3, '🇺🇸', 'English', LanguageKeys.english),
+    Language(4, '🇩🇪', 'Deutsch', LanguageKeys.german),
   ];
 
   static List<Language> languageList(BuildContext context) => nativeLanguages;
@@ -49,8 +50,7 @@ class LanguageButton extends StatelessWidget {
     await LocaleScope.of(context).select(language.key);
     HapticFeedback.selectionClick();
     if (!context.mounted) return;
-    // Always close the sheet. On first run, the page that opened it goes on
-    // to the menu, so the sheet is not left open underneath.
+    // Always close the sheet. On first run, the page that opened it goes on to the menu, so the sheet is not left open underneath.
     Navigator.pop(context, true);
     if (calledFromNavBar) HapticFeedback.mediumImpact();
   }
@@ -61,11 +61,13 @@ class LanguageButton extends StatelessWidget {
       width: double.infinity,
       child: Semantics(
         button: true,
-        label: localization(context).changeLanguageLabel(language.name),
+        label: context.l10n.changeLanguageLabel(language.name),
         child: InkWell(
           onTap: () => _select(context),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(
+              minHeight: AppDimensions.minTapTarget,
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
@@ -102,15 +104,14 @@ class LanguageButton extends StatelessWidget {
 Future<void> showLanguageMenuIfNeeded(BuildContext context) async {
   final prefs = await SharedPreferences.getInstance();
   if (!context.mounted) return;
-  if (prefs.getBool('isFirstRun') ?? true) {
+  if (prefs.getBool(PreferenceKeys.isFirstRun) ?? true) {
     final selected = await showLanguageMenu(context);
     if (selected != true || !context.mounted) return;
   }
-  navigateTo(context, const MenuPage());
+  navigateTo(context, const MenuPage(), route: AppRoutes.menu);
 }
 
-/// Completes with true when a language was chosen, or null when the sheet
-/// was dismissed.
+/// Completes with true when a language was chosen, or null when the sheet was dismissed.
 Future<bool?> showLanguageMenu(
   BuildContext context, {
   bool calledFromNavBar = false,
@@ -134,7 +135,7 @@ Future<bool?> showLanguageMenu(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Semantics(
                     child: Text(
-                      localization(context).chooseLanguage,
+                      context.l10n.chooseLanguage,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.w500),
@@ -145,8 +146,7 @@ Future<bool?> showLanguageMenu(
                   (language) => Semantics(
                     button: true,
                     enabled: true,
-                    onTapHint: localization(context)
-                        .selectLanguageLabel(language.name),
+                    onTapHint: context.l10n.selectLanguageLabel(language.name),
                     child: LanguageButton(
                       language: language,
                       calledFromNavBar: calledFromNavBar,

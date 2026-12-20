@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/preference_keys.dart';
 import 'supported_languages.dart';
 
 class LocaleController extends ChangeNotifier {
@@ -19,7 +20,7 @@ class LocaleController extends ChangeNotifier {
   Future<void> select(String scriptCode) async {
     final revision = ++_revision;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('isFirstRun', false);
+    await prefs.setBool(PreferenceKeys.isFirstRun, false);
     final value = await setLocale(scriptCode);
     if (!_disposed && revision == _revision) _apply(value);
   }

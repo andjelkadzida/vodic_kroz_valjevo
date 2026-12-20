@@ -4,8 +4,7 @@ import 'package:fluent_tts/fluent_tts.dart';
 import 'package:fluent_tts/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Speaks in the app's language: fluent_tts follows the locale, and cancels
-/// speech in a language the app has left, since that text is no longer shown.
+/// Speaks in the app's language: fluent_tts follows the locale, and cancels speech in a language the app has left, since that text is no longer shown.
 class SpeechLanguageScope extends StatefulWidget {
   const SpeechLanguageScope({super.key, required this.child});
 

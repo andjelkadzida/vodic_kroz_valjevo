@@ -1,14 +1,14 @@
 import 'dart:convert';
 
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
-import 'package:vodic_kroz_valjevo/database_config/tour_data_mapper.dart';
+import 'package:vodic_kroz_valjevo/data/data_mapper.dart';
 
-import 'tour_fixtures.dart';
+import 'place_fixtures.dart';
 
 class FakeParseClient extends ParseClient {
-  FakeParseClient(TourFixtureData fixtures) {
-    for (final collection in TourCollection.values) {
-      final name = TourDataMapper.className(collection);
+  FakeParseClient(PlaceFixtureData fixtures) {
+    for (final collection in Back4AppClass.values) {
+      final name = DataMapper.className(collection);
       records[name] = fixtures[collection]!.map((row) {
         return {
           ...row,
@@ -42,8 +42,9 @@ class FakeParseClient extends ParseClient {
         data: jsonEncode({'code': 119, 'error': 'permission denied'}),
       );
     }
-    final rows =
-        emptyClasses.contains(name) ? <Map<String, dynamic>>[] : records[name]!;
+    final rows = emptyClasses.contains(name)
+        ? <Map<String, dynamic>>[]
+        : records[name]!;
     if (uri.pathSegments.length > index + 2) {
       final id = uri.pathSegments[index + 2];
       final matches = rows.where((row) => row['objectId'] == id).toList();
@@ -54,14 +55,18 @@ class FakeParseClient extends ParseClient {
         );
       }
       return ParseNetworkResponse(
-          statusCode: 200, data: jsonEncode(matches.single));
+        statusCode: 200,
+        data: jsonEncode(matches.single),
+      );
     }
 
     final skip = int.parse(uri.queryParameters['skip'] ?? '0');
     final limit = int.parse(uri.queryParameters['limit'] ?? '100');
     final page = rows.skip(skip).take(limit).toList();
     return ParseNetworkResponse(
-        statusCode: 200, data: jsonEncode({'results': page}));
+      statusCode: 200,
+      data: jsonEncode({'results': page}),
+    );
   }
 
   @override

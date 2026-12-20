@@ -1,130 +1,58 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:vodic_kroz_valjevo/database_config/tour_data_service.dart';
-import 'package:vodic_kroz_valjevo/helper/accessibility_theme.dart';
-import 'package:vodic_kroz_valjevo/helper/responsive_layout.dart';
-import 'package:vodic_kroz_valjevo/helper/appearance_settings.dart';
-import 'package:vodic_kroz_valjevo/helper/theme_controller.dart';
+import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
+import 'package:vodic_kroz_valjevo/core/theme/app_theme.dart';
+import 'package:vodic_kroz_valjevo/core/theme/appearance_settings.dart';
+import 'package:vodic_kroz_valjevo/core/theme/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
-import 'package:vodic_kroz_valjevo/navigation/custom_app_bar.dart';
-import 'package:vodic_kroz_valjevo/maps_navigation/map_builder.dart';
-import 'package:vodic_kroz_valjevo/pages/about_city.dart';
-import 'package:vodic_kroz_valjevo/pages/bug_report.dart';
-import 'package:vodic_kroz_valjevo/pages/home_page.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels/hotel_details.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels/hotels.dart';
-import 'package:vodic_kroz_valjevo/pages/hotels_and_restaurants.dart';
-import 'package:vodic_kroz_valjevo/pages/menu/menu_page.dart';
-import 'package:vodic_kroz_valjevo/pages/parks/park_details.dart';
-import 'package:vodic_kroz_valjevo/pages/restaurants/restaurant_details.dart';
-import 'package:vodic_kroz_valjevo/pages/restaurants/restaurants.dart';
-import 'package:vodic_kroz_valjevo/pages/sights/sight_details_page.dart';
-import 'package:vodic_kroz_valjevo/pages/sights/sights.dart';
-import 'package:vodic_kroz_valjevo/pages/sport_and_recreation.dart';
-import 'package:vodic_kroz_valjevo/pages/sports/sport_details.dart';
+import 'package:vodic_kroz_valjevo/core/navigation/custom_app_bar.dart';
 
+import 'support/app_screens.dart';
 import 'support/fake_parse_client.dart';
-import 'support/tour_fixtures.dart';
+import 'support/place_fixtures.dart';
+import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
+import 'support/test_parse.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeParseClient client;
-  const connectivity = MethodChannel('dev.fluttercommunity.plus/connectivity');
-  const events = MethodChannel('dev.fluttercommunity.plus/connectivity_status');
 
   setUpAll(() async {
-    client = FakeParseClient(makeTourFixtures());
-    await Parse().initialize(
-      'test-application',
-      'https://example.test/parse',
-      clientKey: 'test-client',
-      appName: 'Test',
-      appVersion: '1',
-      appPackageName: 'test.app',
-      coreStore: CoreStoreMemoryImp(),
-      fileDirectory: Directory.systemTemp.path,
-      restRetryIntervals: [],
-      clientCreator: ({
-        required bool sendSessionId,
-        SecurityContext? securityContext,
-      }) => client,
-    );
+    client = FakeParseClient(makePlaceFixtures());
+    await initTestParse(client);
   });
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    for (final collection in TourCollection.values) {
-      TourDataService.instance.refresh(collection);
-    }
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, (_) async => ['none']);
-    messenger.setMockMethodCallHandler(events, (_) async => null);
+    resetPlaceData();
+    mockConnectivity(online: false);
   });
 
-  tearDown(() {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(connectivity, null);
-    messenger.setMockMethodCallHandler(events, null);
-  });
-
-  final screens = <_Screen>[
-    _Screen('home', () => const HomePage()),
-    _Screen('menu', () => const MenuPage()),
-    _Screen('sights', () => Sights()),
-    _Screen('recreation', () => const SportsAndRecreation()),
-    _Screen('about city', () => const AboutCity()),
-    _Screen('hotel and restaurant menu', () => const HotelsAndRestaurants()),
-    _Screen('hotels', () => const Hotels()),
-    _Screen('restaurants', () => const Restaurants()),
-    _Screen('map', () => const MapPage()),
-    _Screen('sight details', () => const SightDetailsPage(sightId: 'Sights1')),
-    _Screen('park details', () => const ParkDetailsPage(parkId: 'Parks1')),
-    _Screen('sport details', () => const SportDetailsPage(sportId: 'Sports1')),
-    _Screen('hotel details', () => const HotelDetailsPage(hotelId: 'Hotels1')),
-    _Screen(
-      'restaurant details',
-      () => const RestaurantDetailsPage(restaurantId: 'Restaurants1'),
-    ),
-    _Screen('bug report', () => const BugReportPage()),
-  ];
-
-  for (final screen in screens) {
+  for (final screen in appScreens) {
     testWidgets('${screen.name} renders a readable dark interface', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
+      setTestViewport(tester, const Size(390, 844));
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
-      addTearDown(tester.view.resetDevicePixelRatio);
-      addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       try {
         await tester.pumpWidget(
-          MaterialApp(
-            locale: const Locale('en'),
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+          testApp(
+            screen.build(),
+            disableAnimations: true,
+            foldable: true,
             theme: appTheme(Brightness.light),
             darkTheme: appTheme(Brightness.dark),
             themeMode: ThemeMode.system,
-            builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(disableAnimations: true),
-              child: FoldableLayout(child: child!),
-            ),
-            home: screen.build(),
           ),
         );
         await tester.pump();
@@ -277,18 +205,17 @@ void main() {
   testWidgets('appearance choices reflow at 300% text in each language', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(460, 480);
-    tester.view.devicePixelRatio = 1;
-    tester.view.displayFeatures = const [
-      DisplayFeature(
-        bounds: Rect.fromLTRB(220, 0, 240, 480),
-        type: DisplayFeatureType.hinge,
-        state: DisplayFeatureState.unknown,
-      ),
-    ];
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetDisplayFeatures);
+    setTestViewport(
+      tester,
+      const Size(460, 480),
+      displayFeatures: const [
+        DisplayFeature(
+          bounds: Rect.fromLTRB(220, 0, 240, 480),
+          type: DisplayFeatureType.hinge,
+          state: DisplayFeatureState.unknown,
+        ),
+      ],
+    );
     final controller = ThemeController();
     addTearDown(controller.dispose);
     final semantics = tester.ensureSemantics();
@@ -297,25 +224,20 @@ void main() {
         await tester.pumpWidget(
           ThemeScope(
             controller: controller,
-            child: MaterialApp(
-              locale: locale,
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              theme: appTheme(Brightness.dark),
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: const TextScaler.linear(3)),
-                child: FoldableLayout(child: child!),
-              ),
-              home: Builder(
+            child: testApp(
+              Builder(
                 builder: (context) => Scaffold(
                   appBar: customAppBar(
                     context,
                     AppLocalizations.of(context)!.menu,
-                    const Color.fromRGBO(11, 20, 32, 1),
+                    AppColors.navy,
                   ),
                 ),
               ),
+              locale: locale,
+              textScale: 3,
+              foldable: true,
+              theme: appTheme(Brightness.dark),
             ),
           ),
         );
@@ -385,11 +307,7 @@ void main() {
     await tester.pumpWidget(
       ThemeScope(
         controller: controller,
-        child: const MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: AppearanceSettings()),
-        ),
+        child: testApp(const Scaffold(body: AppearanceSettings())),
       ),
     );
     final messages = AppLocalizations.of(
@@ -415,11 +333,4 @@ class _FailingThemeController extends ThemeController {
   @override
   Future<void> select(ThemeMode mode) async =>
       throw StateError('Preferences unavailable');
-}
-
-class _Screen {
-  const _Screen(this.name, this.build);
-
-  final String name;
-  final Widget Function() build;
 }

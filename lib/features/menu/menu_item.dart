@@ -1,0 +1,75 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:lottie/lottie.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
+import '../../localization/supported_languages.dart';
+
+class MenuItem extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final String lottieAsset;
+  final VoidCallback onTap;
+
+  const MenuItem({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.lottieAsset,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = adaptiveAccentColor(context, AppColors.navy);
+    return Semantics(
+      label: context.l10n.menuItem(label),
+      button: true,
+      enabled: true,
+      onTapHint: context.l10n.tapToOpen(label),
+      onTap: onTap,
+      child: Card(
+        elevation: 4,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 160),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 72,
+                    height: 72,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Lottie.asset(
+                          lottieAsset,
+                          animate: !MediaQuery.disableAnimationsOf(context),
+                        ),
+                        Icon(icon, size: 44, color: accent),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(color: accent, fontWeight: FontWeight.w400),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -9,20 +9,8 @@ import 'package:vodic_kroz_valjevo/data/data_service.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
 import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
-import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
-import 'package:vodic_kroz_valjevo/features/home/home_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/hotels_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
-import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
-import 'package:vodic_kroz_valjevo/features/recreation/park_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/restaurant_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/restaurants_page.dart';
-import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
-import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
-import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
+import 'support/app_screens.dart';
 import 'support/fake_parse_client.dart';
 import 'support/place_fixtures.dart';
 import 'support/platform_mocks.dart';
@@ -56,43 +44,6 @@ void main() {
     mockConnectivity(online: false);
   });
 
-  final screens = <_Screen>[
-    _Screen('home', () => const HomePage()),
-    _Screen('menu', () => const MenuPage()),
-    _Screen('sights', () => SightsPage(), loadsData: true),
-    _Screen('recreation', () => const RecreationPage(), loadsData: true),
-    _Screen('about city', () => const AboutCityPage(), loadsData: true),
-    _Screen('hotel and restaurant menu', () => const HospitalityPage()),
-    _Screen('hotels map', () => const HotelsPage(), loadsData: true),
-    _Screen('restaurants map', () => const RestaurantsPage(), loadsData: true),
-    _Screen('map', () => const MapPage()),
-    _Screen(
-      'sight details',
-      () => const SightDetailsPage(sightId: 'Sights1'),
-      loadsData: true,
-    ),
-    _Screen(
-      'park details',
-      () => const ParkDetailsPage(parkId: 'Parks1'),
-      loadsData: true,
-    ),
-    _Screen(
-      'sport details',
-      () => const SportDetailsPage(sportId: 'Sports1'),
-      loadsData: true,
-    ),
-    _Screen(
-      'hotel details',
-      () => const HotelDetailsPage(hotelId: 'Hotels1'),
-      loadsData: true,
-    ),
-    _Screen(
-      'restaurant details',
-      () => const RestaurantDetailsPage(restaurantId: 'Restaurants1'),
-      loadsData: true,
-    ),
-    _Screen('bug report', () => const BugReportPage()),
-  ];
   const scenarios = <_Scenario>[
     _Scenario('small portrait', Size(320, 480), Locale('de'), 2),
     _Scenario(
@@ -179,7 +130,7 @@ void main() {
     ),
   ];
 
-  for (final screen in screens) {
+  for (final screen in appScreens) {
     for (final scenario in scenarios) {
       testWidgets('${screen.name} fits ${scenario.name}', (tester) async {
         setTestViewport(
@@ -413,14 +364,6 @@ void _expectTextFits(WidgetTester tester) {
     );
     painter.dispose();
   }
-}
-
-class _Screen {
-  const _Screen(this.name, this.build, {this.loadsData = false});
-
-  final String name;
-  final Widget Function() build;
-  final bool loadsData;
 }
 
 class _Scenario {

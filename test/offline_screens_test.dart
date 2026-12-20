@@ -10,15 +10,10 @@ import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
 import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/hotels_page.dart';
-import 'package:vodic_kroz_valjevo/features/recreation/park_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/restaurant_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/restaurants_page.dart';
-import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
 import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
 import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
-import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
+import 'support/app_screens.dart';
 import 'support/fake_parse_client.dart';
 import 'support/place_fixtures.dart';
 import 'support/platform_mocks.dart';
@@ -44,23 +39,7 @@ void main() {
     mockConnectivityFrom(() => connected);
   });
 
-  final screens = <_Screen>[
-    _Screen('sights', () => SightsPage()),
-    _Screen('recreation', () => const RecreationPage()),
-    _Screen('city facts', () => const AboutCityPage()),
-    _Screen('hotels', () => const HotelsPage()),
-    _Screen('restaurants', () => const RestaurantsPage()),
-    _Screen('sight details', () => const SightDetailsPage(sightId: 'Sights1')),
-    _Screen('park details', () => const ParkDetailsPage(parkId: 'Parks1')),
-    _Screen('sport details', () => const SportDetailsPage(sportId: 'Sports1')),
-    _Screen('hotel details', () => const HotelDetailsPage(hotelId: 'Hotels1')),
-    _Screen(
-      'restaurant details',
-      () => const RestaurantDetailsPage(restaurantId: 'Restaurants1'),
-    ),
-  ];
-
-  for (final screen in screens) {
+  for (final screen in dataScreens) {
     testWidgets('${screen.name} shows an offline message and settings', (
       tester,
     ) async {
@@ -310,13 +289,6 @@ Widget _app(Widget home, Locale locale, {double textScale = 1}) => testApp(
   textScale: textScale,
   disableAnimations: true,
 );
-
-class _Screen {
-  const _Screen(this.name, this.build);
-
-  final String name;
-  final Widget Function() build;
-}
 
 class _OfflineLayout {
   const _OfflineLayout(

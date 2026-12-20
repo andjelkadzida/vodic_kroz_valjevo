@@ -13,22 +13,8 @@ import 'package:vodic_kroz_valjevo/core/theme/theme_controller.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/main.dart';
 import 'package:vodic_kroz_valjevo/core/navigation/custom_app_bar.dart';
-import 'package:vodic_kroz_valjevo/features/map/map_page.dart';
-import 'package:vodic_kroz_valjevo/features/about_city/about_city_page.dart';
-import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
-import 'package:vodic_kroz_valjevo/features/home/home_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/hotel_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/hotels_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
-import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
-import 'package:vodic_kroz_valjevo/features/recreation/park_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/restaurant_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/hospitality/restaurants_page.dart';
-import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
-import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
-import 'package:vodic_kroz_valjevo/features/recreation/recreation_page.dart';
-import 'package:vodic_kroz_valjevo/features/recreation/sport_details_page.dart';
 
+import 'support/app_screens.dart';
 import 'support/fake_parse_client.dart';
 import 'support/place_fixtures.dart';
 import 'support/platform_mocks.dart';
@@ -50,28 +36,7 @@ void main() {
     mockConnectivity(online: false);
   });
 
-  final screens = <_Screen>[
-    _Screen('home', () => const HomePage()),
-    _Screen('menu', () => const MenuPage()),
-    _Screen('sights', () => SightsPage()),
-    _Screen('recreation', () => const RecreationPage()),
-    _Screen('about city', () => const AboutCityPage()),
-    _Screen('hotel and restaurant menu', () => const HospitalityPage()),
-    _Screen('hotels', () => const HotelsPage()),
-    _Screen('restaurants', () => const RestaurantsPage()),
-    _Screen('map', () => const MapPage()),
-    _Screen('sight details', () => const SightDetailsPage(sightId: 'Sights1')),
-    _Screen('park details', () => const ParkDetailsPage(parkId: 'Parks1')),
-    _Screen('sport details', () => const SportDetailsPage(sportId: 'Sports1')),
-    _Screen('hotel details', () => const HotelDetailsPage(hotelId: 'Hotels1')),
-    _Screen(
-      'restaurant details',
-      () => const RestaurantDetailsPage(restaurantId: 'Restaurants1'),
-    ),
-    _Screen('bug report', () => const BugReportPage()),
-  ];
-
-  for (final screen in screens) {
+  for (final screen in appScreens) {
     testWidgets('${screen.name} renders a readable dark interface', (
       tester,
     ) async {
@@ -368,11 +333,4 @@ class _FailingThemeController extends ThemeController {
   @override
   Future<void> select(ThemeMode mode) async =>
       throw StateError('Preferences unavailable');
-}
-
-class _Screen {
-  const _Screen(this.name, this.build);
-
-  final String name;
-  final Widget Function() build;
 }

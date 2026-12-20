@@ -366,12 +366,6 @@ abstract class AppLocalizations {
   /// **'Elevation above sea level'**
   String get elevation;
 
-  /// No description provided for @english.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get english;
-
   /// No description provided for @enterDescription.
   ///
   /// In en, this message translates to:
@@ -390,17 +384,17 @@ abstract class AppLocalizations {
   /// **'An error occurred while loading data.'**
   String get errorLoadingData;
 
+  /// No description provided for @fileSelectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not attach the file. Please try again.'**
+  String get fileSelectionFailed;
+
   /// No description provided for @fileUploadLabel.
   ///
   /// In en, this message translates to:
   /// **'File upload button'**
   String get fileUploadLabel;
-
-  /// No description provided for @german.
-  ///
-  /// In en, this message translates to:
-  /// **'German'**
-  String get german;
 
   /// No description provided for @getStarted.
   ///
@@ -570,6 +564,12 @@ abstract class AppLocalizations {
   /// **'Move photo up'**
   String get movePhotoUp;
 
+  /// No description provided for @navigationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open a maps app for directions.'**
+  String get navigationUnavailable;
+
   /// No description provided for @networkSettingsFailed.
   ///
   /// In en, this message translates to:
@@ -629,6 +629,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open about dialog.'**
   String get openAboutDialog;
+
+  /// No description provided for @openInBrowserMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are about to leave the app and open this page in your web browser:'**
+  String get openInBrowserMessage;
+
+  /// No description provided for @openInBrowserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser?'**
+  String get openInBrowserTitle;
+
+  /// No description provided for @openLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLink;
 
   /// No description provided for @openSettings.
   ///
@@ -779,18 +797,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select {lang}'**
   String selectLanguageLabel(Object lang);
-
-  /// No description provided for @serbian.
-  ///
-  /// In en, this message translates to:
-  /// **'Serbian (Latin)'**
-  String get serbian;
-
-  /// No description provided for @serbianCyrl.
-  ///
-  /// In en, this message translates to:
-  /// **'Serbian (Cyrillic)'**
-  String get serbianCyrl;
 
   /// No description provided for @settings.
   ///

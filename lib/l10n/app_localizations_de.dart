@@ -203,9 +203,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get elevation => 'Höhe über dem Meeresspiegel';
 
   @override
-  String get english => 'Englisch';
-
-  @override
   String get enterDescription =>
       'Bitte geben Sie eine Beschreibung des Problems ein.';
 
@@ -217,10 +214,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Beim Laden der Daten ist ein Fehler aufgetreten.';
 
   @override
-  String get fileUploadLabel => 'Datei-Upload-Button';
+  String get fileSelectionFailed =>
+      'Die Datei konnte nicht angehängt werden. Bitte versuchen Sie es erneut.';
 
   @override
-  String get german => 'Deutsch';
+  String get fileUploadLabel => 'Datei-Upload-Button';
 
   @override
   String get getStarted => 'Loslegen';
@@ -314,6 +312,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get movePhotoUp => 'Foto nach oben bewegen';
 
   @override
+  String get navigationUnavailable =>
+      'Es konnte keine Karten-App für die Navigation geöffnet werden.';
+
+  @override
   String get networkSettingsFailed =>
       'Die Geräteeinstellungen konnten nicht geöffnet werden.';
 
@@ -345,6 +347,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get openAboutDialog => 'Öffnen Sie den Info-Dialog.';
+
+  @override
+  String get openInBrowserMessage =>
+      'Sie verlassen die App und öffnen diese Seite in Ihrem Webbrowser:';
+
+  @override
+  String get openInBrowserTitle => 'Im Browser öffnen?';
+
+  @override
+  String get openLink => 'Öffnen';
 
   @override
   String get openSettings => 'Einstellungen öffnen';
@@ -426,12 +438,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String selectLanguageLabel(Object lang) {
     return '$lang auswählen';
   }
-
-  @override
-  String get serbian => 'Serbisch (lateinisch)';
-
-  @override
-  String get serbianCyrl => 'Serbisch (kyrillisch)';
 
   @override
   String get settings => 'Einstellungen';

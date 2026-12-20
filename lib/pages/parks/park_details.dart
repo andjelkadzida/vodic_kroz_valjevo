@@ -18,11 +18,15 @@ class ParkDetailsPage extends StatelessWidget {
     final languageCode = localization(context).localeName;
     return RemoteDataBuilder<Map<String, dynamic>>(
       queryKey: '$parkId:$languageCode',
-      load: () => TourDataService.instance
-          .get(TourCollection.parks, parkId, languageCode),
+      load: () => TourDataService.instance.get(
+        TourCollection.parks,
+        parkId,
+        languageCode,
+      ),
       standalone: true,
-      refreshSignal:
-          TourDataService.instance.refreshSignal(TourCollection.parks),
+      refreshSignal: TourDataService.instance.refreshSignal(
+        TourCollection.parks,
+      ),
       onRetry: () => TourDataService.instance.refresh(TourCollection.parks),
       onData: (data) {
         final title = data['title'] as String;
@@ -35,8 +39,9 @@ class ParkDetailsPage extends StatelessWidget {
             onRefresh: () =>
                 TourDataService.instance.refresh(TourCollection.parks),
           ),
-          bottomNavigationBar:
-              const CustomBottomNavigationBar(unselectedColor: color),
+          bottomNavigationBar: const CustomBottomNavigationBar(
+            unselectedColor: color,
+          ),
           body: GuideDetailsContent(
             contentId: 'park-description:$parkId',
             images: [
@@ -50,6 +55,7 @@ class ParkDetailsPage extends StatelessWidget {
             accentColor: color,
             navigationHint: localization(context).tapToNavigateToPark,
             onNavigate: () => MapScreen().navigateToDestination(
+              context,
               data['latitude'],
               data['longitude'],
             ),

@@ -5,7 +5,6 @@ import '../localization/language.dart';
 import '../localization/supported_languages.dart';
 import '../maps_navigation/map_builder.dart';
 import '../pages/bug_report.dart';
-import '../pages/home_page.dart';
 import '../pages/menu/menu_page.dart';
 import 'navigation_helper.dart';
 
@@ -29,8 +28,21 @@ class CustomBottomNavigationBar extends StatefulWidget {
 
 class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
   late final Color unselectedColor;
-  int _selectedIndex = -1;
   bool _compactMenuOpen = false;
+
+  /// The bar is shown on the map, the bug report, the menu and every page
+  /// opened from the menu. The home page has no bar, and the language item
+  /// opens a sheet rather than a page, so neither is ever the current item.
+  int _currentIndex(BuildContext context) {
+    switch (ModalRoute.of(context)?.settings.name) {
+      case 'MapPage':
+        return 1;
+      case 'BugReportPage':
+        return 4;
+      default:
+        return 2;
+    }
+  }
 
   @override
   void initState() {
@@ -39,24 +51,21 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
   }
 
   void _onNavItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
     switch (index) {
       case 0:
-        navigateTo(context, const HomePage());
+        navigateHome(context);
         break;
       case 1:
-        navigateTo(context, const MapPage());
+        navigateToTab(context, const MapPage());
         break;
       case 2:
-        navigateTo(context, const MenuPage());
+        navigateToTab(context, const MenuPage());
         break;
       case 3:
         showLanguageMenu(context, calledFromNavBar: true);
         break;
       case 4:
-        navigateTo(context, const BugReportPage());
+        navigateToTab(context, const BugReportPage());
         break;
       default:
         break;
@@ -67,33 +76,39 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
   Widget build(BuildContext context) {
     final List<NavItem> navItems = [
       NavItem(
-          Icons.home,
-          Icons.home_filled,
-          (context) => localization(context).homePage,
-          (context) => localization(context).homePage),
+        Icons.home,
+        Icons.home_filled,
+        (context) => localization(context).homePage,
+        (context) => localization(context).homePage,
+      ),
       NavItem(
-          Icons.map,
-          Icons.map_outlined,
-          (context) => localization(context).mapPage,
-          (context) => localization(context).mapPage),
+        Icons.map,
+        Icons.map_outlined,
+        (context) => localization(context).mapPage,
+        (context) => localization(context).mapPage,
+      ),
       NavItem(
-          Icons.menu,
-          Icons.menu_open,
-          (context) => localization(context).menu,
-          (context) => localization(context).menu),
+        Icons.menu,
+        Icons.menu_open,
+        (context) => localization(context).menu,
+        (context) => localization(context).menu,
+      ),
       NavItem(
-          Icons.language,
-          Icons.language_outlined,
-          (context) => localization(context).languageMenu,
-          (context) => localization(context).languageMenu),
+        Icons.language,
+        Icons.language_outlined,
+        (context) => localization(context).languageMenu,
+        (context) => localization(context).languageMenu,
+      ),
       NavItem(
-          Icons.bug_report,
-          Icons.bug_report_outlined,
-          (context) => localization(context).bugReport,
-          (context) => localization(context).bugReport),
+        Icons.bug_report,
+        Icons.bug_report_outlined,
+        (context) => localization(context).bugReport,
+        (context) => localization(context).bugReport,
+      ),
     ];
 
     final navColor = adaptiveAccentColor(context, unselectedColor);
+    final currentIndex = _currentIndex(context);
     return ColoredBox(
       color: surfaceColor(context),
       child: SafeArea(
@@ -103,12 +118,13 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
           builder: (context, constraints) {
             if (_compactMenuOpen ||
                 constraints.maxWidth < navItems.length * 48) {
-               return Container(
-                 height: kBottomNavigationBarHeight +
-                     MediaQuery.viewPaddingOf(context).bottom,
-                 padding: EdgeInsets.only(
-                   bottom: MediaQuery.viewPaddingOf(context).bottom,
-                 ),
+              return Container(
+                height:
+                    kBottomNavigationBarHeight +
+                    MediaQuery.viewPaddingOf(context).bottom,
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewPaddingOf(context).bottom,
+                ),
                 child: Center(
                   child: PopupMenuButton<int>(
                     tooltip: MaterialLocalizations.of(context).showMenuTooltip,
@@ -139,10 +155,9 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
                     width: 48,
                     height: 48,
                     child: Icon(
-                      _selectedIndex == -1 ||
-                              _selectedIndex != navItems.indexOf(navItem)
-                          ? navItem.icon
-                          : navItem.selectedIcon,
+                      navItems.indexOf(navItem) == currentIndex
+                          ? navItem.selectedIcon
+                          : navItem.icon,
                       size: 28,
                     ),
                   ),
@@ -150,7 +165,7 @@ class CustomBottomNavigationBarState extends State<CustomBottomNavigationBar> {
                   tooltip: navItem.tooltip(context),
                 );
               }).toList(),
-              currentIndex: _selectedIndex == -1 ? 0 : _selectedIndex,
+              currentIndex: currentIndex,
               selectedItemColor: navColor,
               unselectedItemColor: navColor,
               showUnselectedLabels: false,

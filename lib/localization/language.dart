@@ -22,34 +22,37 @@ class Language {
   /// The real locale this entry stands for.
   Locale get locale => localeForKey(key);
 
-  static List<Language> languageList(BuildContext context) {
-    final l10n = localization(context);
-    return <Language>[
-      Language(1, '🇷🇸', l10n.serbian, SERBIAN_LATIN),
-      Language(2, '🇷🇸', l10n.serbianCyrl, SERBIAN_CYRL),
-      Language(3, '🇺🇸', l10n.english, ENGLISH),
-      Language(4, '🇩🇪', l10n.german, GERMAN),
-    ];
-  }
+  /// Each language is listed in its own name, not translated into the
+  /// current one, so someone who lands in the wrong language can still find
+  /// theirs.
+  static const List<Language> nativeLanguages = <Language>[
+    Language(1, '🇷🇸', 'Srpski (latinica)', SERBIAN_LATIN),
+    Language(2, '🇷🇸', 'Српски (ћирилица)', SERBIAN_CYRL),
+    Language(3, '🇺🇸', 'English', ENGLISH),
+    Language(4, '🇩🇪', 'Deutsch', GERMAN),
+  ];
+
+  static List<Language> languageList(BuildContext context) => nativeLanguages;
 }
 
 class LanguageButton extends StatelessWidget {
   final Language language;
   final bool calledFromNavBar;
 
-  const LanguageButton(
-      {super.key, required this.language, this.calledFromNavBar = false});
+  const LanguageButton({
+    super.key,
+    required this.language,
+    this.calledFromNavBar = false,
+  });
 
   Future<void> _select(BuildContext context) async {
     await LocaleScope.of(context).select(language.key);
     HapticFeedback.selectionClick();
     if (!context.mounted) return;
-    if (calledFromNavBar) {
-      Navigator.pop(context);
-      HapticFeedback.mediumImpact();
-    } else {
-      navigateTo(context, const MenuPage());
-    }
+    // Always close the sheet. On first run, the page that opened it goes on
+    // to the menu, so the sheet is not left open underneath.
+    Navigator.pop(context, true);
+    if (calledFromNavBar) HapticFeedback.mediumImpact();
   }
 
   @override
@@ -69,18 +72,21 @@ class LanguageButton extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   ExcludeSemantics(
-                    child: Text(language.flag,
-                        style: Theme.of(context).textTheme.titleMedium),
+                    child: Text(
+                      language.flag,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       language.name,
+                      locale: language.locale,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w300,
-                            color: onSurfaceColor(context),
-                          ),
+                        fontWeight: FontWeight.w300,
+                        color: onSurfaceColor(context),
+                      ),
                     ),
                   ),
                 ],
@@ -97,14 +103,19 @@ Future<void> showLanguageMenuIfNeeded(BuildContext context) async {
   final prefs = await SharedPreferences.getInstance();
   if (!context.mounted) return;
   if (prefs.getBool('isFirstRun') ?? true) {
-    showLanguageMenu(context);
-  } else {
-    navigateTo(context, const MenuPage());
+    final selected = await showLanguageMenu(context);
+    if (selected != true || !context.mounted) return;
   }
+  navigateTo(context, const MenuPage());
 }
 
-void showLanguageMenu(BuildContext context, {bool calledFromNavBar = false}) {
-  showModalBottomSheet(
+/// Completes with true when a language was chosen, or null when the sheet
+/// was dismissed.
+Future<bool?> showLanguageMenu(
+  BuildContext context, {
+  bool calledFromNavBar = false,
+}) {
+  return showModalBottomSheet<bool>(
     context: context,
     backgroundColor: null,
     isScrollControlled: true,
@@ -125,9 +136,8 @@ void showLanguageMenu(BuildContext context, {bool calledFromNavBar = false}) {
                     child: Text(
                       localization(context).chooseLanguage,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w500),
                     ),
                   ),
                 ),

@@ -18,11 +18,15 @@ class HotelDetailsPage extends StatelessWidget {
     final languageCode = localization(context).localeName;
     return RemoteDataBuilder<Map<String, dynamic>>(
       queryKey: '$hotelId:$languageCode',
-      load: () => TourDataService.instance
-          .get(TourCollection.hotels, hotelId, languageCode),
+      load: () => TourDataService.instance.get(
+        TourCollection.hotels,
+        hotelId,
+        languageCode,
+      ),
       standalone: true,
-      refreshSignal:
-          TourDataService.instance.refreshSignal(TourCollection.hotels),
+      refreshSignal: TourDataService.instance.refreshSignal(
+        TourCollection.hotels,
+      ),
       onRetry: () => TourDataService.instance.refresh(TourCollection.hotels),
       onData: (data) {
         const color = Color.fromRGBO(11, 20, 32, 1);
@@ -35,8 +39,9 @@ class HotelDetailsPage extends StatelessWidget {
             onRefresh: () =>
                 TourDataService.instance.refresh(TourCollection.hotels),
           ),
-          bottomNavigationBar:
-              const CustomBottomNavigationBar(unselectedColor: color),
+          bottomNavigationBar: const CustomBottomNavigationBar(
+            unselectedColor: color,
+          ),
           body: HospitalityDetailsContent(
             title: data['title'] as String,
             images: [
@@ -49,6 +54,7 @@ class HotelDetailsPage extends StatelessWidget {
             stars: data['noStars'] as int,
             navigationHint: localization(context).tapToNavigateToHotel,
             onNavigate: () => MapScreen().navigateToDestination(
+              context,
               data['latitude'],
               data['longitude'],
             ),

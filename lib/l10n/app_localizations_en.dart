@@ -202,9 +202,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get elevation => 'Elevation above sea level';
 
   @override
-  String get english => 'English';
-
-  @override
   String get enterDescription => 'Please enter a description of the issue.';
 
   @override
@@ -214,10 +211,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorLoadingData => 'An error occurred while loading data.';
 
   @override
-  String get fileUploadLabel => 'File upload button';
+  String get fileSelectionFailed =>
+      'Could not attach the file. Please try again.';
 
   @override
-  String get german => 'German';
+  String get fileUploadLabel => 'File upload button';
 
   @override
   String get getStarted => 'Get Started';
@@ -311,6 +309,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movePhotoUp => 'Move photo up';
 
   @override
+  String get navigationUnavailable =>
+      'Could not open a maps app for directions.';
+
+  @override
   String get networkSettingsFailed => 'Could not open device settings.';
 
   @override
@@ -341,6 +343,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openAboutDialog => 'Open about dialog.';
+
+  @override
+  String get openInBrowserMessage =>
+      'You are about to leave the app and open this page in your web browser:';
+
+  @override
+  String get openInBrowserTitle => 'Open in browser?';
+
+  @override
+  String get openLink => 'Open';
 
   @override
   String get openSettings => 'Open Settings';
@@ -422,12 +434,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String selectLanguageLabel(Object lang) {
     return 'Select $lang';
   }
-
-  @override
-  String get serbian => 'Serbian (Latin)';
-
-  @override
-  String get serbianCyrl => 'Serbian (Cyrillic)';
 
   @override
   String get settings => 'Settings';

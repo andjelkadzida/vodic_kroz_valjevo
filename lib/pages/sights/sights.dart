@@ -38,7 +38,8 @@ class Sights extends StatelessWidget {
         decoration: BoxDecoration(
           image: DecorationImage(
             image: const AssetImage(
-                'images/backgroundAndCoverImages/background.jpg'),
+              'images/backgroundAndCoverImages/background.jpg',
+            ),
             fit: BoxFit.cover,
             colorFilter: photoBackgroundFilter(context),
           ),
@@ -48,10 +49,13 @@ class Sights extends StatelessWidget {
           bottom: false,
           child: RemoteDataBuilder<List<Map<String, dynamic>>>(
             queryKey: languageCode,
-            load: () => TourDataService.instance
-                .list(TourCollection.sights, languageCode),
-            refreshSignal:
-                TourDataService.instance.refreshSignal(TourCollection.sights),
+            load: () => TourDataService.instance.list(
+              TourCollection.sights,
+              languageCode,
+            ),
+            refreshSignal: TourDataService.instance.refreshSignal(
+              TourCollection.sights,
+            ),
             onRetry: () =>
                 TourDataService.instance.refresh(TourCollection.sights),
             onData: (data) => buildSightsList(data, context),
@@ -62,30 +66,38 @@ class Sights extends StatelessWidget {
   }
 
   Widget buildSightsList(
-      List<Map<String, dynamic>> sightsData, BuildContext context) {
+    List<Map<String, dynamic>> sightsData,
+    BuildContext context,
+  ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         const padding = 16.0;
         const spacing = 12.0;
         final width = min(1100.0, constraints.maxWidth);
         final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
-        final columns =
-            width >= 1000 ? 3 : (width >= 600 ? 2 : (textScale >= 1.5 ? 1 : 2));
-        final itemWidth =
-            max(1.0, (width - padding * 2 - spacing * (columns - 1)) / columns);
-        final titleStyle = Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ) ??
+        final columns = width >= 1000
+            ? 3
+            : (width >= 600 ? 2 : (textScale >= 1.5 ? 1 : 2));
+        final itemWidth = max(
+          1.0,
+          (width - padding * 2 - spacing * (columns - 1)) / columns,
+        );
+        final titleStyle =
+            Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w500) ??
             const TextStyle(fontSize: 16, fontWeight: FontWeight.w500);
-        final navigationStyle = Theme.of(context).textTheme.bodyLarge ??
+        final navigationStyle =
+            Theme.of(context).textTheme.bodyLarge ??
             const TextStyle(fontSize: 16);
         final titleHeight = sightsData
-            .map((item) => measureTextHeight(
-                  context,
-                  item['title'] as String,
-                  titleStyle,
-                  max(1, itemWidth - 16),
-                ))
+            .map(
+              (item) => measureTextHeight(
+                context,
+                item['title'] as String,
+                titleStyle,
+                max(1, itemWidth - 16),
+              ),
+            )
             .fold<double>(0, max);
         final navigationHeight = measureTextHeight(
           context,
@@ -94,7 +106,8 @@ class Sights extends StatelessWidget {
           max(1, itemWidth - 24),
         );
         final imageHeight = (itemWidth * 0.65).clamp(150.0, 240.0);
-        final extent = imageHeight +
+        final extent =
+            imageHeight +
             max(48, titleHeight) +
             16 +
             48 +
@@ -117,9 +130,9 @@ class Sights extends StatelessWidget {
                 sightData: sightsData[index],
                 mapScreen: mapScreen,
                 cacheWidth: max(
-                    1,
-                    (itemWidth * MediaQuery.devicePixelRatioOf(context))
-                        .ceil()),
+                  1,
+                  (itemWidth * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                ),
               ),
             ),
           ),
@@ -145,9 +158,9 @@ class SightListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final title = sightData['title'] as String;
     void showDetails() => navigateTo(
-          context,
-          SightDetailsPage(sightId: sightData['id'] as String),
-        );
+      context,
+      SightDetailsPage(sightId: sightData['id'] as String),
+    );
 
     return Card(
       margin: EdgeInsets.zero,
@@ -185,9 +198,7 @@ class SightListItem extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           title,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -210,12 +221,17 @@ class SightListItem extends StatelessWidget {
             onTapHint: localization(context).tapToNavigateToSight,
             child: InkWell(
               onTap: () => mapScreen.navigateToDestination(
-                  sightData['latitude'], sightData['longitude']),
+                context,
+                sightData['latitude'],
+                sightData['longitude'],
+              ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(

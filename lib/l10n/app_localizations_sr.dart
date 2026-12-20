@@ -203,9 +203,6 @@ class AppLocalizationsSr extends AppLocalizations {
   String get elevation => 'Nadmorska visina';
 
   @override
-  String get english => 'Engleski';
-
-  @override
   String get enterDescription => 'Molimo unesite opis problema.';
 
   @override
@@ -216,10 +213,11 @@ class AppLocalizationsSr extends AppLocalizations {
       'Došlo je do greške prilikom učitavanja podataka.';
 
   @override
-  String get fileUploadLabel => 'Dugme za otpremanje datoteke';
+  String get fileSelectionFailed =>
+      'Nije moguće priložiti datoteku. Pokušajte ponovo.';
 
   @override
-  String get german => 'Nemački';
+  String get fileUploadLabel => 'Dugme za otpremanje datoteke';
 
   @override
   String get getStarted => 'Počni';
@@ -313,6 +311,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get movePhotoUp => 'Pomeri fotografiju nagore';
 
   @override
+  String get navigationUnavailable =>
+      'Nije moguće otvoriti aplikaciju za mape radi navigacije.';
+
+  @override
   String get networkSettingsFailed =>
       'Nije moguće otvoriti podešavanja uređaja.';
 
@@ -344,6 +346,16 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get openAboutDialog => 'Otvori dijalog o programu.';
+
+  @override
+  String get openInBrowserMessage =>
+      'Napustićete aplikaciju i otvoriti ovu stranicu u veb pregledaču:';
+
+  @override
+  String get openInBrowserTitle => 'Otvoriti u pregledaču?';
+
+  @override
+  String get openLink => 'Otvori';
 
   @override
   String get openSettings => 'Otvori podešavanja';
@@ -427,12 +439,6 @@ class AppLocalizationsSr extends AppLocalizations {
   }
 
   @override
-  String get serbian => 'Srpski (Latinica)';
-
-  @override
-  String get serbianCyrl => 'Srpski (Ćirilica)';
-
-  @override
   String get settings => 'Podešavanja';
 
   @override
@@ -460,8 +466,9 @@ class AppLocalizationsSr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       numberOfStars,
       locale: localeName,
-      other: '$numberOfStars zvezdice',
-      one: '1 zvezdica',
+      other: '$numberOfStars zvezdica',
+      few: '$numberOfStars zvezdice',
+      one: '$numberOfStars zvezdica',
     );
     return '$_temp0';
   }
@@ -759,9 +766,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get elevation => 'Надморска висина';
 
   @override
-  String get english => 'Енглески';
-
-  @override
   String get enterDescription => 'Молимо унесите опис проблема.';
 
   @override
@@ -772,10 +776,11 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
       'Дошло је до грешке приликом учитавања података.';
 
   @override
-  String get fileUploadLabel => 'Дугме за отпремање датотеке';
+  String get fileSelectionFailed =>
+      'Није могуће приложити датотеку. Покушајте поново.';
 
   @override
-  String get german => 'Немачки';
+  String get fileUploadLabel => 'Дугме за отпремање датотеке';
 
   @override
   String get getStarted => 'Почни';
@@ -869,6 +874,10 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   String get movePhotoUp => 'Помери фотографију нагоре';
 
   @override
+  String get navigationUnavailable =>
+      'Није могуће отворити апликацију за мапе ради навигације.';
+
+  @override
   String get networkSettingsFailed =>
       'Није могуће отворити подешавања уређаја.';
 
@@ -900,6 +909,16 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
 
   @override
   String get openAboutDialog => 'Отвори дијалог о програму.';
+
+  @override
+  String get openInBrowserMessage =>
+      'Напустићете апликацију и отворити ову страницу у веб прегледачу:';
+
+  @override
+  String get openInBrowserTitle => 'Отворити у прегледачу?';
+
+  @override
+  String get openLink => 'Отвори';
 
   @override
   String get openSettings => 'Отвори подешавања';
@@ -983,12 +1002,6 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
   }
 
   @override
-  String get serbian => 'Српски (Латиница)';
-
-  @override
-  String get serbianCyrl => 'Српски (Ћирилица)';
-
-  @override
   String get settings => 'Подешавања';
 
   @override
@@ -1016,8 +1029,9 @@ class AppLocalizationsSrCyrl extends AppLocalizationsSr {
     String _temp0 = intl.Intl.pluralLogic(
       numberOfStars,
       locale: localeName,
-      other: '$numberOfStars звездице',
-      one: '1 звездица',
+      other: '$numberOfStars звездица',
+      few: '$numberOfStars звездице',
+      one: '$numberOfStars звездица',
     );
     return '$_temp0';
   }
@@ -1315,9 +1329,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get elevation => 'Nadmorska visina';
 
   @override
-  String get english => 'Engleski';
-
-  @override
   String get enterDescription => 'Molimo unesite opis problema.';
 
   @override
@@ -1328,10 +1339,11 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
       'Došlo je do greške prilikom učitavanja podataka.';
 
   @override
-  String get fileUploadLabel => 'Dugme za otpremanje datoteke';
+  String get fileSelectionFailed =>
+      'Nije moguće priložiti datoteku. Pokušajte ponovo.';
 
   @override
-  String get german => 'Nemački';
+  String get fileUploadLabel => 'Dugme za otpremanje datoteke';
 
   @override
   String get getStarted => 'Počni';
@@ -1425,6 +1437,10 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   String get movePhotoUp => 'Pomeri fotografiju nagore';
 
   @override
+  String get navigationUnavailable =>
+      'Nije moguće otvoriti aplikaciju za mape radi navigacije.';
+
+  @override
   String get networkSettingsFailed =>
       'Nije moguće otvoriti podešavanja uređaja.';
 
@@ -1456,6 +1472,16 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get openAboutDialog => 'Otvori dijalog o programu.';
+
+  @override
+  String get openInBrowserMessage =>
+      'Napustićete aplikaciju i otvoriti ovu stranicu u veb pregledaču:';
+
+  @override
+  String get openInBrowserTitle => 'Otvoriti u pregledaču?';
+
+  @override
+  String get openLink => 'Otvori';
 
   @override
   String get openSettings => 'Otvori podešavanja';
@@ -1539,12 +1565,6 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
   }
 
   @override
-  String get serbian => 'Srpski (Latinica)';
-
-  @override
-  String get serbianCyrl => 'Srpski (Ćirilica)';
-
-  @override
   String get settings => 'Podešavanja';
 
   @override
@@ -1572,8 +1592,9 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
     String _temp0 = intl.Intl.pluralLogic(
       numberOfStars,
       locale: localeName,
-      other: '$numberOfStars zvezdice',
-      one: '1 zvezdica',
+      other: '$numberOfStars zvezdica',
+      few: '$numberOfStars zvezdice',
+      one: '$numberOfStars zvezdica',
     );
     return '$_temp0';
   }

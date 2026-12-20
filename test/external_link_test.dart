@@ -57,6 +57,12 @@ Future<AppLocalizations> _pumpLink(
   return AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
 }
 
+// The AlertDialog widget itself fills the screen to centre its card, so
+// sizes and positions are measured on the card: its first Material.
+Finder _dialogSurface() => find
+    .descendant(of: find.byType(AlertDialog), matching: find.byType(Material))
+    .first;
+
 Finder _button(String label) =>
     find.ancestor(of: find.text(label), matching: find.byType(TextButton));
 
@@ -192,7 +198,7 @@ void main() {
         size: const Size(320, 480),
       );
       expect(tester.takeException(), isNull);
-      final dialog = tester.getRect(find.byType(AlertDialog));
+      final dialog = tester.getRect(_dialogSurface());
       expect(dialog.left, greaterThanOrEqualTo(0));
       expect(dialog.right, lessThanOrEqualTo(320));
       expect(dialog.top, greaterThanOrEqualTo(0));
@@ -218,7 +224,7 @@ void main() {
         ),
       ],
     );
-    final dialog = tester.getRect(find.byType(AlertDialog));
+    final dialog = tester.getRect(_dialogSurface());
     expect(dialog.right, lessThanOrEqualTo(410));
     await _expectReachable(tester, messages.openLink);
     expect(tester.takeException(), isNull);
@@ -227,7 +233,7 @@ void main() {
   testWidgets('is at most 480 px wide on a tablet', (tester) async {
     await _pumpLink(tester, (_) async => true, size: const Size(1280, 800));
     expect(
-      tester.getSize(find.byType(AlertDialog)).width,
+      tester.getSize(_dialogSurface()).width,
       lessThanOrEqualTo(480),
     );
   });

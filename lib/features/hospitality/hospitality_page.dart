@@ -5,6 +5,7 @@ import 'package:lottie/lottie.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/photo_background.dart';
 import '../../localization/supported_languages.dart';
 import '../../core/navigation/bottom_navigation.dart';
 import '../../core/navigation/custom_app_bar.dart';
@@ -28,8 +29,10 @@ class HospitalityPage extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: const AssetImage(
-              'images/backgroundAndCoverImages/hotelsBackground.jpg',
+            image: photoBackgroundProvider(
+              context,
+              hospitalityBackgroundPhoto,
+              aspectRatio: 2 / 3,
             ),
             fit: BoxFit.cover,
             colorFilter: photoBackgroundFilter(context),

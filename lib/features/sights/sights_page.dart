@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/place_repository.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/photo_background.dart';
 import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../core/layout/responsive_layout.dart';
@@ -39,9 +40,7 @@ class SightsPage extends StatelessWidget {
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: const AssetImage(
-              'images/backgroundAndCoverImages/background.jpg',
-            ),
+            image: photoBackgroundProvider(context, menuBackgroundPhoto),
             fit: BoxFit.cover,
             colorFilter: photoBackgroundFilter(context),
           ),

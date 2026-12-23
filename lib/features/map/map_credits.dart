@@ -17,7 +17,7 @@ class MapCredits extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = MediaQuery.sizeOf(context).width;
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: max(0, min(400, width))),
       child: Material(

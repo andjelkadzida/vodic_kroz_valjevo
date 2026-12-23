@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/core/theme/app_colors.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/core/navigation/bottom_navigation.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_background.dart';
 import 'package:vodic_kroz_valjevo/features/menu/menu_item.dart';
 import 'package:vodic_kroz_valjevo/features/menu/menu_page.dart';
 
@@ -10,26 +11,29 @@ import 'support/test_app.dart';
 
 void main() {
   const scenarios = <_Scenario>[
-    _Scenario('phone portrait', Size(390, 844), Locale('en'), 1),
-    _Scenario('tall portrait', Size(400, 1100), Locale('de'), 1),
-    _Scenario('phone landscape', Size(640, 360), Locale('en'), 2),
+    _Scenario('phone portrait', Size(390, 844), Locale('en'), 1, 633),
+    _Scenario('tall portrait', Size(400, 1100), Locale('de'), 1, 825),
+    _Scenario('phone landscape', Size(640, 360), Locale('en'), 2, 640),
     _Scenario(
       'tablet landscape',
       Size(1280, 800),
       Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
       1,
+      1280,
     ),
     _Scenario(
       'large text',
       Size(320, 480),
       Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
       3,
+      360,
     ),
     _Scenario(
       'landscape cutout',
       Size(800, 360),
       Locale('de'),
       2,
+      800,
       horizontalInset: 28,
     ),
   ];
@@ -63,17 +67,21 @@ void main() {
         }
         final decoration = widget.decoration! as BoxDecoration;
         final image = decoration.image?.image;
-        return image is AssetImage &&
-            image.assetName == 'images/backgroundAndCoverImages/background.jpg';
+        return image is ResizeImage &&
+            image.imageProvider == const AssetImage(menuBackgroundPhoto);
       });
       expect(background, findsOneWidget);
       final decoration =
           tester.widget<Container>(background).decoration! as BoxDecoration;
       expect(decoration.image!.fit, BoxFit.cover);
+      expect(
+        (decoration.image!.image as ResizeImage).width,
+        scenario.decodedWidth,
+      );
       Object? imageError;
       await tester.runAsync(
         () => precacheImage(
-          const AssetImage('images/backgroundAndCoverImages/background.jpg'),
+          decoration.image!.image,
           tester.element(background),
           onError: (error, stackTrace) => imageError = error,
         ),
@@ -144,7 +152,8 @@ class _Scenario {
     this.name,
     this.size,
     this.locale,
-    this.textScale, {
+    this.textScale,
+    this.decodedWidth, {
     this.horizontalInset = 0,
   });
 
@@ -152,5 +161,6 @@ class _Scenario {
   final Size size;
   final Locale locale;
   final double textScale;
+  final int decodedWidth;
   final double horizontalInset;
 }

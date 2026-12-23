@@ -172,7 +172,7 @@ class _SightsRowState extends State<_SightsRow> {
         for (final sight in widget.sights)
           max(
             // Pause and Stop next to each other.
-            AppDimensions.minTapTarget * 2 + SightListItem.titlePadding,
+            AppDimensions.minTapTarget * 2,
             measureLongestWordWidth(
                   context,
                   sight['title'] as String,
@@ -236,7 +236,6 @@ class SightListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final messages = context.l10n;
     final title = sightData['title'] as String;
-    final accent = adaptiveAccentColor(context, AppColors.sights);
 
     return Semantics(
       // Screen readers finish one card before moving to the next.
@@ -287,7 +286,7 @@ class SightListItem extends StatelessWidget {
                           titlePadding,
                           12,
                           titlePadding,
-                          8,
+                          4,
                         ),
                         child: Text(title, style: titleStyle(context)),
                       ),
@@ -296,29 +295,21 @@ class SightListItem extends StatelessWidget {
                 ),
               ),
             ),
-            // Play has its own line, with room for Pause and Stop in the
-            // narrowest card, so nothing moves when reading starts.
-            Padding(
-              padding: const EdgeInsets.only(
-                left: titlePadding,
-                bottom: titlePadding,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: IconButtonTheme(
-                  data: IconButtonThemeData(
-                    style: IconButton.styleFrom(foregroundColor: accent),
+            // The same plain icons as next to the details of a sight. They have
+            // their own line, with room for Pause and Stop in the narrowest
+            // card, so nothing moves when reading starts.
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButtonTheme(
+                data: IconButtonThemeData(
+                  style: IconButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.primary,
                   ),
-                  child: Material(
-                    color: accent.withValues(alpha: 0.12),
-                    shape: const StadiumBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: SpeechControls(
-                      contentId: 'sight-title:${sightData['id']}',
-                      text: title,
-                      readLabel: '${messages.tapToHearSightName}: $title',
-                    ),
-                  ),
+                ),
+                child: SpeechControls(
+                  contentId: 'sight-title:${sightData['id']}',
+                  text: title,
+                  readLabel: '${messages.tapToHearSightName}: $title',
                 ),
               ),
             ),

@@ -197,7 +197,7 @@ class BugReportPageState extends State<BugReportPage> {
       HapticFeedback.mediumImpact();
       _showMessage(context.l10n.bugReportSent);
     } catch (error) {
-      debugPrint('Bug report submission failed: ${error.runtimeType}');
+      debugPrint('Bug report submission failed: $error');
       if (!mounted) return;
       if (isPossibleConnectionFailure(error)) {
         try {

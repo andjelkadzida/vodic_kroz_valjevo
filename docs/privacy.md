@@ -4,7 +4,7 @@ title: Privacy Policy
 description: VApp - Valjevo Tour Guide
 ---
 
-**Last Updated 18-12-2026**
+**Last Updated 23-12-2026**
 
 This Privacy Policy explains what information the "VApp - Valjevo Tour Guide" app (the "app") handles, why, and what choices you have. The app is developed by Andjelka Dzida ("we", "us").
 
@@ -39,7 +39,14 @@ The app does not collect, store, or send your location to us. When you ask for d
 
 ## Local Storage Notice
 
-Your settings, such as the chosen language and script, are stored directly on your device. We do not use cookies, and these settings are not sent to us. They are removed when you uninstall the app or clear its data.
+The app stores the following directly on your device:
+
+- your settings, such as the chosen language, script, and appearance;
+- map images you have already viewed, so that the app does not have to download them again.
+
+The saved map images can show which parts of the map were viewed on your device. Your device may delete them at any time to free up space.
+
+None of this is sent to us, and we do not use cookies. The settings and map images are removed when you uninstall the app or clear its data.
 
 ## Use of Information
 
@@ -55,7 +62,7 @@ We do not use this information for advertising or profiling, and we do not sell 
 The app relies on the following service providers. As with any internet connection, they receive technical data such as your IP address when the app contacts them.
 
 - **Back4App** hosts the guide content and photos shown in the app and stores the bug reports you send, including the device details and attached files.
-- **OpenStreetMap** provides the map images shown in the app. Map images are downloaded from OpenStreetMap servers when you view a map.
+- **OpenStreetMap** provides the map images shown in the app. When you view a map, the app downloads the images for that area from OpenStreetMap servers, unless they are already saved on your device. Each request identifies the app and shows which part of the map is being viewed. It does not include your location. The [OpenStreetMap Foundation Privacy Policy](https://osmfoundation.org/wiki/Privacy_Policy) explains how they handle this data.
 - **External applications** such as your maps application or web browser are opened when you ask for directions or follow a link.
 
 We do not share bug reports with anyone else, unless we are required to do so by law.

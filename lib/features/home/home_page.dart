@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/layout/dimensions.dart';
+import '../../core/widgets/photo_background.dart';
 import '../../localization/language.dart';
 import '../../localization/supported_languages.dart';
 
@@ -84,6 +86,16 @@ class HomePage extends StatelessWidget {
                             child: ElevatedButton(
                               onPressed: () {
                                 HapticFeedback.selectionClick();
+                                // The menu opens next and shows this photo.
+                                unawaited(
+                                  precacheImage(
+                                    photoBackgroundProvider(
+                                      context,
+                                      menuBackgroundPhoto,
+                                    ),
+                                    context,
+                                  ),
+                                );
                                 showLanguageMenuIfNeeded(context);
                               },
                               style: ElevatedButton.styleFrom(

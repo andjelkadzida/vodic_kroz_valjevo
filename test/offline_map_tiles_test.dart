@@ -236,7 +236,8 @@ void main() {
       messenger.setMockMethodCallHandler(connectivity, null);
       messenger.setMockMethodCallHandler(events, null);
     }
-    expect(client.closeCount, 1);
+    // flutter_map only closes clients it created itself.
+    expect(client.closeCount, 0);
   });
 
   testWidgets('the real tile provider reloads when a connection returns', (
@@ -298,7 +299,8 @@ void main() {
       messenger.setMockMethodCallHandler(connectivity, null);
       messenger.setMockMethodCallHandler(events, null);
     }
-    expect(client.closeCount, 1);
+    // flutter_map only closes clients it created itself.
+    expect(client.closeCount, 0);
   });
 
   testWidgets(
@@ -453,7 +455,11 @@ class _OfflineImageProvider extends ImageProvider<_OfflineImageProvider> {
 
 class _ControlledNetworkTileProvider extends NetworkTileProvider {
   _ControlledNetworkTileProvider(this.namespace, http.BaseClient client)
-    : super(httpClient: client);
+    : super(
+        httpClient: client,
+        // Tiles are cached in a folder that widget tests do not have.
+        cachingProvider: const DisabledMapCachingProvider(),
+      );
 
   final String namespace;
 
@@ -471,7 +477,9 @@ class _ControlledHttpClient extends http.BaseClient {
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     requests++;
     if (offline) {
-      throw http.ClientException('Connection closed', request.url);
+      // flutter_map shows a blank tile, and reports nothing, when the message
+      // contains "closed" or "cancel".
+      throw http.ClientException('Failed host lookup', request.url);
     }
     return http.StreamedResponse(
       Stream.value(testPng),

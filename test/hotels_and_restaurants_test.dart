@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_background.dart';
 import 'package:vodic_kroz_valjevo/features/hospitality/hospitality_page.dart';
 
 import 'support/test_app.dart';
@@ -48,9 +49,8 @@ void main() {
         final decoration = widget.decoration;
         if (decoration is! BoxDecoration) return false;
         final image = decoration.image?.image;
-        return image is AssetImage &&
-            image.assetName ==
-                'images/backgroundAndCoverImages/hotelsBackground.jpg';
+        return image is ResizeImage &&
+            image.imageProvider == const AssetImage(hospitalityBackgroundPhoto);
       });
       expect(background, findsOneWidget);
       final scrollView = find.descendant(

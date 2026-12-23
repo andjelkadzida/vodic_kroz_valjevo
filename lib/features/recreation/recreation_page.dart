@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/place_repository.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/photo_background.dart';
 import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
 import '../../core/layout/responsive_layout.dart';
@@ -35,11 +36,14 @@ class RecreationPage extends StatelessWidget {
         unselectedColor: AppColors.recreation,
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('images/backgroundAndCoverImages/background.jpg'),
+            image: photoBackgroundProvider(context, menuBackgroundPhoto),
             fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(photoTextScrim, BlendMode.srcOver),
+            colorFilter: const ColorFilter.mode(
+              photoTextScrim,
+              BlendMode.srcOver,
+            ),
           ),
         ),
         child: SafeArea(
@@ -176,7 +180,8 @@ class _PagedRecreationCards extends StatefulWidget {
 
 class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
   late final PageController _controller;
-  int _currentPage = 0;
+  // Only the position controls listen, so a swipe does not rebuild the photos.
+  final ValueNotifier<int> _currentPage = ValueNotifier(0);
 
   @override
   void initState() {
@@ -187,6 +192,7 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
   @override
   void dispose() {
     _controller.dispose();
+    _currentPage.dispose();
     super.dispose();
   }
 
@@ -216,7 +222,7 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
             controller: _controller,
             padEnds: false,
             itemCount: widget.data.length,
-            onPageChanged: (page) => setState(() => _currentPage = page),
+            onPageChanged: (page) => _currentPage.value = page,
             itemBuilder: (context, index) {
               final item = widget.data[index];
               final title = item['title'] as String;
@@ -274,52 +280,55 @@ class _PagedRecreationCardsState extends State<_PagedRecreationCards> {
           ),
         ),
         SizedBox(
-          height: max(12.0, MediaQuery.of(context).size.height * 0.04),
+          height: max(12.0, MediaQuery.sizeOf(context).height * 0.04),
           child: const SizedBox.shrink(),
         ),
-        Center(
-          child: Material(
-            color: surfaceColor(context),
-            borderRadius: BorderRadius.circular(24),
-            child: Semantics(
-              container: true,
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  IconButton(
-                    tooltip: context.l10n.previousItem,
-                    onPressed: _currentPage > 0
-                        ? () => moveTo(_currentPage - 1)
-                        : null,
-                    icon: Icon(
-                      Icons.chevron_left,
-                      semanticLabel: context.l10n.previousItem,
+        ValueListenableBuilder<int>(
+          valueListenable: _currentPage,
+          builder: (context, currentPage, _) => Center(
+            child: Material(
+              color: surfaceColor(context),
+              borderRadius: BorderRadius.circular(24),
+              child: Semantics(
+                container: true,
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    IconButton(
+                      tooltip: context.l10n.previousItem,
+                      onPressed: currentPage > 0
+                          ? () => moveTo(currentPage - 1)
+                          : null,
+                      icon: Icon(
+                        Icons.chevron_left,
+                        semanticLabel: context.l10n.previousItem,
+                      ),
                     ),
-                  ),
-                  Semantics(
-                    liveRegion: true,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(
-                        context.l10n.positionInList(
-                          _currentPage + 1,
-                          widget.data.length,
+                    Semantics(
+                      liveRegion: true,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Text(
+                          context.l10n.positionInList(
+                            currentPage + 1,
+                            widget.data.length,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: context.l10n.nextItem,
-                    onPressed: _currentPage < lastPage
-                        ? () => moveTo(_currentPage + 1)
-                        : null,
-                    icon: Icon(
-                      Icons.chevron_right,
-                      semanticLabel: context.l10n.nextItem,
+                    IconButton(
+                      tooltip: context.l10n.nextItem,
+                      onPressed: currentPage < lastPage
+                          ? () => moveTo(currentPage + 1)
+                          : null,
+                      icon: Icon(
+                        Icons.chevron_right,
+                        semanticLabel: context.l10n.nextItem,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

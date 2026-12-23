@@ -122,7 +122,7 @@ Future<bool?> showLanguageMenu(
     isScrollControlled: true,
     useSafeArea: true,
     builder: (BuildContext context) {
-      final height = MediaQuery.of(context).size.height;
+      final height = MediaQuery.sizeOf(context).height;
       return SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: height * 0.9),

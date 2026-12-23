@@ -59,7 +59,7 @@ AppBar customAppBar(
                   'images/appLogo.png',
                   width: 48,
                   cacheWidth:
-                      (48 * MediaQuery.of(dialogContext).devicePixelRatio)
+                      (48 * MediaQuery.devicePixelRatioOf(dialogContext))
                           .ceil(),
                   fit: BoxFit.cover,
                 ),
@@ -185,9 +185,9 @@ AppBar customAppBar(
       SizedBox.square(dimension: actionSize, child: button),
   ];
 
-  final media = MediaQuery.of(context);
-  final screenSize = media.size;
-  final availableWidth = screenSize.width - media.padding.horizontal;
+  final screenSize = MediaQuery.sizeOf(context);
+  final availableWidth =
+      screenSize.width - MediaQuery.paddingOf(context).horizontal;
   final hasLeading = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
   const leadingWidth = 56.0;
   const titleSpacing = NavigationToolbar.kMiddleSpacing;
@@ -216,7 +216,7 @@ AppBar customAppBar(
   final titleContent = Text(
     title,
     style: titleStyle,
-    textScaler: media.textScaler,
+    textScaler: MediaQuery.textScalerOf(context),
     textAlign: TextAlign.center,
     softWrap: true,
     overflow: TextOverflow.visible,

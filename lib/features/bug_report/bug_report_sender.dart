@@ -44,18 +44,32 @@ Future<void> sendBugReport(
   if (model != null) bugReport.set('deviceModel', model);
   if (version != null) bugReport.set('operatingSystemVersion', version);
   if (file != null) {
-    bugReport.set('file', ParseFile(File(path!)));
+    bugReport.set(
+      'file',
+      ParseFile(File(path!), name: safeUploadName(file.name)),
+    );
   }
   final response = await bugReport.save();
   if (!response.success) {
-    throw BugReportException(response.error?.code);
+    throw BugReportException(response.error?.code, response.error?.message);
   }
 }
 
+/// Back4App rejects names with letters such as č or ш, parentheses and most
+/// other symbols (error 122), and names longer than 128 characters.
+String safeUploadName(String name) {
+  var safe = name.replaceAll(RegExp(r'[^A-Za-z0-9@. ~_-]'), '_');
+  if (safe.length > 120) safe = safe.substring(safe.length - 120);
+  return safe.startsWith(RegExp('[A-Za-z0-9_]')) ? safe : '_$safe';
+}
+
 class BugReportException implements Exception, PossibleConnectionFailure {
-  const BugReportException(this.code);
+  const BugReportException(this.code, [this.message]);
 
   final int? code;
+
+  /// The reason given by Back4App. For the log, not for the user.
+  final String? message;
 
   @override
   bool get mayBeConnectionFailure =>
@@ -64,5 +78,5 @@ class BugReportException implements Exception, PossibleConnectionFailure {
       code == ParseError.connectionFailed;
 
   @override
-  String toString() => 'Bug report submission failed (code: $code).';
+  String toString() => 'BugReportException(code: $code, message: $message)';
 }

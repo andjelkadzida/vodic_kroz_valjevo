@@ -63,6 +63,40 @@ void main() {
     expect(find.byTooltip('Read description'), findsOneWidget);
   });
 
+  testWidgets('Play stays in place and Stop appears next to it on the left', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        const Scaffold(
+          body: Align(
+            alignment: Alignment.centerRight,
+            child: SpeechControls(
+              contentId: 'description',
+              text: 'Description',
+              readLabel: 'Read description',
+            ),
+          ),
+        ),
+        locale: const Locale('de'),
+      ),
+    );
+    final context = tester.element(find.byType(SpeechControls));
+    final messages = AppLocalizations.of(context)!;
+    final play = tester.getCenter(find.byIcon(Icons.play_arrow));
+
+    await tester.tap(find.byTooltip('Read description'));
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(tester.getCenter(find.byIcon(Icons.pause)), play);
+    final stop = tester.getCenter(find.byIcon(Icons.stop));
+    expect(stop.dy, play.dy);
+    expect(play.dx - stop.dx, greaterThanOrEqualTo(48));
+
+    await tester.tap(find.byTooltip(messages.stopReading));
+    await tester.pump();
+    expect(tester.getCenter(find.byIcon(Icons.play_arrow)), play);
+  });
+
   testWidgets('controls follow native completion', (tester) async {
     await _pumpControls(tester);
     final context = tester.element(find.byType(SpeechControls));

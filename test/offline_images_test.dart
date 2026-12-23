@@ -52,6 +52,52 @@ void main() {
     }
   });
 
+  testWidgets('a small photo without a connection offers one retry button', (
+    tester,
+  ) async {
+    final network = FakeNetwork(false);
+    final semantics = tester.ensureSemantics();
+    var retries = 0;
+    try {
+      await tester.pumpWidget(
+        offlineApp(
+          Center(
+            child: SizedBox(
+              width: 104,
+              height: 90,
+              child: PhotoWidgetFailure(
+                error: const SocketException('offline'),
+                compact: true,
+                iconOnly: true,
+                networkStatus: network.monitor,
+                onRetry: () => retries++,
+              ),
+            ),
+          ),
+          locale: const Locale('en'),
+          textScale: 3,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      final messages = AppLocalizations.of(
+        tester.element(find.byType(PhotoWidgetFailure)),
+      )!;
+      final label = '${messages.noInternetConnection} ${messages.retryImage}';
+      final button = find.byTooltip(label);
+
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      expect(retries, 1);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      expect(tester.takeException(), isNull);
+    } finally {
+      await disposeFakeNetwork(tester, network);
+      semantics.dispose();
+    }
+  });
+
   testWidgets('compact offline image settings work at large text sizes', (
     tester,
   ) async {

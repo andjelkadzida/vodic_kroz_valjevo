@@ -67,7 +67,7 @@ void main() {
   final layouts = <_OfflineLayout>[
     _OfflineLayout(
       'sights large portrait',
-      () => SightsPage(),
+      () => const SightsPage(),
       const Size(320, 480),
       const Locale('de'),
       3,
@@ -135,7 +135,7 @@ void main() {
     tester,
   ) async {
     try {
-      await tester.pumpWidget(_app(SightsPage(), const Locale('en')));
+      await tester.pumpWidget(_app(const SightsPage(), const Locale('en')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       final context = tester.element(find.byType(SightsPage));

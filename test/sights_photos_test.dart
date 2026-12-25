@@ -1,0 +1,174 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' show SemanticsAction;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:vodic_kroz_valjevo/core/widgets/photo_widget.dart';
+import 'package:vodic_kroz_valjevo/data/place_repository.dart';
+import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
+import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
+import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
+
+import 'support/fake_parse_client.dart';
+import 'support/network_image_test_support.dart';
+import 'support/place_fixtures.dart';
+import 'support/platform_mocks.dart';
+import 'support/test_app.dart';
+import 'support/test_parse.dart';
+
+/// 4 pixels wide and 2 tall.
+final _landscapePng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAFElEQVR4XmPUiFrAAANMcBYDAwMAGwYBJkJU59sAAAAASUVORK5CYII=',
+);
+
+/// 2 pixels wide and 4 tall.
+final _portraitPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAAECAIAAAArjXluAAAAFElEQVR4XmPUiFrAwMDAxAAGqBQAHYgBKolccMkAAAAASUVORK5CYII=',
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final fixtures = makePlaceFixtures();
+
+  setUpAll(() => initTestParse(FakeParseClient(fixtures)));
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    resetPlaceData();
+    mockConnectivity(online: false);
+  });
+
+  testWidgets('a photo reports its shape once it is loaded', (tester) async {
+    expect(await _reportedAspectRatio(tester, _landscapePng), 2);
+    expect(await _reportedAspectRatio(tester, _portraitPng), 0.5);
+  });
+
+  for (final (screen, columns) in const [
+    (Size(360, 800), 2),
+    (Size(390, 844), 2),
+    (Size(800, 360), 2),
+    (Size(1280, 800), 3),
+  ]) {
+    testWidgets('$columns sights per row at ${screen.width} wide', (
+      tester,
+    ) async {
+      await _openSights(tester, screen, () {
+        final cards = [
+          for (final card in find.byType(SightListItem).evaluate())
+            tester.getRect(find.byWidget(card.widget)),
+        ];
+        final firstRow = cards.where((card) => card.top == cards.first.top);
+        expect(firstRow, hasLength(columns));
+        expect(firstRow.map((card) => card.height).toSet(), hasLength(1));
+      });
+    });
+  }
+
+  testWidgets('a sight and hearing its name are separate labeled buttons', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _openSights(tester, const Size(360, 800), () {
+      final title = fixtures[Back4AppClass.sights]!.first['title_en'] as String;
+      final messages = AppLocalizations.of(
+        tester.element(find.byType(SightsPage)),
+      )!;
+      for (final label in [title, '${messages.tapToHearSightName}: $title']) {
+        final button = find.bySemanticsLabel(label);
+        expect(button, findsOneWidget);
+        final data = tester.getSemantics(button).getSemanticsData();
+        expect(data.hasAction(SemanticsAction.tap), isTrue);
+        expect(data.flagsCollection.isButton, isTrue);
+      }
+    });
+    semantics.dispose();
+  });
+
+  testWidgets('the page of a sight has a labeled directions button', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(const SightDetailsPage(sightId: 'Sights1')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final messages = AppLocalizations.of(
+      tester.element(find.byType(SightDetailsPage)),
+    )!;
+
+    final button = find.ancestor(
+      of: find.text(messages.startNavigation),
+      matching: find.bySubtype<FilledButton>(),
+    );
+    expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+}
+
+/// Opens the sights page on a [screen] of this size and runs [check].
+Future<void> _openSights(
+  WidgetTester tester,
+  Size screen,
+  void Function() check,
+) async {
+  setTestViewport(tester, screen);
+  try {
+    await tester.pumpWidget(testApp(const SightsPage()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    check();
+    expect(tester.takeException(), isNull);
+  } finally {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  }
+}
+
+/// Loads [photo] from a local server into a [PhotoWidget] and returns the aspect
+/// ratio that it reports.
+Future<double?> _reportedAspectRatio(
+  WidgetTester tester,
+  List<int> photo,
+) async {
+  double? reported;
+  final server = (await tester.runAsync(() async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      request.response.headers.contentType = ContentType('image', 'png');
+      request.response.add(photo);
+      await request.response.close();
+    });
+    return server;
+  }))!;
+  final httpClient = HttpOverrides.runWithHttpOverrides(
+    HttpClient.new,
+    RealHttpOverrides(),
+  )..findProxy = (_) => 'DIRECT';
+  final originalProvider = debugNetworkImageHttpClientProvider;
+  debugNetworkImageHttpClientProvider = () => httpClient;
+  try {
+    await tester.pumpWidget(
+      testApp(
+        Scaffold(
+          body: PhotoWidget(
+            image: 'http://127.0.0.1:${server.port}/photo.png',
+            onAspectRatio: (aspectRatio) => reported = aspectRatio,
+          ),
+        ),
+      ),
+    );
+    await waitForWidgetCondition(tester, () => reported != null);
+    return reported;
+  } finally {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    debugNetworkImageHttpClientProvider = originalProvider;
+    httpClient.close(force: true);
+    await tester.runAsync(() => server.close(force: true));
+  }
+}

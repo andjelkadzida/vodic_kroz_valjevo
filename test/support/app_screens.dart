@@ -35,7 +35,7 @@ class TestScreen {
 final appScreens = <TestScreen>[
   TestScreen('home', () => const HomePage()),
   TestScreen('menu', () => const MenuPage()),
-  TestScreen('sights', () => SightsPage(), loadsData: true),
+  TestScreen('sights', () => const SightsPage(), loadsData: true),
   TestScreen('recreation', () => const RecreationPage(), loadsData: true),
   TestScreen('about city', () => const AboutCityPage(), loadsData: true),
   TestScreen('hotel and restaurant menu', () => const HospitalityPage()),

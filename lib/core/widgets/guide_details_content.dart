@@ -54,22 +54,31 @@ class GuideDetailsContent extends StatelessWidget {
                       height: galleryHeight,
                     ),
                     if (onNavigate != null) ...[
-                      const SizedBox(height: 12),
-                      Semantics(
-                        button: true,
-                        onTapHint: navigationHint,
-                        child: InkWell(
-                          onTap: onNavigate,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: AppDimensions.minTapTarget,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              child: Text(
-                                context.l10n.startNavigation,
-                                style: Theme.of(context).textTheme.bodyLarge,
+                      const SizedBox(height: 16),
+                      MergeSemantics(
+                        child: Semantics(
+                          onTapHint: navigationHint,
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              minimumSize: AppDimensions.minTapTargetSize,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
                               ),
+                              backgroundColor: adaptiveAccentColor(
+                                context,
+                                accentColor,
+                              ),
+                              foregroundColor: onAccentColor(context),
+                              textStyle: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium,
+                            ),
+                            onPressed: onNavigate,
+                            icon: const Icon(Icons.directions_outlined),
+                            label: Text(
+                              context.l10n.startNavigation,
+                              textAlign: TextAlign.center,
                             ),
                           ),
                         ),

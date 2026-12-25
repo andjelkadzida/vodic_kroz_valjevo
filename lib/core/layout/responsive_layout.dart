@@ -72,3 +72,25 @@ double measureTextHeight(
   painter.dispose();
   return height;
 }
+
+/// The width that [text] needs so that no word is broken over two lines.
+double measureLongestWordWidth(
+  BuildContext context,
+  String text,
+  TextStyle style,
+) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: MediaQuery.boldTextOf(context)
+          ? style.copyWith(fontWeight: FontWeight.bold)
+          : style,
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.localeOf(context),
+  )..layout();
+  final width = painter.minIntrinsicWidth;
+  painter.dispose();
+  return width;
+}

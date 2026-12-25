@@ -108,7 +108,9 @@ void main() {
   testWidgets('a localized sight opens its Back4App detail record', (
     tester,
   ) async {
-    await tester.pumpWidget(testApp(SightsPage(), locale: const Locale('de')));
+    await tester.pumpWidget(
+      testApp(const SightsPage(), locale: const Locale('de')),
+    );
     await tester.pumpAndSettle();
 
     final title = fixtures[Back4AppClass.sights]!.first['title_de'] as String;
@@ -130,7 +132,7 @@ void main() {
     final first = client.records['Sights']!.first;
     final original = first['title_en'];
     addTearDown(() => first['title_en'] = original);
-    await tester.pumpWidget(testApp(SightsPage()));
+    await tester.pumpWidget(testApp(const SightsPage()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();

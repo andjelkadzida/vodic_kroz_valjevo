@@ -5,6 +5,7 @@ import '../../core/widgets/guide_details_content.dart';
 import '../../core/widgets/place_details_page.dart';
 import '../../data/place_repository.dart';
 import '../../localization/supported_languages.dart';
+import '../map/directions_launcher.dart';
 
 class SightDetailsPage extends StatelessWidget {
   const SightDetailsPage({super.key, required this.sightId});
@@ -32,6 +33,12 @@ class SightDetailsPage extends StatelessWidget {
           description: data['description'] as String,
           readTooltip: context.l10n.tapToHearSightDetails,
           accentColor: AppColors.sights,
+          navigationHint: context.l10n.tapToNavigateToSight,
+          onNavigate: () => DirectionsLauncher().navigateToDestination(
+            context,
+            data['latitude'],
+            data['longitude'],
+          ),
         );
       },
     );

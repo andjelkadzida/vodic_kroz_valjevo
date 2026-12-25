@@ -130,11 +130,16 @@ class ConnectionProblemView extends StatelessWidget {
     required this.disconnected,
     this.onRetry,
     this.compact = false,
+    this.iconOnly = false,
   });
 
   final bool disconnected;
   final VoidCallback? onRetry;
   final bool compact;
+
+  /// Shows one retry button without text, for places too small for the message.
+  /// Screen readers still get the message.
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -142,6 +147,21 @@ class ConnectionProblemView extends StatelessWidget {
     final message = disconnected
         ? messages.noInternetConnection
         : messages.connectionProblem;
+    if (iconOnly && onRetry != null) {
+      final label = '$message ${messages.retryImage}';
+      return Center(
+        child: IconButton.filledTonal(
+          constraints: const BoxConstraints(
+            minWidth: AppDimensions.minTapTarget,
+            minHeight: AppDimensions.minTapTarget,
+          ),
+          visualDensity: VisualDensity.standard,
+          tooltip: label,
+          onPressed: onRetry,
+          icon: Icon(Icons.refresh, semanticLabel: label),
+        ),
+      );
+    }
     final hint = networkSettingsGuidance(context);
     final color = adaptiveAccentColor(context, AppColors.navy);
     return Center(
@@ -228,6 +248,7 @@ class ConnectionAwareFailure extends StatefulWidget {
     this.onReconnected,
     this.initialDisconnected,
     this.compact = false,
+    this.iconOnly = false,
     this.networkStatus,
   });
 
@@ -235,6 +256,7 @@ class ConnectionAwareFailure extends StatefulWidget {
   final VoidCallback? onReconnected;
   final bool? initialDisconnected;
   final bool compact;
+  final bool iconOnly;
   final NetworkStatusMonitor? networkStatus;
 
   @override
@@ -308,6 +330,7 @@ class _ConnectionAwareFailureState extends State<ConnectionAwareFailure> {
               widget.initialDisconnected == true),
       onRetry: widget.onRetry,
       compact: widget.compact,
+      iconOnly: widget.iconOnly,
     );
   }
 }

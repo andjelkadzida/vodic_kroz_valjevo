@@ -67,7 +67,7 @@ class MenuPage extends StatelessWidget {
                   lottieAsset: animation,
                   onTap: () => navigateTo(
                     context,
-                    SightsPage(),
+                    const SightsPage(),
                     route: AppRoutes.sights,
                   ),
                 ),

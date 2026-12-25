@@ -12,11 +12,14 @@ import 'missing_voice_texts_de.dart';
 /// Displays text-to-speech controls for the current page.
 /// fluent_tts holds the state of reading for the entire application, so the buttons on each page follow it:
 ///  - nothing is being read:                 [play]
-///  - this text is starting:                 [pause] [stop]
-///  - the text of this page is being read:   [pause] [stop]
-///  - the text of this page is paused:       [resume] [stop]
-///  - the text of another page is being read: [play this] [stop]
-///  - the text of another page is paused:    [play this] [stop]
+///  - this text is starting:                 [stop] [pause]
+///  - the text of this page is being read:   [stop] [pause]
+///  - the text of this page is paused:       [stop] [resume]
+///  - the text of another page is being read: [stop] [play this]
+///  - the text of another page is paused:    [stop] [play this]
+///
+/// The buttons belong at the right edge of their parent. Stop appears on the
+/// left, so Play stays in place and a double tap on it never hits Stop.
 class SpeechControls extends StatefulWidget {
   const SpeechControls({
     super.key,
@@ -242,6 +245,8 @@ class _SpeechControlsState extends State<SpeechControls> {
     }
 
     return Wrap(
+      // Fills from the right in every language: see the class description.
+      textDirection: TextDirection.rtl,
       children: [
         // Keep the primary action mounted so it retains focus as playback changes between Read, Pause, and Resume.
         _button(

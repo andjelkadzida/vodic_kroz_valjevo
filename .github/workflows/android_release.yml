@@ -1,0 +1,195 @@
+name: Android release bundle
+
+# Builds the App Bundle (.aab) for Google Play, signed with the upload key,
+# when a merge to master raises the version code in pubspec.yaml (the number
+# after "+"). Google Play accepts each version code only once.
+#
+# Required secrets (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64    the upload keystore file, Base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD  storePassword in key.properties
+#   ANDROID_KEY_ALIAS          keyAlias in key.properties
+#   KEY_APPLICATION_ID         Back4App Application ID
+#   KEY_CLIENT_KEY             Back4App Client key
+# Optional secrets:
+#   ANDROID_KEY_PASSWORD       keyPassword; defaults to the keystore password
+#   KEY_PARSE_SERVER_URL       defaults to https://parseapi.back4app.com/
+# Never use the Back4App Master key here.
+
+on:
+  push:
+    branches: [master]
+    paths: [pubspec.yaml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: Check version code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      increased: ${{ steps.compare.outputs.increased }}
+      code: ${{ steps.compare.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # BEFORE is the commit master pointed to before this merge, so a merge
+      # with many commits is compared as a whole.
+      - name: Compare with the previous version
+        id: compare
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          read_version() { sed -nE 's/^version:[[:space:]]*([^[:space:]#]+).*/\1/p'; }
+
+          git fetch --quiet --depth=1 origin "$BEFORE"
+          old=$(git show "$BEFORE:pubspec.yaml" | read_version)
+          new=$(read_version < pubspec.yaml)
+          old_code=${old##*+}
+          new_code=${new##*+}
+
+          if ! [[ "$new_code" =~ ^[1-9][0-9]{0,9}$ ]] || [ "$new_code" -gt 2100000000 ]; then
+            echo "::error::Version '$new' in pubspec.yaml needs a version code from 1 to 2100000000 after a plus sign, such as 2.1.4+60."
+            exit 1
+          fi
+          # A previous version without a code counts as 0.
+          [[ "$old_code" =~ ^[0-9]+$ ]] || old_code=0
+
+          increased=false
+          if [ "$new_code" -gt "$old_code" ]; then
+            increased=true
+            echo "::notice::Version raised from $old to $new: building the release bundle."
+          elif [ "$new" != "$old" ]; then
+            echo "::warning::Version changed from $old to $new, but the version code after the plus sign was not raised. No bundle is built."
+          else
+            echo "Version is still $new. No bundle is built."
+          fi
+          echo "increased=$increased" >> "$GITHUB_OUTPUT"
+          echo "code=$new_code" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build signed app bundle
+    needs: version
+    if: needs.version.outputs.increased == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      # AGP 9 and Gradle 9 need JDK 21, as in android.yml.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # .env is a git-ignored asset declared in pubspec.yaml. Unlike in
+      # android.yml, placeholders are not accepted for a release.
+      - name: Create .env
+        env:
+          APP_ID: ${{ secrets.KEY_APPLICATION_ID }}
+          CLIENT_KEY: ${{ secrets.KEY_CLIENT_KEY }}
+          SERVER_URL: ${{ secrets.KEY_PARSE_SERVER_URL }}
+        run: |
+          # Pasted secrets often carry stray spaces or line breaks.
+          APP_ID=$(printf '%s' "$APP_ID" | tr -d '[:space:]')
+          CLIENT_KEY=$(printf '%s' "$CLIENT_KEY" | tr -d '[:space:]')
+          SERVER_URL=$(printf '%s' "$SERVER_URL" | tr -d '[:space:]')
+          if [ -z "$APP_ID" ] || [ -z "$CLIENT_KEY" ]; then
+            echo "::error::Set the KEY_APPLICATION_ID and KEY_CLIENT_KEY secrets."
+            exit 1
+          fi
+          {
+            echo "KEY_APPLICATION_ID=$APP_ID"
+            echo "KEY_CLIENT_KEY=$CLIENT_KEY"
+            echo "KEY_PARSE_SERVER_URL=${SERVER_URL:-https://parseapi.back4app.com/}"
+          } > .env
+
+      # Opening the keystore here catches a wrong secret before the long build.
+      - name: Set up signing
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          STORE_PASSWORD=$(printf '%s' "$STORE_PASSWORD" | tr -d '\r\n')
+          KEY_ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n')
+          KEY_PASSWORD=$(printf '%s' "$KEY_PASSWORD" | tr -d '\r\n')
+          KEY_PASSWORD=${KEY_PASSWORD:-$STORE_PASSWORD}
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::Set the ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS secrets."
+            exit 1
+          fi
+
+          umask 077
+          keystore="$RUNNER_TEMP/upload-keystore"
+          if ! printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$keystore"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 is not valid Base64."
+            exit 1
+          fi
+          if ! fingerprint=$(keytool -exportcert -rfc -keystore "$keystore" \
+              -alias "$KEY_ALIAS" -storepass:env STORE_PASSWORD \
+              | openssl x509 -noout -fingerprint -sha256); then
+            echo "::error::Could not open the upload key. Check the keystore, password and alias secrets."
+            exit 1
+          fi
+          echo "fingerprint=${fingerprint#*=}" >> "$GITHUB_OUTPUT"
+
+          # A backslash is an escape character in .properties files.
+          {
+            echo "storeFile=$keystore"
+            echo "storePassword=${STORE_PASSWORD//\\/\\\\}"
+            echo "keyAlias=${KEY_ALIAS//\\/\\\\}"
+            echo "keyPassword=${KEY_PASSWORD//\\/\\\\}"
+          } > android/key.properties
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build app bundle
+        run: flutter build appbundle --release
+
+      # build.gradle falls back to the debug key without an error, so compare
+      # the certificate in the bundle with the one in the keystore.
+      - name: Verify signature
+        env:
+          EXPECTED: ${{ steps.signing.outputs.fingerprint }}
+          VERSION_CODE: ${{ needs.version.outputs.code }}
+        run: |
+          bundle=build/app/outputs/bundle/release/app-release.aab
+          if ! actual=$(keytool -printcert -rfc -jarfile "$bundle" \
+              | openssl x509 -noout -fingerprint -sha256); then
+            echo "::error::The bundle is missing or not signed."
+            exit 1
+          fi
+          actual=${actual#*=}
+          if [ "$actual" != "$EXPECTED" ]; then
+            echo "::error::The bundle is not signed with the upload key (found $actual)."
+            exit 1
+          fi
+          {
+            echo "### Signed bundle ready"
+            echo "- Version code: $VERSION_CODE"
+            echo "- Upload key SHA-256: \`$actual\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vodic-kroz-valjevo-release-aab-${{ needs.version.outputs.code }}
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Remove secrets
+        if: always()
+        run: rm -f .env android/key.properties "$RUNNER_TEMP/upload-keystore"

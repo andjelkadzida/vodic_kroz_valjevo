@@ -3,6 +3,7 @@ name: Android release bundle
 # Builds the App Bundle (.aab) for Google Play, signed with the upload key,
 # when a merge to master raises the version code in pubspec.yaml (the number
 # after "+"). Google Play accepts each version code only once.
+# A manual run (Actions > Run workflow) always builds the current version.
 #
 # Required secrets (Settings > Secrets and variables > Actions):
 #   ANDROID_KEYSTORE_BASE64    the upload keystore file, Base64-encoded
@@ -16,6 +17,7 @@ name: Android release bundle
 # Never use the Back4App Master key here.
 
 on:
+  workflow_dispatch:
   push:
     branches: [master]
     paths: [pubspec.yaml]
@@ -47,8 +49,13 @@ jobs:
         run: |
           read_version() { sed -nE 's/^version:[[:space:]]*([^[:space:]#]+).*/\1/p'; }
 
-          git fetch --quiet --depth=1 origin "$BEFORE"
-          old=$(git show "$BEFORE:pubspec.yaml" | read_version)
+          if [ -n "$BEFORE" ]; then
+            git fetch --quiet --depth=1 origin "$BEFORE"
+            old=$(git show "$BEFORE:pubspec.yaml" | read_version)
+          else
+            # A manual run has no previous commit to compare with: always build.
+            old=none
+          fi
           new=$(read_version < pubspec.yaml)
           old_code=${old##*+}
           new_code=${new##*+}

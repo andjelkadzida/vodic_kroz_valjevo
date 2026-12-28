@@ -32,8 +32,9 @@ final _portraitPng = base64Decode(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final fixtures = makePlaceFixtures();
+  final fakeParseClient = FakeParseClient(fixtures);
 
-  setUpAll(() => initTestParse(FakeParseClient(fixtures)));
+  setUpAll(() => initTestParse(fakeParseClient));
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -110,7 +111,7 @@ void main() {
     ),
   ]) {
     testWidgets('play follows its wording in $language', (tester) async {
-      final records = fixtures[Back4AppClass.sights]!;
+      final records = fakeParseClient.records['Sights']!;
       final localeName = locale.scriptCode == null
           ? locale.languageCode
           : '${locale.languageCode}_${locale.scriptCode}';

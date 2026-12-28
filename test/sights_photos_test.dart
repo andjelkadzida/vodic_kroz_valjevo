@@ -10,6 +10,7 @@ import 'package:vodic_kroz_valjevo/data/place_repository.dart';
 import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
 import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
+import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/network_image_test_support.dart';
@@ -86,6 +87,73 @@ void main() {
     semantics.dispose();
   });
 
+  for (final (language, locale, title) in const [
+    (
+      'English',
+      Locale('en'),
+      'A very long name for a famous sight that wraps into several lines',
+    ),
+    (
+      'German',
+      Locale('de'),
+      'Ein langer und wichtiger Name für einen bekannten Ort mit vielen Worten',
+    ),
+    (
+      'Serbian Latin',
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
+      'Veoma dugo i važno ime poznatog mesta koje se prelama u mnogo redova',
+    ),
+    (
+      'Serbian Cyrillic',
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
+      'Веома дуго и важно име познатог места које се прелама у много редова',
+    ),
+  ]) {
+    testWidgets('play follows its wording in $language', (tester) async {
+      final records = fixtures[Back4AppClass.sights]!;
+      final localeName = locale.scriptCode == null
+          ? locale.languageCode
+          : '${locale.languageCode}_${locale.scriptCode}';
+      final firstKey = 'title_$localeName';
+      final originalFirst = records[0][firstKey];
+      final originalSecond = records[1][firstKey];
+      addTearDown(() {
+        records[0][firstKey] = originalFirst;
+        records[1][firstKey] = originalSecond;
+      });
+      records[0][firstKey] = title;
+      records[1][firstKey] = 'Short title';
+
+      await _openSights(
+        tester,
+        const Size(600, 844),
+        () {
+          final card = find.ancestor(
+            of: find.text('Short title'),
+            matching: find.byType(SightListItem),
+          );
+          final longTitleCard = find.ancestor(
+            of: find.text(title),
+            matching: find.byType(SightListItem),
+          );
+          expect(
+            tester.getRect(longTitleCard).top,
+            tester.getRect(card).top,
+          );
+          final controls = find.descendant(
+            of: card,
+            matching: find.byType(SpeechControls),
+          );
+          final wordingBottom = tester.getRect(find.text('Short title')).bottom;
+          final playTop = tester.getRect(controls).top;
+
+          expect(playTop - wordingBottom, lessThanOrEqualTo(16));
+        },
+        locale: locale,
+      );
+    });
+  }
+
   testWidgets('the page of a sight has a labeled directions button', (
     tester,
   ) async {
@@ -113,11 +181,12 @@ void main() {
 Future<void> _openSights(
   WidgetTester tester,
   Size screen,
-  void Function() check,
-) async {
+  void Function() check, {
+  Locale locale = const Locale('en'),
+}) async {
   setTestViewport(tester, screen);
   try {
-    await tester.pumpWidget(testApp(const SightsPage()));
+    await tester.pumpWidget(testApp(const SightsPage(), locale: locale));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();

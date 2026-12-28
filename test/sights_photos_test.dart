@@ -124,33 +124,25 @@ void main() {
       records[0][firstKey] = title;
       records[1][firstKey] = 'Short title';
 
-      await _openSights(
-        tester,
-        const Size(600, 844),
-        () {
-          final card = find.ancestor(
-            of: find.text('Short title'),
-            matching: find.byType(SightListItem),
-          );
-          final longTitleCard = find.ancestor(
-            of: find.text(title),
-            matching: find.byType(SightListItem),
-          );
-          expect(
-            tester.getRect(longTitleCard).top,
-            tester.getRect(card).top,
-          );
-          final controls = find.descendant(
-            of: card,
-            matching: find.byType(SpeechControls),
-          );
-          final wordingBottom = tester.getRect(find.text('Short title')).bottom;
-          final playTop = tester.getRect(controls).top;
+      await _openSights(tester, const Size(600, 844), () {
+        final card = find.ancestor(
+          of: find.text('Short title'),
+          matching: find.byType(SightListItem),
+        );
+        final longTitleCard = find.ancestor(
+          of: find.text(title),
+          matching: find.byType(SightListItem),
+        );
+        expect(tester.getRect(longTitleCard).top, tester.getRect(card).top);
+        final controls = find.descendant(
+          of: card,
+          matching: find.byType(SpeechControls),
+        );
+        final wordingBottom = tester.getRect(find.text('Short title')).bottom;
+        final playTop = tester.getRect(controls).top;
 
-          expect(playTop - wordingBottom, lessThanOrEqualTo(16));
-        },
-        locale: locale,
-      );
+        expect(playTop - wordingBottom, lessThanOrEqualTo(16));
+      }, locale: locale);
     });
   }
 

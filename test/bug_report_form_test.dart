@@ -19,9 +19,9 @@ void main() {
       sender:
           (
             _,
-            __,
-            ___,
-            ____, {
+            _,
+            _,
+            _, {
             required deviceModel,
             required operatingSystemVersion,
           }) async {
@@ -57,7 +57,7 @@ void main() {
             title,
             description,
             _,
-            __, {
+            _, {
             required deviceModel,
             required operatingSystemVersion,
           }) async {
@@ -135,9 +135,9 @@ void main() {
       sender:
           (
             _,
-            __,
-            ___,
-            ____, {
+            _,
+            _,
+            _, {
             required deviceModel,
             required operatingSystemVersion,
           }) async {
@@ -186,9 +186,9 @@ void main() {
       sender:
           (
             _,
-            __,
-            ___,
-            ____, {
+            _,
+            _,
+            _, {
             required deviceModel,
             required operatingSystemVersion,
           }) async {

@@ -37,9 +37,9 @@ void main() {
       tester,
       sender: (
         _,
-        __,
-        ___,
-        ____, {
+        _,
+        _,
+        _, {
         required deviceModel,
         required operatingSystemVersion,
       }) async => submissions++,
@@ -73,9 +73,9 @@ void main() {
       sender:
           (
             _,
-            __,
-            ___,
-            ____, {
+            _,
+            _,
+            _, {
             required deviceModel,
             required operatingSystemVersion,
           }) {
@@ -107,9 +107,9 @@ void main() {
       sender:
           (
             _,
-            __,
-            ___,
-            ____, {
+            _,
+            _,
+            _, {
             required deviceModel,
             required operatingSystemVersion,
           }) async {
@@ -136,9 +136,9 @@ void main() {
       tester,
       sender: (
         _,
-        __,
-        ___,
-        ____, {
+        _,
+        _,
+        _, {
         required deviceModel,
         required operatingSystemVersion,
       }) => request.future,
@@ -189,9 +189,9 @@ void main() {
       tester,
       sender: (
         _,
-        __,
-        ___,
-        ____, {
+        _,
+        _,
+        _, {
         required deviceModel,
         required operatingSystemVersion,
       }) async => submissions++,
@@ -221,9 +221,9 @@ void main() {
       tester,
       sender: (
         _,
-        __,
-        ___,
-        ____, {
+        _,
+        _,
+        _, {
         required deviceModel,
         required operatingSystemVersion,
       }) => request.future,

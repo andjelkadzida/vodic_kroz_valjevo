@@ -48,10 +48,11 @@ void main() {
   });
 
   for (final (screen, columns) in const [
-    (Size(360, 800), 2),
-    (Size(390, 844), 2),
+    (Size(360, 800), 1),
+    (Size(390, 844), 1),
+    (Size(600, 844), 1),
     (Size(800, 360), 2),
-    (Size(1280, 800), 3),
+    (Size(1280, 800), 2),
   ]) {
     testWidgets('$columns sights per row at ${screen.width} wide', (
       tester,
@@ -67,6 +68,22 @@ void main() {
       });
     });
   }
+
+  testWidgets('narrow screens use larger photos and single-line titles', (
+    tester,
+  ) async {
+    await _openSights(tester, const Size(360, 800), () {
+      final card = find.byType(SightListItem).first;
+      final photo = find.descendant(
+        of: card,
+        matching: find.byType(PhotoWidget),
+      );
+      final title = find.descendant(of: card, matching: find.byType(Text));
+
+      expect(tester.getSize(photo).width, greaterThanOrEqualTo(300));
+      expect(tester.widget<Text>(title).maxLines, 1);
+    });
+  });
 
   testWidgets('a sight and hearing its name are separate labeled buttons', (
     tester,
@@ -130,11 +147,6 @@ void main() {
           of: find.text('Short title'),
           matching: find.byType(SightListItem),
         );
-        final longTitleCard = find.ancestor(
-          of: find.text(title),
-          matching: find.byType(SightListItem),
-        );
-        expect(tester.getRect(longTitleCard).top, tester.getRect(card).top);
         final controls = find.descendant(
           of: card,
           matching: find.byType(SpeechControls),
@@ -146,6 +158,23 @@ void main() {
       }, locale: locale);
     });
   }
+
+  testWidgets('large text can wrap full sight names', (tester) async {
+    final records = fakeParseClient.records['Sights']!;
+    final originalTitle = records[0]['title_en'];
+    const title = 'A very long sight name that should remain readable';
+    records[0]['title_en'] = title;
+    addTearDown(() => records[0]['title_en'] = originalTitle);
+
+    await _openSights(tester, const Size(360, 800), () {
+      final titleWidget = find.descendant(
+        of: find.byType(SightListItem).first,
+        matching: find.text(title),
+      );
+      expect(tester.widget<Text>(titleWidget).maxLines, isNull);
+      expect(tester.getSize(titleWidget).height, greaterThan(40));
+    }, textScale: 1.5);
+  });
 
   testWidgets('the page of a sight has a labeled directions button', (
     tester,
@@ -176,10 +205,13 @@ Future<void> _openSights(
   Size screen,
   void Function() check, {
   Locale locale = const Locale('en'),
+  double textScale = 1,
 }) async {
   setTestViewport(tester, screen);
   try {
-    await tester.pumpWidget(testApp(const SightsPage(), locale: locale));
+    await tester.pumpWidget(
+      testApp(const SightsPage(), locale: locale, textScale: textScale),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();

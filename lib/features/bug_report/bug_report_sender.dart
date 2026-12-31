@@ -6,7 +6,8 @@ import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 import '../../core/network/internet_connectivity.dart';
 import 'parse_attachment_file_stub.dart'
     if (dart.library.io) 'parse_attachment_file_io.dart'
-    if (dart.library.js_interop) 'parse_attachment_file_web.dart' as platform;
+    if (dart.library.js_interop) 'parse_attachment_file_web.dart'
+    as platform;
 
 /// Sends a report. The page takes one of these, so tests can pass a fake.
 typedef BugReportSender = Future<void> Function(

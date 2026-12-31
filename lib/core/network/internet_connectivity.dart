@@ -4,7 +4,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
 
 import 'platform_network_exception_stub.dart'
-    if (dart.library.io) 'platform_network_exception_io.dart' as platform;
+    if (dart.library.io) 'platform_network_exception_io.dart'
+    as platform;
 
 /// Reports network-interface availability, not guaranteed internet access.
 Future<bool> checkInitialInternetConnection() async {

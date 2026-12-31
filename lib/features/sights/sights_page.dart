@@ -8,7 +8,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/photo_background.dart';
 import '../../core/widgets/photo_widget.dart';
 import '../../core/widgets/remote_data_builder.dart';
-import '../../core/layout/responsive_layout.dart';
 import '../../core/layout/dimensions.dart';
 import '../../core/layout/photo_row_layout.dart';
 import '../../core/navigation/bottom_navigation.dart';
@@ -74,7 +73,7 @@ class SightsPage extends StatelessWidget {
         final width = min(1100.0, constraints.maxWidth);
         final rowWidth = max(1.0, width - padding * 2);
         final largeText = MediaQuery.textScalerOf(context).scale(16) >= 24;
-        final columns = width >= 1000 && !largeText ? 3 : 2;
+        final columns = width >= 720 && !largeText ? 2 : 1;
 
         return Center(
           child: ConstrainedBox(
@@ -101,7 +100,7 @@ class SightsPage extends StatelessWidget {
                     // photo again.
                     cacheWidth:
                         (rowWidth *
-                                (columns == 2 ? 0.7 : 0.5) *
+                                (columns == 1 ? 1 : 0.5) *
                                 MediaQuery.devicePixelRatioOf(context))
                             .ceil(),
                   ),
@@ -160,7 +159,6 @@ class _SightsRowState extends State<_SightsRow> {
     final images = [
       for (final sight in widget.sights) sight['sight_image_path'] as String,
     ];
-    final titleStyle = SightListItem.titleStyle(context);
     _shownRatios = [
       for (final image in images) _aspectRatios[image] ?? _loadingAspectRatio,
     ];
@@ -169,17 +167,8 @@ class _SightsRowState extends State<_SightsRow> {
       spacing: _SightsRow.spacing,
       aspectRatios: _shownRatios,
       minWidths: [
-        for (final sight in widget.sights)
-          max(
-            // Pause and Stop next to each other.
-            AppDimensions.minTapTarget * 2,
-            measureLongestWordWidth(
-                  context,
-                  sight['title'] as String,
-                  titleStyle,
-                ).ceilToDouble() +
-                SightListItem.titlePadding * 2,
-          ),
+        // Keep room for Pause and Stop next to each other.
+        for (final _ in widget.sights) AppDimensions.minTapTarget * 2,
       ],
     );
     final cards = [
@@ -221,11 +210,9 @@ class SightListItem extends StatelessWidget {
     required this.onAspectRatio,
   });
 
-  static const titlePadding = 8.0;
-
   static TextStyle titleStyle(BuildContext context) =>
       Theme.of(context).textTheme.titleMedium!
-          .copyWith(fontWeight: FontWeight.w500);
+          .copyWith(fontWeight: FontWeight.w600);
 
   final Map<String, dynamic> sightData;
   final int cacheWidth;
@@ -246,10 +233,9 @@ class SightListItem extends StatelessWidget {
         margin: EdgeInsets.zero,
         elevation: 3,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Column(
-          // Keeps the buttons of a row of cards level with each other.
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // The photo and the name are one button. Directions are on the page
@@ -280,36 +266,35 @@ class SightListItem extends StatelessWidget {
                         onAspectRatio: onAspectRatio,
                       ),
                     ),
-                    ExcludeSemantics(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          titlePadding,
-                          12,
-                          titlePadding,
-                          4,
-                        ),
-                        child: Text(title, style: titleStyle(context)),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: ExcludeSemantics(
+                              child: Text(title, style: titleStyle(context)),
+                            ),
+                          ),
+                          IconButtonTheme(
+                            data: IconButtonThemeData(
+                              style: IconButton.styleFrom(
+                                foregroundColor: Theme.of(context)
+                                    .colorScheme
+                                    .primary,
+                              ),
+                            ),
+                            child: SpeechControls(
+                              contentId: 'sight-title:${sightData['id']}',
+                              text: title,
+                              readLabel:
+                                  '${messages.tapToHearSightName}: $title',
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
-                ),
-              ),
-            ),
-            // The same plain icons as next to the details of a sight. They have
-            // their own line, with room for Pause and Stop in the narrowest
-            // card, so nothing moves when reading starts.
-            Align(
-              alignment: Alignment.centerRight,
-              child: IconButtonTheme(
-                data: IconButtonThemeData(
-                  style: IconButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
-                child: SpeechControls(
-                  contentId: 'sight-title:${sightData['id']}',
-                  text: title,
-                  readLabel: '${messages.tapToHearSightName}: $title',
                 ),
               ),
             ),

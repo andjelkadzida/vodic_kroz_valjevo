@@ -1,8 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/widgets.dart';
+
+import 'platform_network_exception_stub.dart'
+    if (dart.library.io) 'platform_network_exception_io.dart'
+    as platform;
 
 /// Reports network-interface availability, not guaranteed internet access.
 Future<bool> checkInitialInternetConnection() async {
@@ -25,8 +28,7 @@ abstract class PossibleConnectionFailure {
 }
 
 bool isPossibleConnectionFailure(Object error) =>
-    error is SocketException ||
-    error is HttpException ||
+    platform.isPlatformNetworkException(error) ||
     error is TimeoutException ||
     (error is PossibleConnectionFailure && error.mayBeConnectionFailure);
 

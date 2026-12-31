@@ -1,6 +1,6 @@
 # VApp - Vodic kroz Valjevo
 
-Android & iOS application "VApp - Valjevo Tour Guide"
+Android, iOS, and web application "VApp - Valjevo Tour Guide"
 
 ## Description
 
@@ -28,7 +28,7 @@ unavailable, an installed related-language voice can be used instead; Cyrillic
 text is converted when needed. When no suitable voice is installed, a dialog in
 the app's language explains where to install one and, on Android, can open the
 voice settings.
-Building requires Flutter 3.47 or newer; iOS uses Flutter's Swift Package
+Building requires Flutter 3.50.1 or newer; iOS uses Flutter's Swift Package
 Manager integration (`flutter config --enable-swift-package-manager`).
 
 ## Launch splash
@@ -133,6 +133,22 @@ To run the responsive, cache, and regression tests:
 ```powershell
 flutter test
 ```
+
+## Web deployment
+
+The GitHub Pages workflow builds the Flutter web app at
+`https://andjelkadzida.github.io/vodic_kroz_valjevo/app/` and includes the
+existing `docs/` site in the same deployment, preserving the terms and privacy
+pages at their current URLs. Set **Settings > Pages > Build and deployment >
+Source** to **GitHub Actions** before the first deployment; the workflow
+publishes both the docs and the app together.
+
+To load Back4App data, add the `KEY_APPLICATION_ID` and `KEY_CLIENT_KEY`
+repository Actions secrets. `KEY_PARSE_SERVER_URL` is optional and defaults to
+`https://parseapi.back4app.com/`. These values are included in the public web
+build, so only use the public client settings; never use a master key. Without
+the two required values, the workflow still builds the app with placeholders,
+but it cannot load remote data.
 
 ## Accessibility
 

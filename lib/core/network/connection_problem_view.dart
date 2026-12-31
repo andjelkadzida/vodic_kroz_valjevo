@@ -194,8 +194,9 @@ class ConnectionProblemView extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                   ),
-                  if (!compact ||
-                      defaultTargetPlatform == TargetPlatform.iOS) ...[
+                  if (!kIsWeb &&
+                      (!compact ||
+                          defaultTargetPlatform == TargetPlatform.iOS)) ...[
                     const SizedBox(height: 8),
                     Text(hint, textAlign: TextAlign.center),
                   ],
@@ -205,18 +206,19 @@ class ConnectionProblemView extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 4,
                     children: [
-                      ElevatedButton(
-                        onPressed: () => openNetworkSettings(context),
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: AppDimensions.minTapTargetSize,
-                          backgroundColor: color,
-                          foregroundColor: onAccentColor(context),
+                      if (!kIsWeb)
+                        ElevatedButton(
+                          onPressed: () => openNetworkSettings(context),
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: AppDimensions.minTapTargetSize,
+                            backgroundColor: color,
+                            foregroundColor: onAccentColor(context),
+                          ),
+                          child: Text(
+                            messages.openSettings,
+                            textAlign: TextAlign.center,
+                          ),
                         ),
-                        child: Text(
-                          messages.openSettings,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
                       if (onRetry != null)
                         TextButton(
                           onPressed: onRetry,

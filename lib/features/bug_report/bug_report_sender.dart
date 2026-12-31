@@ -1,11 +1,13 @@
 // Sends a bug report to Back4App. Kept apart from the page so sending can be tested and changed without touching the form.
 
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 
 import '../../core/network/internet_connectivity.dart';
+import 'parse_attachment_file_stub.dart'
+    if (dart.library.io) 'parse_attachment_file_io.dart'
+    if (dart.library.js_interop) 'parse_attachment_file_web.dart'
+    as platform;
 
 /// Sends a report. The page takes one of these, so tests can pass a fake.
 typedef BugReportSender = Future<void> Function(
@@ -25,10 +27,6 @@ Future<void> sendBugReport(
   required String? deviceModel,
   required String? operatingSystemVersion,
 }) async {
-  final path = file?.path;
-  if (file != null && (path == null || path.isEmpty)) {
-    throw const FormatException('The selected file has no local path.');
-  }
   final model = deviceModel?.trim();
   final version = operatingSystemVersion?.trim();
   final system = operatingSystem?.trim();
@@ -37,18 +35,16 @@ Future<void> sendBugReport(
       (version != null && version.isEmpty)) {
     throw ArgumentError('Device details cannot be blank when provided.');
   }
+  final attachment = file == null
+      ? null
+      : platform.createParseAttachment(file, safeUploadName(file.name));
   final bugReport = ParseObject('BugReport')
     ..set('title', title)
     ..set('description', description);
   if (system != null) bugReport.set('operatingSystem', system);
   if (model != null) bugReport.set('deviceModel', model);
   if (version != null) bugReport.set('operatingSystemVersion', version);
-  if (file != null) {
-    bugReport.set(
-      'file',
-      ParseFile(File(path!), name: safeUploadName(file.name)),
-    );
-  }
+  if (attachment != null) bugReport.set('file', attachment);
   final response = await bugReport.save();
   if (!response.success) {
     throw BugReportException(response.error?.code, response.error?.message);

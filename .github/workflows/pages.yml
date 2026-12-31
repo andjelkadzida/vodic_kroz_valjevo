@@ -61,6 +61,9 @@ jobs:
           APP_BASE_HREF: /${{ github.event.repository.name }}/app/
         run: flutter build web --release --base-href "$APP_BASE_HREF"
 
+      - name: Stage Back4App config asset
+        run: cp .env build/web/assets/.env
+
       - name: Build existing documentation site
         uses: actions/jekyll-build-pages@v1
         with:

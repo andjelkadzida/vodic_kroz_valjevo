@@ -50,8 +50,8 @@ void main() {
         sender:
             (
               _,
-              __,
-              ___,
+              _,
+              _,
               file, {
               required deviceModel,
               required operatingSystemVersion,
@@ -114,8 +114,8 @@ void main() {
       sender:
           (
             _,
-            __,
-            ___,
+            _,
+            _,
             file, {
             required deviceModel,
             required operatingSystemVersion,
@@ -150,9 +150,9 @@ void main() {
       sender:
           (
             _,
-            __,
-            ___,
-            ____, {
+            _,
+            _,
+            _, {
             required deviceModel,
             required operatingSystemVersion,
           }) async {

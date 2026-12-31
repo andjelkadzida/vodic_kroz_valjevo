@@ -67,14 +67,16 @@ jobs:
           source: ./docs
           destination: ./_site
 
-      - name: Add web app without replacing documentation
+      - name: Assemble documentation and web app
         run: |
-          mkdir -p _site/app
-          cp -R build/web/. _site/app/
+          mkdir -p build/pages-site
+          cp -R _site/. build/pages-site/
+          mkdir -p build/pages-site/app
+          cp -R build/web/. build/pages-site/app/
 
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: ./_site
+          path: ./build/pages-site
 
       - name: Remove .env
         if: always()

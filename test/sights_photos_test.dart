@@ -10,6 +10,7 @@ import 'package:vodic_kroz_valjevo/data/place_repository.dart';
 import 'package:vodic_kroz_valjevo/features/sights/sight_details_page.dart';
 import 'package:vodic_kroz_valjevo/features/sights/sights_page.dart';
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
+import 'package:vodic_kroz_valjevo/text_to_speech/speech_controls.dart';
 
 import 'support/fake_parse_client.dart';
 import 'support/network_image_test_support.dart';
@@ -31,8 +32,9 @@ final _portraitPng = base64Decode(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final fixtures = makePlaceFixtures();
+  final fakeParseClient = FakeParseClient(fixtures);
 
-  setUpAll(() => initTestParse(FakeParseClient(fixtures)));
+  setUpAll(() => initTestParse(fakeParseClient));
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
@@ -46,10 +48,11 @@ void main() {
   });
 
   for (final (screen, columns) in const [
-    (Size(360, 800), 2),
-    (Size(390, 844), 2),
+    (Size(360, 800), 1),
+    (Size(390, 844), 1),
+    (Size(600, 844), 1),
     (Size(800, 360), 2),
-    (Size(1280, 800), 3),
+    (Size(1280, 800), 2),
   ]) {
     testWidgets('$columns sights per row at ${screen.width} wide', (
       tester,
@@ -65,6 +68,25 @@ void main() {
       });
     });
   }
+
+  testWidgets('narrow screens use larger photos and keep sight names', (
+    tester,
+  ) async {
+    await _openSights(tester, const Size(360, 800), () {
+      final card = find.byType(SightListItem).first;
+      final photo = find.descendant(
+        of: card,
+        matching: find.byType(PhotoWidget),
+      );
+      final title = find.descendant(of: card, matching: find.byType(Text));
+
+      expect(tester.getSize(photo).width, greaterThanOrEqualTo(300));
+      expect(
+        tester.widget<Text>(title).data,
+        fixtures[Back4AppClass.sights]!.first['title_en'],
+      );
+    });
+  });
 
   testWidgets('a sight and hearing its name are separate labeled buttons', (
     tester,
@@ -84,6 +106,77 @@ void main() {
       }
     });
     semantics.dispose();
+  });
+
+  for (final (language, locale, title) in const [
+    (
+      'English',
+      Locale('en'),
+      'A very long name for a famous sight that wraps into several lines',
+    ),
+    (
+      'German',
+      Locale('de'),
+      'Ein langer und wichtiger Name für einen bekannten Ort mit vielen Worten',
+    ),
+    (
+      'Serbian Latin',
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn'),
+      'Veoma dugo i važno ime poznatog mesta koje se prelama u mnogo redova',
+    ),
+    (
+      'Serbian Cyrillic',
+      Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Cyrl'),
+      'Веома дуго и важно име познатог места које се прелама у много редова',
+    ),
+  ]) {
+    testWidgets('play follows its wording in $language', (tester) async {
+      final records = fakeParseClient.records['Sights']!;
+      final localeName = locale.scriptCode == null
+          ? locale.languageCode
+          : '${locale.languageCode}_${locale.scriptCode}';
+      final firstKey = 'title_$localeName';
+      final originalFirst = records[0][firstKey];
+      final originalSecond = records[1][firstKey];
+      addTearDown(() {
+        records[0][firstKey] = originalFirst;
+        records[1][firstKey] = originalSecond;
+      });
+      records[0][firstKey] = title;
+      records[1][firstKey] = 'Short title';
+
+      await _openSights(tester, const Size(600, 844), () {
+        final card = find.ancestor(
+          of: find.text('Short title'),
+          matching: find.byType(SightListItem),
+        );
+        final controls = find.descendant(
+          of: card,
+          matching: find.byType(SpeechControls),
+        );
+        final wordingBottom = tester.getRect(find.text('Short title')).bottom;
+        final playTop = tester.getRect(controls).top;
+
+        expect(playTop - wordingBottom, lessThanOrEqualTo(16));
+      }, locale: locale);
+    });
+  }
+
+  testWidgets('large text can wrap full sight names', (tester) async {
+    final records = fakeParseClient.records['Sights']!;
+    final originalTitle = records[0]['title_en'];
+    const title = 'A very long sight name that should remain readable';
+    records[0]['title_en'] = title;
+    addTearDown(() => records[0]['title_en'] = originalTitle);
+
+    await _openSights(tester, const Size(360, 800), () {
+      final titleWidget = find.descendant(
+        of: find.byType(SightListItem).first,
+        matching: find.text(title),
+      );
+      expect(tester.widget<Text>(titleWidget).maxLines, isNull);
+      expect(tester.getSize(titleWidget).height, greaterThan(40));
+    }, textScale: 1.5);
   });
 
   testWidgets('the page of a sight has a labeled directions button', (
@@ -113,11 +206,15 @@ void main() {
 Future<void> _openSights(
   WidgetTester tester,
   Size screen,
-  void Function() check,
-) async {
+  void Function() check, {
+  Locale locale = const Locale('en'),
+  double textScale = 1,
+}) async {
   setTestViewport(tester, screen);
   try {
-    await tester.pumpWidget(testApp(const SightsPage()));
+    await tester.pumpWidget(
+      testApp(const SightsPage(), locale: locale, textScale: textScale),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();

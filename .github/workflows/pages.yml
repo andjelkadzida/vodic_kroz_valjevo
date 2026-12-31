@@ -1,0 +1,96 @@
+name: Deploy web app to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/configure-pages@v5
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create .env
+        env:
+          APP_ID: ${{ secrets.KEY_APPLICATION_ID }}
+          CLIENT_KEY: ${{ secrets.KEY_CLIENT_KEY }}
+          SERVER_URL: ${{ secrets.KEY_PARSE_SERVER_URL }}
+        run: |
+          APP_ID=$(printf '%s' "$APP_ID" | tr -d '[:space:]')
+          CLIENT_KEY=$(printf '%s' "$CLIENT_KEY" | tr -d '[:space:]')
+          SERVER_URL=$(printf '%s' "$SERVER_URL" | tr -d '[:space:]')
+          if [ -z "$APP_ID" ] && [ -z "$CLIENT_KEY" ]; then
+            echo "::notice::Back4App secrets not set: using placeholders; the web app cannot load remote data."
+            APP_ID=ci-placeholder
+            CLIENT_KEY=ci-placeholder
+          elif [ -z "$APP_ID" ] || [ -z "$CLIENT_KEY" ]; then
+            echo "::error::Set both KEY_APPLICATION_ID and KEY_CLIENT_KEY secrets, or neither."
+            exit 1
+          fi
+          {
+            echo "KEY_APPLICATION_ID=$APP_ID"
+            echo "KEY_CLIENT_KEY=$CLIENT_KEY"
+            echo "KEY_PARSE_SERVER_URL=${SERVER_URL:-https://parseapi.back4app.com/}"
+          } > .env
+
+      - run: flutter pub get
+
+      - name: Build Flutter web app
+        env:
+          APP_BASE_HREF: /${{ github.event.repository.name }}/app/
+        run: flutter build web --release --base-href "$APP_BASE_HREF"
+
+      - name: Build existing documentation site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./docs
+          destination: ./_site
+
+      - name: Add web app without replacing documentation
+        run: |
+          mkdir -p _site/app
+          cp -R build/web/. _site/app/
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_site
+
+      - name: Remove .env
+        if: always()
+        run: rm -f .env
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

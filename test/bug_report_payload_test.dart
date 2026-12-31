@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart'
@@ -10,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_device_info.dart';
+import 'package:vodic_kroz_valjevo/features/bug_report/parse_attachment_file_web.dart'
+    as web;
 import 'package:vodic_kroz_valjevo/l10n/app_localizations.dart';
 import 'package:vodic_kroz_valjevo/features/bug_report/bug_report_page.dart';
 
@@ -141,6 +144,30 @@ void main() {
       'name': 'report.txt',
       'url': 'https://example.test/files/report.txt',
     });
+  });
+
+  test('creates a browser attachment from selected file bytes', () {
+    final attachment = web.createParseAttachment(
+      PlatformFile(
+        name: 'report.txt',
+        size: 3,
+        bytes: Uint8List.fromList([1, 2, 3]),
+      ),
+      safeUploadName('report.txt'),
+    );
+
+    expect(attachment, isA<ParseWebFile>());
+    expect((attachment as ParseWebFile).file, [1, 2, 3]);
+  });
+
+  test('rejects browser attachments without file bytes', () {
+    expect(
+      () => web.createParseAttachment(
+        PlatformFile(name: 'report.txt', size: 3),
+        safeUploadName('report.txt'),
+      ),
+      throwsFormatException,
+    );
   });
 
   test('surfaces Back4App failures', () async {

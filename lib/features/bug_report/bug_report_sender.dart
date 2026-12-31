@@ -1,11 +1,12 @@
 // Sends a bug report to Back4App. Kept apart from the page so sending can be tested and changed without touching the form.
 
-import 'dart:io';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:parse_server_sdk_flutter/parse_server_sdk_flutter.dart';
 
 import '../../core/network/internet_connectivity.dart';
+import 'parse_attachment_file_stub.dart'
+    if (dart.library.io) 'parse_attachment_file_io.dart'
+    if (dart.library.js_interop) 'parse_attachment_file_web.dart' as platform;
 
 /// Sends a report. The page takes one of these, so tests can pass a fake.
 typedef BugReportSender = Future<void> Function(
@@ -25,10 +26,6 @@ Future<void> sendBugReport(
   required String? deviceModel,
   required String? operatingSystemVersion,
 }) async {
-  final path = file?.path;
-  if (file != null && (path == null || path.isEmpty)) {
-    throw const FormatException('The selected file has no local path.');
-  }
   final model = deviceModel?.trim();
   final version = operatingSystemVersion?.trim();
   final system = operatingSystem?.trim();
@@ -46,7 +43,7 @@ Future<void> sendBugReport(
   if (file != null) {
     bugReport.set(
       'file',
-      ParseFile(File(path!), name: safeUploadName(file.name)),
+      platform.createParseAttachment(file, safeUploadName(file.name)),
     );
   }
   final response = await bugReport.save();

@@ -14,6 +14,7 @@ class BugReportDeviceInfo {
 typedef BugReportDeviceInfoLoader = Future<BugReportDeviceInfo> Function();
 
 String? detectBugReportOperatingSystem({TargetPlatform? platform}) {
+  if (kIsWeb) return null;
   switch (platform ?? defaultTargetPlatform) {
     case TargetPlatform.android:
       return 'Android';
@@ -28,6 +29,9 @@ Future<BugReportDeviceInfo> loadBugReportDeviceInfo({
   DeviceInfoPlugin? deviceInfo,
   TargetPlatform? platform,
 }) async {
+  if (kIsWeb) {
+    throw UnsupportedError('Device information is unavailable in a browser.');
+  }
   final plugin = deviceInfo ?? DeviceInfoPlugin();
   switch (platform ?? defaultTargetPlatform) {
     case TargetPlatform.android:

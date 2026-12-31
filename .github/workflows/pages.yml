@@ -77,6 +77,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ./build/pages-site
+          include-hidden-files: true
 
       - name: Remove .env
         if: always()

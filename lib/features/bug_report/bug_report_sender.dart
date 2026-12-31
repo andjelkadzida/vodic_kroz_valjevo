@@ -35,18 +35,16 @@ Future<void> sendBugReport(
       (version != null && version.isEmpty)) {
     throw ArgumentError('Device details cannot be blank when provided.');
   }
+  final attachment = file == null
+      ? null
+      : platform.createParseAttachment(file, safeUploadName(file.name));
   final bugReport = ParseObject('BugReport')
     ..set('title', title)
     ..set('description', description);
   if (system != null) bugReport.set('operatingSystem', system);
   if (model != null) bugReport.set('deviceModel', model);
   if (version != null) bugReport.set('operatingSystemVersion', version);
-  if (file != null) {
-    bugReport.set(
-      'file',
-      platform.createParseAttachment(file, safeUploadName(file.name)),
-    );
-  }
+  if (attachment != null) bugReport.set('file', attachment);
   final response = await bugReport.save();
   if (!response.success) {
     throw BugReportException(response.error?.code, response.error?.message);

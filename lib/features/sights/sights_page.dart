@@ -223,7 +223,6 @@ class SightListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final messages = context.l10n;
     final title = sightData['title'] as String;
-    final largeText = MediaQuery.textScalerOf(context).scale(16) >= 24;
 
     return Semantics(
       // Screen readers finish one card before moving to the next.
@@ -274,14 +273,7 @@ class SightListItem extends StatelessWidget {
                         children: [
                           Expanded(
                             child: ExcludeSemantics(
-                              child: Text(
-                                title,
-                                style: titleStyle(context),
-                                maxLines: largeText ? null : 1,
-                                overflow: largeText
-                                    ? TextOverflow.clip
-                                    : TextOverflow.ellipsis,
-                              ),
+                              child: Text(title, style: titleStyle(context)),
                             ),
                           ),
                           IconButtonTheme(

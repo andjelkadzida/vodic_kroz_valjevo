@@ -69,7 +69,7 @@ void main() {
     });
   }
 
-  testWidgets('narrow screens use larger photos and single-line titles', (
+  testWidgets('narrow screens use larger photos and keep sight names', (
     tester,
   ) async {
     await _openSights(tester, const Size(360, 800), () {
@@ -81,7 +81,10 @@ void main() {
       final title = find.descendant(of: card, matching: find.byType(Text));
 
       expect(tester.getSize(photo).width, greaterThanOrEqualTo(300));
-      expect(tester.widget<Text>(title).maxLines, 1);
+      expect(
+        tester.widget<Text>(title).data,
+        fixtures[Back4AppClass.sights]!.first['title_en'],
+      );
     });
   });
 
